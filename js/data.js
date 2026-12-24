@@ -1,0 +1,121 @@
+"use strict";
+// ───────── Data: items, recipes, buildings, contracts, upgrades ─────────
+const I={ // name, colour, icon shape
+ iron_ore:['Iron ore','#4d7199','ore'],copper_ore:['Copper ore','#23977d','ore'],coal:['Coal','#2b2730','ore'],stone:['Stone','#cfc3b0','ore'],quartz:['Quartz','#f6d3ee','gem'],
+ iron_plate:['Iron plate','#b9cbd9','plate'],copper_plate:['Copper plate','#ef8b4e','plate'],brick:['Brick','#c65f45','brick'],steel:['Steel','#7d8ba3','ingot'],glass:['Glass','#9fe3e6','pane'],
+ ice:['Ice','#a9e4f7','gem'],titan_ore:['Titanium ore','#8f7fc4','ore'],sulfur:['Sulfur','#e9d23c','gem'],tung_ore:['Tungsten ore','#5b6b58','ore'],nickel:['Nickel','#c9b98f','ore'],platinum:['Platinum','#eef3f6','ore'],
+ titan_plate:['Titanium plate','#b3a4ea','plate'],tungsten:['Tungsten bar','#6f8a77','ingot'],alloy:['Hull alloy','#8fd0c8','plate'],coolant:['Coolant cell','#4bb7ee','motor'],quantum:['Quantum chip','#e35bb4','chip'],
+ water:['Water','#4aa8e0','drop'],crude:['Crude oil','#3a2a3e','drop'],petgas:['Petroleum gas','#d58be0','drop'],acid:['Sulfuric acid','#d8e04a','drop'],steam:['Steam','#dfe9ee','drop'],
+ plastic:['Plastic','#f3f0ea','plate'],advc:['Advanced circuit','#d9472b','chip'],battery:['Battery','#e2b13c','motor'],uran_ore:['Uranium ore','#5fd44a','ore'],fuelrod:['Fuel rod','#8dff8a','rod'],waste:['Spent fuel','#7f8a6a','rod'],
+ ammo:['Bullets','#e2b13c','round'],shell:['Shells','#d9472b','shell'],cell:['Energy cells','#5fd0f2','cell'],rocket:['Rockets','#d9472b','rocket'],biomass:['Biomass','#a8d85a','goo'],alien_core:['Alien core','#c58aff','core'],
+ resin:['Resin','#e8a23c','gem'],lith:['Lithium','#f2d0dc','ore'],lumen_ore:['Lumen ore','#b07aff','gem'],lumen:['Lumen crystal','#d9b3ff','gem'],composite:['Composite','#5d8f5a','plate'],hicell:['Power cell','#f29ab5','cell'],
+ fuscell:['Fusion cell','#8df0ff','cell'],exo_ore:['Exotic ore','#ff7ad0','ore'],exotic:['Exotic matter','#ff9ae0','gem'],relic:['Relic','#ffd257','core'],
+ zcrys:['Zero-g crystal','#7ff0d8','gem'],foam:['Foam metal','#c7b6f2','brick'],warp:['Warp coil','#ff9a5c','coil'],
+ gear:['Gear','#a9b9c6','gear'],wire:['Copper wire','#f29a55','coil'],circuit:['Circuit','#3aa66b','chip'],concrete:['Concrete','#b5aca4','brick'],
+ motor:['Motor','#e2b13c','motor'],frame:['Steel frame','#6f86b5','frame'],processor:['Processor','#5a55c4','chip'],
+ hull:['Tether segment','#e9e1d2','ingot'],core:['Drive core','#ec5b3f','motor'],guide:['Guidance unit','#36b6c4','chip']};
+const FL=new Set(['water','crude','petgas','acid','steam']); // fluids live in pipes, never in storage
+const R={ // out:[count,seconds,inputs,machine]
+ iron_plate:[1,2,{iron_ore:1},'f'],copper_plate:[1,2,{copper_ore:1},'f'],brick:[1,2,{stone:2},'f'],steel:[1,5,{iron_plate:3},'f'],glass:[1,3,{quartz:2},'f'],titan_plate:[1,4,{titan_ore:2},'f'],tungsten:[1,6,{tung_ore:2},'f'],
+ alloy:[1,4,{titan_plate:2,nickel:1},'a'],coolant:[1,4,{ice:3,sulfur:1},'a'],quantum:[1,8,{processor:1,platinum:2},'a'],
+ gear:[1,.8,{iron_plate:2},'a'],wire:[2,.8,{copper_plate:1},'a'],circuit:[1,1.5,{iron_plate:1,wire:3},'a'],concrete:[2,2,{brick:2,stone:1},'a'],
+ motor:[1,4,{steel:1,gear:2,wire:4},'a'],frame:[1,3,{steel:2,gear:2},'a'],processor:[1,6,{circuit:3,glass:2,wire:4},'a'],
+ hull:[1,6,{frame:2,alloy:2},'a'],core:[1,10,{motor:4,tungsten:2,coolant:2},'a'],guide:[1,10,{quantum:1,glass:4},'a'],
+ zcrys:[1,8,{quartz:4,platinum:1},'o'],foam:[1,6,{alloy:2,nickel:3},'o'],warp:[1,20,{zcrys:2,foam:2,quantum:1},'a'],
+ // chemistry: a fifth entry lists the fluids used, and a fluid name as the key means the product is a fluid
+ petgas:[30,3,{},'c',{crude:40,water:20}],plastic:[2,2,{coal:1},'c',{petgas:20}],acid:[40,3,{sulfur:2},'c',{water:40}],battery:[1,4,{iron_plate:1,copper_plate:1},'c',{acid:20}],fuelrod:[1,10,{uran_ore:8,steel:1},'c',{acid:30}],advc:[1,4,{circuit:2,plastic:2,wire:4},'a'],
+ ammo:[10,2,{iron_plate:2,copper_plate:1},'a'],shell:[5,3,{iron_plate:2,coal:2},'a'],cell:[8,3,{circuit:1,copper_plate:2,glass:1},'a'],rocket:[2,5,{steel:2,coal:4,circuit:1},'a'],
+ lumen:[1,4,{lumen_ore:2},'f'],exotic:[1,6,{exo_ore:3},'f'],fuscell:[1,8,{lith:3,ice:6},'c',{water:20}],composite:[1,4,{resin:2,plastic:1,titan_plate:1},'a'],hicell:[1,5,{lith:2,battery:1},'a']};
+const B={
+ belt:{n:'Belt',s:1,g:'belt',sp:1.4,c:{iron_plate:1},h:'Set a start and an end to lay a line. Two lanes; carries about 11 items a second.'},
+ belt2:{n:'Fast belt',s:1,g:'belt',sp:2.8,c:{iron_plate:1,gear:1},h:'Twice the speed. Lay it over old belts to upgrade.'},
+ belt3:{n:'Express belt',s:1,g:'belt',sp:4.2,c:{steel:1,gear:1},h:'Three times the speed of a basic belt.'},
+ under:{n:'Tunnel belt',s:1,g:'under',sp:4.2,c:{iron_plate:4,gear:2},h:'Place an entrance, then an exit up to 5 tiles ahead.'},
+ split:{n:'Splitter',s:1,g:'split',c:{iron_plate:4,gear:2},h:'Shares items between front, left and right. Click it to set a filter.'},
+ ins:{n:'Inserter',s:1,g:'ins',r:1,kw:12,c:{iron_plate:1,gear:1,wire:2},h:'Moves items from behind it to the front.'},
+ lins:{n:'Long inserter',s:1,g:'ins',r:2,kw:18,c:{iron_plate:2,gear:2,wire:3},h:'Reaches two tiles each way.'},
+ drill:{n:'Drill',s:2,g:'drill',kw:60,c:{iron_plate:6,gear:3},h:'Place on ore. Drops ore from its chute.'},
+ furn:{n:'Furnace',s:2,g:'furn',v:1,c:{stone:6},h:'Smelts ore. Burns coal, needs no electricity.'},
+ arc:{n:'Arc furnace',s:2,g:'furn',v:2.5,kw:160,c:{steel:6,circuit:5,brick:10},h:'Smelts 2.5 times as fast on electricity alone.'},
+ asm:{n:'Assembler',s:3,g:'asm',v:.75,kw:80,c:{iron_plate:8,gear:4,circuit:3},h:'Click it to pick a recipe.'},
+ asm2:{n:'Assembler Mk2',s:3,g:'asm',v:1.75,kw:170,c:{steel:6,motor:2,circuit:5},h:'More than twice as fast. Place over an old assembler to upgrade.'},
+ pole:{n:'Power pole',s:1,g:'pole',cov:3,reach:8,c:{iron_plate:1,copper_plate:1},h:'Powers machines within 3 tiles. Links to poles within 8.'},
+ pylon:{n:'Pylon',s:2,g:'pole',cov:4,reach:20,c:{steel:4,copper_plate:4},h:'Links across 20 tiles.'},
+ gen:{n:'Coal generator',s:2,g:'gen',out:900,c:{iron_plate:12,gear:6,brick:4},h:'Burns coal for up to 900 kW. Feed it by belt or inserter.'},
+ solar:{n:'Solar array',s:3,g:'solar',out:220,c:{steel:4,glass:10,circuit:4},h:'Up to 220 kW while the sun is up. Weak on dim worlds.'},
+ chest:{n:'Crate',s:1,g:'chest',c:{iron_plate:4},h:'Buffers up to 400 items.'},
+ pad:{n:'Cargo pad',s:4,g:'pad',kw:60,c:{steel:20,titan_plate:10,circuit:10},h:'Cargo ships load and unload the local Hub here. Press L to manage ships.'},
+ port:{n:'Drone port',s:2,g:'port',kw:40,c:{steel:6,motor:2,circuit:8},h:'Feed it with belts or inserters and its drone flies the goods to another port.'},
+ // defences. rng range, k how it fires, per shots from one ammo item, kw power while firing
+ t_gun:{n:'Gun turret',s:2,g:'turret',hp:350,rng:18,dmg:12,rate:6,k:'hit',ammo:'ammo',per:8,my:1.3,c:{iron_plate:20,gear:10,circuit:3},h:'Fires bullets at anything in range. Feed it by hand, belt or inserter.'},
+ t_scatter:{n:'Scatter turret',s:2,g:'turret',hp:420,rng:10,dmg:34,rate:1.5,k:'scat',ammo:'shell',per:4,my:1.3,c:{iron_plate:25,gear:15,circuit:3},h:'Hits a whole crowd at close range. Uses shells.'},
+ t_mortar:{n:'Mortar',s:2,g:'turret',hp:350,rng:34,min:8,dmg:120,aoe:4.2,rate:.45,k:'mort',gnd:1,ammo:'shell',per:1,c:{steel:20,gear:20,circuit:6},h:'Bombards from far behind the walls. Cannot hit flyers or anything close.'},
+ t_flame:{n:'Flame turret',s:2,g:'fturret',hp:450,rng:9,dmg:10,rate:10,k:'flame',gnd:1,fl:'petgas',my:1.3,c:{steel:15,copper_plate:15,gear:10},h:'Sprays burning petroleum gas from a pipe.'},
+ t_missile:{n:'Missile turret',s:2,g:'turret',hp:350,rng:32,dmg:170,aoe:4,rate:.6,k:'miss',ammo:'rocket',per:1,c:{steel:30,motor:6,circuit:15},h:'Homing rockets that chase flyers too.'},
+ t_laser:{n:'Laser turret',s:2,g:'turret',hp:350,rng:22,dmg:18,rate:5,k:'beam',kw:350,my:1.34,c:{alloy:15,glass:15,circuit:20},h:'No ammo, only power: 350 kW while firing.'},
+ t_tesla:{n:'Tesla coil',s:2,g:'turret',hp:450,rng:12,dmg:38,rate:1.6,k:'arc',ch:6,kw:450,c:{alloy:15,wire:80,processor:4},h:'Lightning jumps between aliens and slows them.'},
+ t_rail:{n:'Rail turret',s:2,g:'turret',hp:400,rng:42,dmg:420,rate:.4,k:'rail',kw:900,my:1.35,c:{alloy:30,quantum:6,motor:10},h:'Pierces everything in a line, very far away.'},
+ t_void:{n:'Void turret',s:2,g:'turret',hp:500,rng:26,dmg:380,aoe:7,rate:.22,k:'void',kw:300,ammo:'cell',per:1,c:{lumen:25,alien_core:8,quantum:10},h:'Orbs that pull a crowd together, then collapse.'},
+ track:{n:'Train track',s:1,g:'track',c:{steel:1,iron_plate:1},h:'Set a start and an end. Runs between two train stops.'},
+ tstop:{n:'Train stop',s:3,g:'tstop',hp:500,kw:80,c:{steel:15,gear:10,circuit:8},h:'Touching a track. Pick another stop and its train hauls 400 items a trip.'},
+ robo:{n:'Robot hub',s:2,g:'robo',hp:350,kw:120,rad:45,c:{steel:15,motor:6,circuit:20},h:'Robots finish pasted blueprints and rebuild losses within 45 tiles.'},
+ elev:{n:'Space elevator',s:4,g:'elev',hp:900,kw:400,c:{hull:20,steel:100,motor:20},h:'Moves goods between this Hub and the station, nonstop. Ferrox only.'},
+ fusion:{n:'Fusion reactor',s:5,g:'fusion',hp:900,out:25000,c:{alloy:120,advc:60,tungsten:60,quantum:20},h:'25,000 kW from fusion cells. Needs 1,500 kW to heat up first.'},
+ terra:{n:'Terraformer',s:4,g:'terra',hp:700,kw:1200,c:{alloy:60,advc:40,coolant:20},h:'Turns biomass and water into air and soil. The whole planet slowly changes.'},
+ fence:{n:'Fence',s:1,g:'fence',hp:160,c:{iron_plate:2},h:'Set a start and an end. Slows aliens down while turrets work.'},
+ wall:{n:'Brick wall',s:1,g:'fence',hp:650,c:{brick:4},h:'Solid protection. Lay it over a fence to upgrade.'},
+ swall:{n:'Steel wall',s:1,g:'fence',hp:1900,c:{steel:3,concrete:3},h:'The toughest wall there is.'},
+ gate:{n:'Gate',s:1,g:'gate',hp:700,c:{iron_plate:12,gear:4},h:'Opens for you and stays shut for aliens.'},
+ mine:{n:'Landmine',s:1,g:'mine',c:{iron_plate:4,coal:4,circuit:1},h:'Goes off when an alien steps on it.'},
+ lamp:{n:'Floodlight',s:1,g:'lamp',kw:5,c:{iron_plate:3,copper_plate:2},h:'Lights the ground at night.'},
+ tower:{n:'Watchtower',s:2,g:'tower',hp:500,c:{iron_plate:20,gear:4},h:'Hover up and shoot from the platform.'},
+ repair:{n:'Repair station',s:2,g:'repair',hp:350,kw:80,rad:14,c:{iron_plate:30,circuit:10,gear:10},h:'Repairs damaged buildings within 14 tiles, even mid-raid.'},
+ shield:{n:'Shield generator',s:2,g:'shield',hp:400,kw:250,rad:9,cap:900,c:{alloy:20,processor:6,glass:10},h:'Soaks up damage to everything within 9 tiles.'},
+ pipe:{n:'Pipe',s:1,g:'pipe',c:{iron_plate:1},h:'Carries one fluid. Joins every pipe and machine it touches.'},
+ upipe:{n:'Tunnel pipe',s:1,g:'upipe',c:{iron_plate:5},h:'Goes under belts and buildings, up to 8 tiles. Place both ends facing the same way.'},
+ tank:{n:'Fluid tank',s:3,g:'tank',c:{iron_plate:20,steel:5},h:'Holds 8,000 of one fluid.'},
+ pump:{n:'Water pump',s:1,g:'pump',kw:30,c:{iron_plate:4,gear:2,circuit:2},h:'Place on a shore. Pumps 30 water a second.'},
+ well:{n:'Oil well',s:3,g:'well',kw:90,c:{steel:10,gear:10,circuit:5},h:'Place on an oil seep. More seep under it means more oil.'},
+ chem:{n:'Chemical plant',s:3,g:'chem',v:1,kw:120,c:{steel:10,gear:5,circuit:8,glass:4},h:'Turns fluids and solids into gas, plastic, acid and more.'},
+ gasgen:{n:'Gas generator',s:2,g:'gasgen',out:1200,c:{steel:8,gear:8,circuit:4},h:'Burns petroleum gas for up to 1,200 kW.'},
+ accu:{n:'Battery bank',s:2,g:'accu',c:{battery:5,steel:4},h:'Stores spare power and releases it when you run short. Good with solar.'},
+ reactor:{n:'Nuclear reactor',s:5,g:'reactor',c:{concrete:100,steel:100,advc:20},h:'Burns fuel rods and water to make steam for three turbines.'},
+ turbine:{n:'Steam turbine',s:3,g:'turbine',out:2000,c:{steel:20,gear:20,motor:4},h:'Turns steam into up to 2,000 kW.'},
+ outpost:{n:'Outpost hub',s:4,g:'hub',cov:7,reach:12,out:500,c:{steel:20,gear:30,circuit:20,glass:10},h:'Your base on a new world: storage, 500 kW and contracts. One per planet.'},
+ ship:{n:'Shuttle',s:5,g:'ship',c:{}},hub:{n:'Hub',s:4,g:'hub',cov:7,reach:12,out:500,c:{}}};
+const MS=[
+ ['Raw start',{iron_plate:200,copper_plate:100},['asm','split','gen','t_gun','fence','gate','g_smg'],'Plates first. Copper sits in the green outcrop east of the Hub.'],
+ ['Moving parts',{gear:80,wire:120},['under','lins','up','shell','t_scatter','wall','lamp','g_shotgun'],'Automate gears and wire with assemblers.'],
+ ['Signal',{circuit:80,brick:80},['belt2','steel','frame','mine','repair','tower','g_rifle'],'Circuits need iron and wire together. Use both belt lanes.'],
+ ['Hard metal',{steel:80,frame:20,circuit:100},['asm2','pylon','glass','solar','motor','concrete','pipe','upipe','tank','pump','well','chem','gasgen','petgas','plastic','t_mortar','t_flame','swall','g_sniper','g_launcher','g_flamer','track','tstop','rule','v_buggy'],'Steel takes three plates each. Widen your iron.'],
+ ['Launch window',{motor:20,glass:40,steel:60},['outpost','titan_plate','tungsten','arc','belt3','processor','rocket','t_missile','g_rocket'],'These parts finish the shuttle. Quartz for glass is out to the north-east.'],
+ ['First landing',{titan_plate:60,ice:60},['alloy','coolant','pad','cell','t_laser','g_laser','g_minigun','s_up'],'Fly to Vesper, the ice world. Titanium and ice are only found there.'],
+ ['Deep belt',{nickel:60,platinum:40,alloy:30},['quantum','hull','platform','port','t_tesla','shield','g_tesla'],'Cut nickel and platinum out of the asteroid belt with the ship’s laser.'],
+ ['Fire and ash',{tungsten:50,coolant:40,quantum:15},['core','guide','station','acid','battery','accu','advc','t_rail','g_rail','robo','v_tank','s_miss'],'Tungsten and sulfur come from Cinder. Watch your step near the lava.'],
+ ['Skyhook',{hull:40,core:15,guide:15},['elev'],'Parts from three worlds and the belt. Raise the tether to orbit.'],
+ ['Open lanes',{nickel:300,platinum:150,titan_plate:200},['zcrys','foam','terra'],'Too much to haul by hand. Anchor platforms and put cargo ships on the route.'],
+ ['Orbital yard',{zcrys:40,foam:60},['warp'],'Crystal and foam only form in zero gravity. Build the station, then ship ingredients up and goods down.'],
+ ['Long reach',{warp:15,core:10},['warpdrive','composite','hicell','lumen'],'A warp coil can bend the way to another star. Finish the set to fit a warp drive.'],
+ ['Fine chemistry',{plastic:200,advc:60,battery:40},['fuelrod','reactor','turbine'],'Oil seeps lie on Ferrox and Vesper. Refine crude into gas, then plastic, and make acid from sulfur.'],
+ ['Split the atom',{fuelrod:20,advc:80},[],'Uranium glows on Cinder. Treat it with acid to make fuel rods, then light a reactor.'],
+ ['Bright worlds',{fuelrod:40,battery:100,warp:10,advc:150},[],'Everything you have built, all at once. This is what the company came for.'],
+ ['New dawn',{resin:150,lith:150,alien_core:10},['fuscell','fusion'],'Fit a warp drive to the shuttle and jump to Halcyon. Verdance grows resin and Thalassa holds lithium.'],
+ ['Strange light',{lumen:80,composite:60,alien_core:20},['g_void','t_void'],'Nyx glows for a reason. Break its hives and search its ruins for cores.'],
+ ['Frontier',{hicell:120,lumen:200,composite:150,alien_core:50},['deepwarp','exotic'],'Two systems, six worlds, one company. Hold them all.'],
+ ['Long haul',{steel:1500,plastic:500},[],'Lay track from far outcrops and let trains feed the furnaces.'],
+ ['Green sky',{biomass:300,coolant:120,advc:100},[],'Put terraformers to work. Watch a dead world turn green.'],
+ ['Trophy wall',{relic:4},[],'Every world has a lair, and something old sleeping in it. Bring a tank.'],
+ ['Small sun',{fuscell:60,quantum:60},[],'Lithium from Thalassa and ice from Vesper. Light a fusion reactor.'],
+ ['Dead stars',{exotic:120,relic:7},[],'Fit the deep warp drive. Exotic ore lies on Relay and Prisma.'],
+ ['The company',{relic:10,exotic:400,fuscell:150,lumen:300},[],'Ten worlds, four stars, and nothing left to prove.']];
+const HOOK=9; // the skyhook contract
+const SHIP_MS=5; // contracts needed before the shuttle can fly
+const BASE0=['ammo','belt','ins','drill','furn','pole','chest','iron_plate','copper_plate','brick','gear','wire','circuit'];
+const UP={dmg:['Weapon damage','Guns and turrets hit 20% harder per level',{gear:40,circuit:20}],mine:['Mining rate','Drills dig 20% faster per level',{gear:30,iron_plate:50}],smelt:['Furnace rate','Furnaces run 20% faster per level',{brick:40,copper_plate:40}],
+ build:['Assembly rate','Assemblers run 20% faster per level',{circuit:30,gear:30}],arm:['Inserter speed','Inserters swing 25% faster per level',{circuit:20,wire:80}]};
+const SMELT={};for(const k in R)if(R[k][3]=='f')for(const i in R[k][2])SMELT[i]=k;
+const ORE=[0,'iron_ore','copper_ore','coal','stone','quartz','titan_ore','ice','sulfur','tung_ore','crude','uran_ore','resin','lith','lumen_ore','exo_ore'];
+const N=256,H=128,OFF=58,N0=144,DX=[0,1,0,-1],DY=[-1,0,1,0],TAU=Math.PI*2,GAP=.25;
+const $=i=>document.getElementById(i),clamp=(v,a,b)=>v<a?a:v>b?b:v,fmt=n=>n<1e4?''+Math.floor(n):n<1e6?(n/1e3).toFixed(1)+'k':(n/1e6).toFixed(1)+'M';
+const opts={vol:.5,sens:1,fov:72,q:'auto',slot:1,raid:'normal',dock:true,cock:true}; // changed in Options, saved apart from factories
+const coarse=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;

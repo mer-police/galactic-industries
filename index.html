@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Galactic Industries</title>
+<meta name="description" content="Galactic Industries is a first-person 3D factory automation and space exploration game played in the browser. Players mine ore, lay belts, pipes and train track, refine oil, run nuclear and fusion power, defend bases with guns and turrets against alien raids, hunt bosses, drive vehicles, terraform planets, and fly a shuttle through space battles across four star systems. It has painterly low-poly alien landscapes. Similar to Factorio, Satisfactory and other base building survival games.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2c2030;--sub:#6d5a66;--card:#fff4e2;--line:#e5cfb6;--plum:#35263c;--coral:#d9472b;--teal:#14747a;--cream:#fff4e2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#b97e60;color:var(--ink);font:500 15px/1.4 Barlow,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;margin:0;line-height:1.05;font-weight:700}
+button{font:600 15px/1.1 Barlow,system-ui,sans-serif;color:inherit;border:0;border-radius:8px;cursor:pointer;background:#f0dcc2;min-height:38px;padding:8px 12px}
+button:hover{background:#e8cfae}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--coral);color:#fff}button.go:hover{background:#bd3a20}
+button.on{background:var(--teal);color:#fff}
+:focus-visible{outline:3px solid #ffd257;outline-offset:1px}
+img.i{width:24px;height:24px;vertical-align:middle;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#loader{position:fixed;inset:0;z-index:20;background:#e39a6c;color:var(--cream);overflow:hidden;transition:opacity .7s}#loader.done{opacity:0;pointer-events:none}
+#loader svg{position:absolute;inset:0;width:100%;height:100%}
+#ldbox{position:absolute;left:0;right:0;bottom:0;padding:0 max(6vw,20px) max(5vh,24px)}
+#ldbox h1{font-size:clamp(46px,8.5vw,118px);line-height:.92}
+#ldbar{height:16px;border-radius:8px;background:#1d1322;margin:20px 0 10px;overflow:hidden;border:3px solid #1d1322}
+#ldbar i{display:block;height:100%;width:3%;border-radius:5px;background:repeating-linear-gradient(115deg,#ffd257 0 14px,#e2b13c 14px 28px);background-size:200% 100%;transition:width .25s;animation:belt 1.6s linear infinite}
+@keyframes belt{to{background-position:-62px 0}}
+#ldrow{display:flex;justify-content:space-between;gap:20px;font-weight:600;font-size:16px;flex-wrap:wrap}#ldrow p{margin:0}#ldtip{color:#f0cfc0;font-weight:500;max-width:60ch}
+#ldship{animation:lift 5s ease-in-out infinite alternate}@keyframes lift{to{transform:translateY(-14px)}}
+</style>
+<div id="loader" role="status" aria-live="polite">
+<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4a5c"/><stop offset=".45" stop-color="#7b8f90"/><stop offset=".74" stop-color="#f0b483"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe3c4"/><stop offset="1" stop-color="#b9756d"/></linearGradient><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35263c" stop-opacity="0"/><stop offset=".55" stop-color="#2a1c30"/></linearGradient><clipPath id="c1"><circle cx="1130" cy="235" r="135"/></clipPath></defs>
+<path fill="url(#g1)" d="M0 0h1600v900H0z"/><g fill="#fff4e2"><circle cx="140" cy="90" r="2"/><circle cx="330" cy="160" r="1.6"/><circle cx="520" cy="60" r="2.2"/><circle cx="760" cy="130" r="1.6"/><circle cx="870" cy="50" r="2"/><circle cx="1420" cy="80" r="2.2"/><circle cx="1510" cy="210" r="1.6"/><circle cx="230" cy="240" r="1.5"/></g>
+<g transform="rotate(-18 1130 235)"><path d="M880 235a250 58 0 0 1 500 0" fill="none" stroke="#f7dcc0" stroke-width="11"/><path d="M905 235a225 48 0 0 1 450 0" fill="none" stroke="#d99a7c" stroke-width="9"/><circle cx="1130" cy="235" r="135" fill="url(#g2)"/><g clip-path="url(#c1)" fill="#a8615c" opacity=".34"><path d="M980 150h300v16H980zM980 205h300v30H980zM980 268h300v12H980zM980 306h300v24H980z"/></g><path d="M880 235a250 58 0 0 0 500 0" fill="none" stroke="#f7dcc0" stroke-width="11"/><path d="M905 235a225 48 0 0 0 450 0" fill="none" stroke="#d99a7c" stroke-width="9"/></g>
+<path fill="#d99772" d="M0 560l120-90 150 30 90-80 170 60 110-50 190 90 160-60 130 50 200-90 130 70 150-40v450H0z"/><path fill="#b9694f" d="M0 640l170-70 120 40 180-90 140 80 210-30 190 60 150-80 210 70 230-60v340H0z"/>
+<g id="ldship"><path fill="#ffd257" d="M716 452l-120 26 118 10zM716 470l-90 40 100-14z" opacity=".9"/><path fill="#d9472b" d="M790 440l-70-74h34l80 66zM800 470l-60 62h40l84-56z"/><path fill="#fff4e2" d="M712 436h180c60 0 96 22 118 34-26 10-66 22-124 22H712z"/><path fill="#14747a" d="M900 440c34 2 56 12 72 22h-76z"/><path fill="#35263c" d="M700 430h40v68h-40z"/></g>
+<path fill="#7f3f38" d="M0 730l260-60 300 50 280-40 340 50 420-60v230H0z"/>
+<g><path fill="#5a2a2c" d="M1150 560h34v130h-34zM1290 545h34v145h-34z"/><path fill="#8d3d30" d="M1110 640h150v90h-150zM1250 630h160v100h-160z"/><path fill="#ffb24a" d="M1160 685h50v34h-50zM1304 680h54v38h-54z"/><path fill="#35263c" d="M1080 728h380v16h-380z"/><path fill="#fff4e2" d="M190 640h150v28H190z"/><path fill="#14747a" d="M215 612h100v28H215z"/><path fill="#c9ab8a" d="M200 668h22v66h-22zM308 668h22v66h-22z"/><path fill="#2c2030" d="M130 730h500v16H130z"/><path fill="#e2b13c" d="M340 716h300v14H340z"/><g fill="#4d7199"><path d="M400 704l12-8 12 8-4 12h-16zM470 704l12-8 12 8-4 12h-16zM540 704l12-8 12 8-4 12h-16z"/></g></g>
+<path fill="url(#g3)" d="M0 380h1600v520H0z"/></svg>
+<div id="ldbox"><h1>Galactic Industries</h1><div id="ldbar"><i id="ldfill"></i></div><div id="ldrow"><p id="ldmsg">Loading</p><p id="ldtip"></p></div></div></div>
+<script>
+function ld(p,t){var f=document.getElementById('ldfill');if(!f)return;f.style.width=Math.max(3,p)+'%';var m=document.getElementById('ldmsg');if(!m.dataset.bad)m.textContent=t}
+function ldFail(){var m=document.getElementById('ldmsg');if(!m||m.dataset.bad)return;m.dataset.bad=1;m.textContent='Part of the game did not load. Check your connection, then ';var b=document.createElement('button');b.textContent='Reload';b.onclick=function(){location.reload()};m.append(b)}
+addEventListener('error',function(e){var s=e.target&&e.target.src;if(document.getElementById('loader')&&s&&e.target.tagName=='SCRIPT'&&s.indexOf('three')<0)ldFail()},true);
+(function(){var T=['Belts have two lanes. Put ore on one and coal on the other.','Hold Space to hover over your factory.','Demolishing refunds the full cost, so rebuild freely.','Your factories keep running while you visit other planets.','Chemical plants push fluids out of the yellow side.','Battery banks save spare solar power for the night.','Join belts from opposite sides to fill both lanes.'];document.getElementById('ldtip').textContent=T[Math.random()*T.length|0]})();
+</script>
+<style>
+#c3,#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:crosshair}
+#top{position:fixed;inset:0 0 auto 0;background:#35263cfa;color:var(--cream);display:flex;align-items:center;gap:12px;padding:6px 12px;height:54px}
+#top h1{font-size:28px}
+#store{display:flex;gap:4px 14px;overflow-x:auto;flex:1;scrollbar-width:none}
+#store span{display:flex;align-items:center;gap:4px;font-weight:700;font-variant-numeric:tabular-nums;flex:none}
+#top button{background:#54405d;color:var(--cream)}#top button:hover{background:#6a5275}#top button.on{background:var(--cream);color:var(--ink)}
+#spd{display:flex;gap:3px;flex:none}#spd button{padding:8px 10px;min-width:40px}
+body:not(.map) #cv,.map #c3,.map #xh,.map #lbl,.map #hint,.map #jet,.map #marks{display:none!important}
+#xh{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px;border:3px solid #fff4e2;border-radius:50%;box-shadow:0 0 0 1.5px #35263c99,inset 0 0 0 1.5px #35263c99;pointer-events:none}
+#xh i{position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(#ffd257 var(--p,0%),#0000 0);-webkit-mask:radial-gradient(#0000 12px,#000 13px);mask:radial-gradient(#0000 12px,#000 13px)}
+#lbl{position:fixed;left:50%;top:calc(50% + 26px);transform:translateX(-50%);background:#35263cd9;color:var(--cream);padding:5px 11px;border-radius:7px;max-width:min(90vw,420px);text-align:center;pointer-events:none}#lbl:empty{display:none}
+#hint{position:fixed;left:50%;bottom:212px;transform:translateX(-50%);background:var(--cream);color:var(--ink);padding:9px 16px;border-radius:9px;font-weight:600;pointer-events:none;text-align:center;max-width:90vw}#hint:empty{display:none}
+#marks{position:fixed;inset:0;pointer-events:none;overflow:hidden}#marks div{position:absolute;left:0;top:0;display:none;align-items:center;gap:6px;background:#35263cd9;color:var(--cream);padding:4px 10px;border-radius:14px;font-size:14px;white-space:nowrap}#marks i{width:11px;height:11px;border-radius:50%;border:2px solid var(--cream)}
+#stick{position:fixed;display:none;width:100px;height:100px;border-radius:50%;border:3px solid #fff4e2aa;pointer-events:none}#stick i{position:absolute;inset:27px;border-radius:50%;background:#fff4e2cc}
+#jet{position:fixed;right:14px;bottom:190px;width:70px;height:70px;border-radius:50%;background:var(--coral);color:#fff;display:none;touch-action:none}@media(pointer:coarse){#jet{display:block}}
+</style>
+<canvas id="c3" aria-label="Factory, first-person view"></canvas>
+<div id="marks"></div><div id="xh"><i></i></div><div id="lbl"></div><div id="hint"></div><div id="stick"><i></i></div><button id="jet">Hover</button><button id="fireb">Fire</button><div id="hurt"></div><div id="entry"></div><div id="haze"></div><div id="retic"></div><div id="raid" role="status"></div><div id="boss"></div><div id="ammo"></div>
+<canvas id="cv" tabindex="0" aria-label="Factory map"></canvas>
+<header id="top"><h1>Galactic Industries</h1><div id="store" aria-label="Hub storage"></div><div id="spd"></div></header>
+<style>
+.card{position:fixed;background:var(--card);border-radius:12px;box-shadow:0 4px 0 #0003,0 10px 24px #0003;padding:14px}
+#job{left:12px;top:66px;width:282px}
+#job h2{font-size:23px;margin:2px 0 8px}
+#job{padding-right:14px}#fold{float:right;min-height:32px;padding:4px 9px;font-size:13px}
+#job p{margin:0 0 8px;color:var(--sub)}
+.req{display:grid;grid-template-columns:24px 1fr auto;gap:2px 8px;align-items:center;margin:7px 0;font-weight:600}
+.req b{font-variant-numeric:tabular-nums}
+.bar{grid-column:2/4;height:7px;border-radius:4px;background:#ead6bc;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal)}
+#job .go{width:100%;margin-top:6px}
+#tip{border-top:2px dashed var(--line);margin-top:12px;padding-top:10px}#tip b{color:var(--coral)}
+#mini{position:fixed;right:12px;top:66px;width:132px;height:132px;border-radius:10px;border:4px solid var(--plum);background:#b97e60;cursor:pointer;touch-action:none}
+#pw{position:fixed;right:12px;top:204px;width:132px;background:var(--plum);color:var(--cream);border-radius:8px;padding:6px 9px;font-size:13px;font-weight:600}
+#pw .bar{background:#54405d;margin-top:4px}
+#side{right:12px;top:66px;width:340px;max-height:calc(100% - 200px);overflow-y:auto;display:none;z-index:3}
+#side.show{display:block}
+#side header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}#side h2{font-size:25px}
+#side h3{font-size:18px;margin:14px 0 6px}#side p{margin:6px 0;color:var(--sub)}
+.row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.row>div{flex:1}.row small{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px;color:var(--sub);align-items:center}.row small img{width:18px;height:18px}
+.miss{color:var(--coral);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:5px}.grid button{padding:6px;min-height:48px;display:grid;place-items:center}.grid img{width:32px;height:32px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.st{display:grid;grid-template-columns:24px 1fr 62px 62px;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.st b,.st span:nth-child(n+3){text-align:right}
+textarea{width:100%;height:80px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:16px Barlow,sans-serif;padding:8px}
+kbd{font:700 13px Barlow,sans-serif;background:var(--plum);color:var(--cream);border-radius:5px;padding:2px 6px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:8px 0}dd{margin:0}
+</style>
+<section id="job" class="card"></section>
+<canvas id="mini" width="512" height="512" aria-label="Minimap"></canvas>
+<div id="pw"></div><div id="suit"></div><div id="fade"><b></b></div><div id="flight"><div id="fbtn"><button data-a="land">Land or dock</button><button data-a="cam">View</button><button data-a="nav">Destinations</button><button data-a="tab:fleet">Freight</button><button data-a="anchor">Anchor</button><button data-a="miss">Missile</button></div><div id="gauge"></div></div>
+<aside id="side" class="card"></aside>
+<style>
+#dock{position:fixed;left:0;right:0;bottom:0;background:#35263cfa;color:var(--cream);padding:7px 12px 9px;display:flex;flex-direction:column}
+#info{height:26px;display:flex;gap:12px;align-items:center;overflow:hidden;white-space:nowrap;font-weight:600;font-size:14px}#info img{width:20px;height:20px}#info span{display:inline-flex;gap:3px;align-items:center;flex:none}#info em{font-style:normal;color:#dcc6d2;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+#info .miss{color:#ffab8f}
+#bar{display:flex;gap:10px;align-items:center}
+#build{display:flex;gap:5px;overflow-x:auto;flex:1;scrollbar-width:thin;padding:3px}
+#build button{width:56px;height:56px;padding:3px;flex:none;position:relative;background:#54405d;display:grid;place-items:center}#build button:hover{background:#6a5275}
+#build button.on{background:var(--cream);box-shadow:0 0 0 3px var(--coral)}#build button.poor img{opacity:.4}
+#build img{width:46px;height:46px}#build i{position:absolute;left:4px;top:3px;font:700 13px/1 Barlow,sans-serif;color:#fff}#build .on i{color:var(--ink)}
+#cats{display:grid;grid-template-columns:repeat(4,auto);gap:4px;flex:none}#cats:empty{display:none}#cats button{background:#54405d;color:var(--cream);min-height:28px;padding:6px 9px;font-size:14px}#cats button.on{background:var(--cream);color:var(--ink)}#acts{display:grid;grid-template-columns:repeat(7,auto);gap:4px;flex:none}#acts button{background:#54405d;color:var(--cream);min-height:28px;padding:6px 9px;font-size:14px}#acts button:hover{background:#6a5275}#acts button.on{background:var(--coral)}
+#toast{position:fixed;left:50%;bottom:260px;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;pointer-events:none;width:min(92vw,440px)}
+#toast div{background:var(--plum);color:var(--cream);padding:8px 14px;border-radius:8px;font-weight:600;text-align:center}
+#win{position:fixed;inset:0;display:none;place-items:center;background:#35263ccc;z-index:9}#win.show{display:grid}#win>div{position:static;max-width:420px;margin:16px;text-align:center}#win h2{font-size:42px}
+@media(max-width:900px){#top h1{display:none}#job{width:236px;padding:11px}}
+@media(max-width:620px){#top{gap:6px;padding:6px 8px}#job{left:8px;width:200px;font-size:14px}#job h2{font-size:20px}#mini{width:92px;height:92px;right:8px}#pw{width:92px;top:164px;right:8px}#suit{width:92px;top:240px;right:8px}#bar{flex-direction:column-reverse;align-items:stretch;gap:5px}#cats{display:flex}#cats{overflow-x:auto}#cats button{flex:1 0 auto;min-height:36px}#acts{display:flex;overflow-x:auto}#acts button{flex:1 0 auto;min-height:40px}#toast{bottom:240px}#hint{bottom:182px}.space #hint{bottom:166px;width:86vw}.space #jet{bottom:230px}#gauge{font-size:13px}#jet{bottom:190px}#side{left:8px;right:8px;width:auto;max-height:calc(100% - 250px)}#dock{padding-inline:8px}#spd button{min-width:34px;padding:8px 6px}}
+@media(max-height:560px){#pw,#suit{display:none}}
+#suit{position:fixed;right:12px;top:274px;width:132px;background:var(--plum);color:var(--cream);border-radius:8px;padding:6px 9px;font-size:13px;font-weight:600}#suit:empty,#pw:empty{display:none}#suit .bar{background:#54405d;margin-top:4px}
+#fade{position:fixed;inset:0;background:#120c16;color:var(--cream);display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .45s;z-index:8;font:700 40px "Barlow Condensed",sans-serif}#fade.on{opacity:1}
+#flight{display:none;position:fixed;left:0;right:0;bottom:0;background:#35263cfa;color:var(--cream);padding:10px 14px;align-items:center;gap:10px 20px;flex-wrap:wrap}#fbtn{display:flex;gap:6px;flex-wrap:wrap}.ship{border-bottom:3px solid var(--line);padding-bottom:4px}.ship .row{border:0;padding:5px 0}.rt{display:grid;grid-template-columns:1fr 1fr;gap:5px}.rt button{display:flex;align-items:center;gap:5px;text-align:left;font-size:14px}.row small span{display:inline-flex;align-items:center;gap:3px}#fbtn button{background:#54405d;color:var(--cream)}#gauge{display:flex;gap:6px 20px;flex-wrap:wrap;font-weight:600;font-variant-numeric:tabular-nums;align-items:center}#gauge span{display:flex;gap:6px;align-items:center}#gauge .bar{width:90px;background:#54405d}
+.space #dock,.space #mini,.space #pw,.space #suit{display:none}.space #flight{display:flex}.space #hint{bottom:90px}.space #toast{bottom:auto;top:70px}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:5px}.cells button{display:grid;justify-items:center;gap:2px;padding:6px 2px;font-size:13px;font-variant-numeric:tabular-nums}.cells img{width:30px;height:30px}
+</style>
+<style>
+#hot{order:9;display:flex;gap:5px;justify-content:center;padding:7px 0 0}.nodock #hot{padding-top:0}#hot [hidden]{display:none!important}
+#hot button{width:52px;height:52px;padding:3px;flex:0 1 52px;position:relative;background:#54405d;display:grid;place-items:center}#hot button:hover{background:#6a5275}#hot button.on{background:var(--cream);box-shadow:0 0 0 3px var(--coral)}
+#hot img{width:40px;height:40px}#hot i{position:absolute;left:4px;top:2px;font:700 13px/1 Barlow,sans-serif;color:#fff}#hot .on i{color:var(--ink)}#hot b{position:absolute;right:3px;bottom:2px;font-size:13px;line-height:1;background:#1d1322cc;border-radius:3px;padding:1px 3px;color:#fff}#hot .no{opacity:.4}#hot .dm{flex:none;width:auto;padding:0 12px;font-size:14px}
+.nodock #info,.nodock #bar{display:none}.nodock #hint{bottom:100px}.nodock #toast{bottom:150px}
+.wp img{width:56px;height:56px;background:#54405d;border-radius:8px;flex:none}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#0000 45%,#c81e10cc 110%)}
+#entry{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,#0000 25%,#ff7a2a88 70%,#ffd9a0 115%)}#haze{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .9s;z-index:6}#haze.on{opacity:1;transition:opacity .34s}#retic{position:fixed;left:0;top:0;display:none;width:12px;height:12px;border-radius:50%;background:#ffd257;border:2px solid #35263c;pointer-events:none}.menu #entry,.menu #retic{display:none!important}
+#raid,#boss{position:fixed;left:50%;transform:translateX(-50%);top:64px;background:#35263ce6;color:var(--cream);border-radius:9px;padding:7px 16px;font-size:16px;text-align:center;pointer-events:none;min-width:210px}#raid.on{background:#a62a16f2}#raid:empty,#boss:empty,#ammo:empty{display:none}#raid .bar,#boss .bar{background:#0005;margin-top:4px}#raid .bar i{background:#ffd257}#boss{top:128px;width:min(420px,60vw)}#boss .bar{height:11px}#boss .bar i{background:#ff5a3c}
+#ammo{position:fixed;right:20px;bottom:218px;color:var(--cream);text-align:right;pointer-events:none;text-shadow:0 2px 5px #000a;font-variant-numeric:tabular-nums}#ammo b{font:700 46px/1 "Barlow Condensed",sans-serif}#ammo span{font-size:20px;font-weight:600;margin-left:6px}#ammo small{display:block;font-size:15px}.nodock #ammo{bottom:84px}
+#xh.gun{border:0;box-shadow:none;background:linear-gradient(var(--xc,#fff4e2),var(--xc,#fff4e2)) 50% 0/2.5px 7px no-repeat,linear-gradient(var(--xc,#fff4e2),var(--xc,#fff4e2)) 50% 100%/2.5px 7px no-repeat,linear-gradient(var(--xc,#fff4e2),var(--xc,#fff4e2)) 0 50%/7px 2.5px no-repeat,linear-gradient(var(--xc,#fff4e2),var(--xc,#fff4e2)) 100% 50%/7px 2.5px no-repeat;filter:drop-shadow(0 0 1.5px #000)}#xh.hit{--xc:#ff4a2a;transform:rotate(45deg) scale(1.15)}
+.scope #c3{filter:contrast(1.05)}.scope::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at center,#0000 34vmin,#0d0811 34.6vmin)}.scope #xh.gun{width:60vmin;height:60vmin;margin:-30vmin;background:linear-gradient(#0d0811,#0d0811) 50% 50%/1.5px 100% no-repeat,linear-gradient(#0d0811,#0d0811) 50% 50%/100% 1.5px no-repeat;filter:none}
+#fireb{position:fixed;right:96px;bottom:300px;width:78px;height:78px;border-radius:50%;background:#ffd257;color:var(--ink);display:none;touch-action:none;font-size:18px}@media(pointer:coarse){#jet{bottom:300px!important}body.armed #fireb{display:block}}
+.space #ammo,.menu #raid,.menu #boss,.menu #ammo,.menu #hurt,.menu #fireb,.space #fireb{display:none!important}
+@media(max-width:620px){#hot{gap:3px;justify-content:flex-start}#hot button{height:38px;flex:1 1 0;width:0}#hot img{width:28px;height:28px}#hot .dm{width:auto;flex:none;padding:0 7px;font-size:13px}#hot b{display:none}#raid,#boss{top:auto;left:12px;transform:none;bottom:392px;min-width:0;max-width:56vw;width:auto;font-size:14px}#boss{bottom:446px;width:56vw}#ammo{bottom:392px!important;right:14px}#ammo b{font-size:32px}#toast{bottom:300px!important}#hint{bottom:252px!important}}
+</style>
+<div id="toast" role="status"></div>
+<footer id="dock"><div id="hot" aria-label="Hotbar"></div><div id="info"></div><div id="bar"><div id="cats" aria-label="Building groups"></div><div id="build" aria-label="Buildings"></div><div id="acts"></div></div></footer>
+<style>
+.menu #top,.menu #job,.menu #mini,.menu #pw,.menu #suit,.menu #side,.menu #dock,.menu #flight,.menu #xh,.menu #lbl,.menu #hint,.menu #marks,.menu #jet,.menu #stick,.menu #win{display:none!important}
+#mainmenu{display:none;position:fixed;inset:0;z-index:7;background:linear-gradient(90deg,#2a1c30f2 0,#2a1c30d9 min(430px,60%),#2a1c3000 min(900px,130%));color:var(--cream);overflow-y:auto}.menu #mainmenu{display:block}
+#mcol{width:min(440px,100%);min-height:100%;padding:max(5vh,24px) max(4vw,20px);display:flex;flex-direction:column;justify-content:center;gap:22px}
+#mcol h1{font-size:clamp(50px,6vw,84px);line-height:.88}
+#mbox{display:grid;gap:8px}#mbox h2{font-size:32px}#mbox h3{font-size:19px;margin-top:8px}#mbox p{margin:0;color:#e8d3cf;font-size:16px}
+#mbox button{background:#54405d;color:var(--cream);min-height:44px}#mbox button:hover,#mbox button:focus-visible{background:#6f5779}#mbox button.go{background:var(--coral)}#mbox button.go:hover,#mbox button.go:focus-visible{background:#ec5b3f}#mbox button.on{background:var(--cream);color:var(--ink)}
+#mbox .big{font-size:19px;text-align:left;padding:13px 18px;display:grid;gap:4px}#mbox .big small{font-size:14px;font-weight:500;line-height:1.3}#mbox .big b{font-size:24px}
+#mbox .back{justify-self:start;margin-top:8px}
+.slot{display:flex;align-items:center;gap:8px;background:#3f2e47;border-radius:10px;padding:11px 12px}.slot>div{flex:1;display:grid}.slot small{color:#dcc6d2;font-size:14px}
+.opt{display:grid;grid-template-columns:112px 1fr 52px;gap:10px;align-items:center;min-height:44px;font-weight:600}.opt input{width:100%;accent-color:#ffd257;height:32px}.opt output{text-align:right;font-variant-numeric:tabular-nums}.opt .seg{grid-column:2/4;display:flex;gap:5px}.opt .seg button{flex:1}
+#mbox dl{margin:4px 0;font-size:16px}#mbox kbd{background:var(--cream);color:var(--ink)}
+@media(max-width:620px){#mainmenu{background:#2a1c30c9}#mcol{justify-content:flex-end}}
+@media(max-height:560px){#mcol{gap:12px}#mcol h1{font-size:44px}#mbox .big{padding:9px 14px}}
+</style>
+<nav id="mainmenu" aria-label="Main menu"><div id="mcol"><h1>Galactic Industries</h1><div id="mbox"></div></div></nav>
+<div id="win"><div class="card"><h2>The skyhook holds</h2><p>Your tether is up and cargo is climbing to orbit. You turned a landing site into a working planet.</p><p id="wint"></p><button class="go" data-a="closewin">Keep building</button></div></div>
+
+<script>ld(8,'Loading the 3D engine')</script>
+<script src="js/three.min.js"></script>
+<script>ld(24,'Loading blueprints')</script><script src="js/data.js"></script>
+<script>ld(26,'Charting planets')</script><script src="js/planets.js"></script>
+<script>ld(28,'Charting planets')</script><script src="js/world.js"></script>
+<script>ld(30,'Charting planets')</script><script src="js/fluids.js"></script>
+<script>ld(32,'Oiling the belts')</script><script src="js/sim.js"></script>
+<script>ld(34,'Painting machines')</script><script src="js/sprites.js"></script>
+<script>ld(37,'Painting machines')</script><script src="js/map2d.js"></script>
+<script>ld(39,'Painting machines')</script><script src="js/input.js"></script>
+<script>ld(41,'Building the world')</script><script src="js/gfx.js"></script>
+<script src="js/view3d.js"></script>
+<script>ld(43,'Building the world')</script><script src="js/plant3d.js"></script>
+<script>ld(45,'Building the world')</script><script src="js/player.js"></script>
+<script>ld(47,'Building the world')</script><script src="js/render3d.js"></script>
+<script>ld(49,'Building the world')</script><script src="js/atmosphere.js"></script>
+<script>ld(51,'Fuelling the shuttle')</script><script src="js/ship.js"></script>
+<script>ld(53,'Scattering asteroids')</script><script src="js/space.js"></script>
+<script>ld(55,'Hiring pilots')</script><script src="js/logistics.js"></script>
+<script>ld(58,'Hiring pilots')</script><script src="js/orbit.js"></script>
+<script>ld(56,'Loading the guns')</script><script src="js/combat.js"></script>
+<script src="js/combat3d.js"></script>
+<script src="js/mega.js"></script>
+<script src="js/mega3d.js"></script>
+<script src="js/war.js"></script>
+<script>ld(60,'Printing contracts')</script><script src="js/flight.js"></script>
+<script src="js/ui.js"></script>
+<script>ld(62,'Printing contracts')</script><script src="js/save.js"></script>
+<script>ld(64,'Printing contracts')</script><script src="js/menu.js"></script>
+<script>ld(66,'Printing contracts')</script><script src="js/main.js"></script>
+</body></html>

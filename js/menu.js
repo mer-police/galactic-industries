@@ -1,0 +1,52 @@
+"use strict";
+// ───────── Options, save slots, loading steps and the main menu ─────────
+let menuOn=true,view='main',ask=null,camA=.6,runSlot=1,started=false;
+const OPT='galactic-industries-options',SLOTS=[1,2,3],slotKey=n=>'galactic-industries-'+n;
+try{const o=JSON.parse(localStorage.getItem(OPT));for(const k in opts)if(typeof o[k]==typeof opts[k])opts[k]=o[k]}catch{}
+const saveOpts=()=>{try{localStorage.setItem(OPT,JSON.stringify(opts))}catch{}};
+runSlot=SLOTS.includes(opts.slot)?opts.slot:1;
+const readSlot=n=>{try{const o=JSON.parse(localStorage.getItem(slotKey(n)));return valid(o)?o:null}catch{return null}};
+const hrs=t=>t<3600?Math.max(1,Math.round(t/60))+' min':Math.floor(t/3600)+' h '+Math.floor(t/60%60)+' min';
+function about(o){const n=o.worlds.reduce((a,w)=>a+w.ents.length,0),m=clamp(o.ms|0,0,MS.length);return{t:o.sand?'Sandbox':m>=MS.length?'All contracts shipped':`Contract ${m+1} of ${MS.length}, ${MS[m][0]}`,d:`${o.space?'In space':PL[o.pid]?PL[o.pid].n:PL[0].n}, ${n-1} buildings, ${hrs(+o.time||0)} played`+(o.at?`. Saved ${new Date(+o.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`:'')}}
+const slotData=()=>SLOTS.map(n=>[n,readSlot(n)]);
+function newest(L){const h=L.filter(s=>s[1]);return h.find(s=>s[0]==opts.slot)||h.sort((a,b)=>(b[1].at||0)-(a[1].at||0))[0]||null}
+const rng=(k,l,a,b,s,f)=>`<label class="opt"><span>${l}</span><input type="range" id="opt-${k}" data-o="${k}" min="${a}" max="${b}" step="${s}" value="${opts[k]}"><output id="out-${k}">${f(opts[k])}</output></label>`;
+const OF={vol:v=>v?Math.round(v*100)+'%':'Off',sens:v=>(+v).toFixed(1)+'×',fov:v=>v+'°'};
+function menuHTML(){const L=slotData(),back='<button data-a="mm:main" class="back">Back</button>';
+ if(view=='new'||view=='sand'){const s=view=='sand';return`<h2>${s?'New sandbox':'New campaign'}</h2><p>${s?'Everything unlocked, free building and a stocked shuttle.':'Start with one iron line and work up to other worlds.'} Choose where to save it.</p>`+L.map(([n,o])=>{const a=o&&about(o);return`<div class="slot"><div><b>Slot ${n}</b><small>${a?a.t+'. '+a.d:'Empty'}</small></div><button data-a="mm:begin:${n}" class="${o&&ask!='b'+n?'':'go'}">${o?(ask=='b'+n?'Yes, replace it':'Replace'):'Start here'}</button></div>`}).join('')+back}
+ if(view=='load')return'<h2>Load a factory</h2>'+L.map(([n,o])=>{if(!o)return`<div class="slot"><div><b>Slot ${n}</b><small>Empty</small></div></div>`;const a=about(o);return`<div class="slot"><div><b>${a.t}</b><small>${a.d}</small></div><button data-a="mm:del:${n}">${ask=='d'+n?'Yes, delete':'Delete'}</button><button class="go" data-a="mm:load:${n}">Load</button></div>`}).join('')+'<h3>From a save code</h3><textarea id="mcode" aria-label="Save code" placeholder="Paste a save code"></textarea><button data-a="mm:code">Load code into an empty slot</button>'+back;
+ if(view=='opts')return'<h2>Options</h2>'+rng('vol','Sound',0,1,.05,OF.vol)+rng('sens','Mouse speed',.3,2.5,.1,OF.sens)+rng('fov','Field of view',60,95,1,OF.fov)+`<div class="opt"><span>Alien raids</span><div class="seg">${[['off','Off'],['easy','Easy'],['normal','Normal'],['hard','Hard']].map(([k,t])=>`<button data-a="mm:raid:${k}" class="${opts.raid==k?'on':''}">${t}</button>`).join('')}</div></div>`+`<div class="opt"><span>Graphics</span><div class="seg">${[['auto','Auto'],['high','High'],['low','Fast']].map(([k,t])=>`<button data-a="mm:q:${k}" class="${opts.q==k?'on':''}">${t}</button>`).join('')}</div></div><p>Auto lowers detail if the game runs slowly. High adds sharper shadows after a reload. Fast turns shadows and glow off.</p>`+back;
+ if(view=='help')return'<h2>How to play</h2>'+(coarse?'<p>Walk with the left side of the screen and look with the right. Tap to build or open a machine.</p>':'<dl><dt><kbd>W A S D</kbd></dt><dd>Walk</dd><dt><kbd>Space</kbd></dt><dd>Jump, or hold to hover</dd><dt><kbd>Click</kbd></dt><dd>Build, open a machine, or hold to dig</dd><dt><kbd>R</kbd></dt><dd>Rotate</dd><dt><kbd>F</kbd></dt><dd>Board the shuttle, land or dock</dd><dt><kbd>M</kbd></dt><dd>Top-down map</dd><dt><kbd>H</kbd></dt><dd>Every control, in the game</dd><dt><kbd>Esc</kbd></dt><dd>Free the mouse, then this menu</dd></dl>')+'<p>Dig ore, smelt it, build parts and send them to the Hub. Contracts unlock new machines, then a shuttle, then other worlds. Tips in the top corner guide your first steps.</p>'+back;
+ const c=started?[runSlot,serial()]:newest(L),a=c&&about(c[1]);
+ return(a?`<button class="go big" data-a="mm:go"><b>${started?'Resume':'Continue'}</b><small>${a.t}. ${a.d.split('. Saved')[0]}</small></button>`:'')+`<button class="big ${a?'':'go'}" data-a="mm:new">New campaign</button><button class="big" data-a="mm:sand">New sandbox</button>${L.some(s=>s[1])?'<button class="big" data-a="mm:load">Load a factory</button>':''}<button class="big" data-a="mm:opts">Options</button><button class="big" data-a="mm:help">How to play</button>`}
+function drawMenu(focus){const el=$('mbox');el.innerHTML=menuHTML();el.dataset.v=view;if(focus!==false){const b=el.querySelector('button.go')||el.querySelector('button');if(b)b.focus({preventScroll:true})}}
+function openMenu(){if(menuOn||landing||WT)return;save();unlock();closeSide();tool=null;pend=corner=hold=null;laser=false;for(const k in keys)keys[k]=false;menuOn=true;view='main';ask=null;setMenu();drawMenu()}
+function closeMenu(){menuOn=false;started=true;opts.slot=runSlot;saveOpts();setMenu();mouse.in=false;save();ui(1);lock()}
+function setMenu(){const c=document.body.classList;c.toggle('menu',menuOn);c.toggle('map',menuOn?!ok3:!fp);if(cam3){size3()}if(!menuOn&&mode=='space'&&S0)S0.snap=true}
+const run=(n,f)=>{fade(' ');setTimeout(()=>{try{f();runSlot=n;closeMenu()}catch(e){fresh(7);started=false;view='main';drawMenu();toast('That factory could not be opened')}setTimeout(()=>fade(),80)},480)};
+Object.assign(ACT,{menu:()=>openMenu(),mm(a,n){
+ if(a=='go'){if(started)return closeMenu();const c=newest(slotData());if(!c)return;return c[0]==runSlot?closeMenu():run(c[0],()=>load(c[1]))}
+ if(a=='raid'){opts.raid=n;saveOpts();return drawMenu(false)}
+ if(a=='q'){opts.q=n;saveOpts();quality();return drawMenu(false)}
+ if(a=='begin'){if(readSlot(n)&&ask!='b'+n){ask='b'+n;return drawMenu(false)}const s=view=='sand';return run(+n,()=>fresh(1+Math.floor(Math.random()*9999),s))}
+ if(a=='load'&&n){const o=readSlot(n);if(o)run(+n,()=>load(o));return}
+ if(a=='del'){if(ask!='d'+n){ask='d'+n;return drawMenu(false)}try{localStorage.removeItem(slotKey(n))}catch{}if(+n==runSlot)started=false;ask=null;return drawMenu(false)}
+ if(a=='code'){let o=null;try{o=JSON.parse(atob($('mcode').value.trim()))}catch{}if(!valid(o))return toast('That save code could not be read. Copy the whole code and try again.');const e=SLOTS.find(s=>!readSlot(s)&&!(started&&s==runSlot));if(!e)return toast('All three slots are full. Delete one first.');return run(e,()=>load(o))}
+ view=a;ask=null;drawMenu()}});
+function quality(){if(!rn)return;shadowOn=opts.q!='low';ppOff=false;decD=true;sun.castShadow=shadowOn;slow=0;ft=16;size3()}
+$('mainmenu').addEventListener('input',e=>{const k=e.target.dataset.o;if(!k)return;opts[k]=+e.target.value;$('out-'+k).textContent=OF[k](opts[k]);if(k=='fov')size3()});
+$('mainmenu').addEventListener('change',e=>{if(e.target.dataset.o){saveOpts();if(e.target.dataset.o=='vol'){audio();mute=false;beep(520,.15,'triangle',.08)}}});
+function menuKey(e){const k=e.key;if(k=='Escape'){if(view!='main'){view='main';ask=null;drawMenu()}else if(started)closeMenu();return}
+ if(k=='ArrowDown'||k=='ArrowUp'){if(e.target.type=='range')return;e.preventDefault();const L=[...$('mbox').querySelectorAll('button:not(:disabled),input')],i=L.indexOf(document.activeElement);L[(i+(k=='ArrowDown'?1:-1)+L.length)%L.length].focus()}}
+// the view behind the menu: a slow flight around your own factory
+function drawBack(dt){if(mode=='air'){draw3(dt);return}if(mode=='space'){drawSpace(dt);return}if(!ok3){draw(dt);return}
+ const q={...P},t=hub||myShip()||{x:H,y:H,s:4},c=[t.x+t.s/2-(hub&&!pid?4:0),t.y+t.s/2];if(!calm)camA+=dt*.035;const w=innerWidth>900?.3:0,R=23;mouse.in=false;aim=null;
+ Object.assign(P,{x:clamp(c[0]+Math.sin(camA)*R,1,N-1),z:clamp(c[1]+Math.cos(camA)*R,1,N-1),eye:9.5,y:8,yaw:camA+w,pitch:-.27,bob:0});draw3(dt);Object.assign(P,q)}
+// startup, in steps so the bar can move
+const wait=()=>new Promise(r=>setTimeout(r,30));
+async function start(d){if($('ldmsg').dataset.bad)return;try{
+ ld(70,'Starting the reactor');await wait();try{init3()}catch(e){fp=false;document.body.classList.add('map')}
+ ld(78,'Shaping the terrain');await wait();const hot=valid(d)?d:null;if(hot&&SLOTS.includes(d.slot))runSlot=d.slot;let o=hot;if(!o){const c=newest(slotData());if(c){runSlot=c[0];o=c[1]}}resize();
+ try{o?load(o):fresh(7)}catch(e){fresh(7)}
+ ld(88,'Warming up machines');await wait();if(ok3)quality();setMenu();if(hot&&d.play)closeMenu();else drawMenu(false);ui();drawBack(.016);
+ ld(100,'Ready');await wait();$('loader').classList.add('done');setTimeout(()=>{$('loader').remove();if(menuOn&&!coarse)drawMenu()},calm?50:750);requestAnimationFrame(frame)}catch(e){ldFail();throw e}}
