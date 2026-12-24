@@ -11,7 +11,7 @@ function shipG(done){const c=done?CR:'#8a7a70',k=done?CO:'#5f5058',L=[ // nose p
 function shipBuilt(){if(built3)return;built3=true;stat3=true}
 function parkShip(){let best=null;for(let r=0;r<40&&!best;r++)for(let y=-r;y<=r&&!best;y++)for(let x=-r;x<=r&&!best;x++){if(Math.max(Math.abs(x),Math.abs(y))!=r)continue;const X=H+7+x,Y=H+7+y;let ok=X>1&&Y>1&&X+7<N&&Y+7<N;for(let j=0;ok&&j<5;j++)for(let i=0;i<5;i++)if(grid[(Y+j)*N+X+i]||water[(Y+j)*N+X+i]){ok=false;break}if(ok)best=[X,Y]}
  best=best||[H+7,H+7];built3=ms>=SHIP_MS;return addEnt(mk('ship',best[0],best[1],0))}
-const myShip=()=>ents.find(e=>e.g=='ship');
+const myShip=()=>{let b=null,q=1e9;for(const e of ents)if(e.g=='ship'){const d=Math.hypot(e.x+2.5-P.x,e.y+2.5-P.z);if(d<q){q=d;b=e}}return b};
 const nearShip=()=>{const s=mode=='ground'&&myShip();return !!s&&Math.max(Math.abs(s.x+2.5-P.x),Math.abs(s.y+2.5-P.z))<4.6};
 function shipFuel(dt){if(fuel<30)fuel=Math.min(30,fuel+dt*.35)} // solar trickle, so you can never be stranded
 const FUEL={coal:2,coolant:8};

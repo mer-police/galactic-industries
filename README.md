@@ -6,6 +6,12 @@ A first-person 3D factory and space game that runs in the browser.
 
 Mine ore, lay belts and pipes, automate production, defend your base from alien raids, and fly your shuttle to ten planets across four star systems.
 
+## Play with friends
+
+Open the main menu, choose **Play with friends**, then **Open my world to friends**, and send the invite link. Up to eight players share one factory. The host keeps the game open while others play.
+
+Players connect to each other directly, so only play with people you know.
+
 ## Main controls
 
 | Key | Action |
@@ -25,4 +31,4 @@ Progress saves in your browser. Use **Copy save code** in the game menu to back 
 
 There is nothing to build. Serve this folder with any web server and open `index.html`.
 
-Uses [three.js](https://threejs.org), under the MIT license.
+Uses [three.js](https://threejs.org) and [PeerJS](https://peerjs.com), both under the MIT license.

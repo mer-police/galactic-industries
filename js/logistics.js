@@ -96,8 +96,8 @@ function anchor(){if(!unlocked.has('platform'))return warn(`Platforms unlock wit
  payHold(PLAT_COST);const L=Math.hypot(F.p.x-hitR.x,F.p.y-hitR.y,F.p.z-hitR.z);plats.push({r:i,l:1,t:0,store:{},d:[F.p.x-hitR.x,F.p.y-hitR.y,F.p.z-hitR.z].map(v=>+(v/L).toFixed(4))});hitR.left=hitR.max;toast(platName(plats[plats.length-1])+' is digging. Send a cargo ship to collect.');beep(240,.3,'triangle',.08);save()}
 const nearNode=()=>{if(mode!='space'||sysN)return null;if(docked())return'st';let b=null,bd=75;plats.forEach((q,i)=>{const r=rocks[q.r],d=Math.hypot(r.x-F.p.x,r.y-F.p.y,r.z-F.p.z)-r.s;if(d<bd){bd=d;b=i}});return b};
 // saving
-const packLog=()=>({fs:1,fleet:fleet.map(({sure,...f})=>f),plats,station,sand,moved3});
-function loadLog(o){sand=!!o.sand;moved3=+o.moved3||0;pickS=modS=platS=null;const it=k=>k=='*'||I[k]?k:'';
+let uid='';const packLog=()=>({fs:1,uid,fleet:fleet.map(({sure,...f})=>f),plats,station,sand,moved3});
+function loadLog(o){uid=String(o.uid||'').replace(/\W/g,'').slice(0,12)||Math.random().toString(36).slice(2,12);sand=!!o.sand;moved3=+o.moved3||0;pickS=modS=platS=null;const it=k=>k=='*'||I[k]?k:'';
  fleet=(o.fleet||[]).slice(0,FLEET_MAX).map(f=>({n:String(f.n).replace(/[^\w ]/g,'').slice(0,24)||'Mule',a:/^(p\d|st|f\d+)$/.test(f.a)?f.a:'',b:/^(p\d|st|f\d+)$/.test(f.b)?f.b:'',out:it(f.out),back:it(f.back),keep:+f.keep||0,leg:[0,1,2,3].includes(f.leg)?f.leg:0,t:+f.t||0,w:+f.w||0,d:+f.d||30,load:nums(f.load,I),un:!!f.un,msg:'',hold:!!f.hold,trips:+f.trips||0,pa:f.pa||[0,0,0],pb:f.pb||[0,0,0]}));
  if(!o.fs)for(const f of fleet)if(f.leg&1)f.t=f.d;
  plats=(o.plats||[]).filter(q=>q.r>=0&&q.r<330).slice(0,PLAT_MAX).map(q=>({r:q.r|0,l:clamp(q.l|0,1,4),t:0,store:nums(q.store,I),d:Array.isArray(q.d)&&q.d.length==3&&q.d.every(Number.isFinite)?q.d:[0,1,0]}));

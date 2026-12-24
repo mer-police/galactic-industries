@@ -30,7 +30,7 @@ function stepRobots(dt){for(const b of BOTS)b.t+=dt*1.6;BOTS=BOTS.filter(b=>b.t<
 // ── vehicles ──
 const VH={buggy:{n:'Buggy',hp:350,v:25,ac:15,tr:2.5,r:1.15,h:1.1,gun:{dmg:15,rate:10,ammo:'ammo',per:4},c:{steel:40,motor:8,gear:20},h_:'Fast, with a mounted machine gun. Cannot cross water.'},
  tank:{n:'Hover tank',hp:1500,v:16,ac:9,tr:1.7,r:1.7,h:1.5,hover:1,gun:{dmg:170,aoe:4.5,rate:1.1,ammo:'shell',per:1},c:{alloy:60,motor:20,steel:80,circuit:40},h_:'Heavy cannon, thick armour, and it floats over water and lava.'}};
-const vehs=()=>cur?cur.veh||(cur.veh=[]):[],nearVeh=()=>mode=='ground'&&!car&&vehs().find(v=>Math.hypot(v.x-P.x,v.z-P.z)<VH[v.t].r+2.4);
+const vehs=()=>cur?cur.veh||(cur.veh=[]):[],nearVeh=()=>mode=='ground'&&!car&&vehs().find(v=>!driven(v)&&Math.hypot(v.x-P.x,v.z-P.z)<VH[v.t].r+2.4);
 function enterVeh(v){car=v;v.sp=0;gunSel=null;tool=null;pend=corner=null;firing=ads=false;P.yaw=v.yaw;P.y=0;P.vy=0;beep(90,.5,'sawtooth',.05);ui(1)}
 function exitVeh(){if(!car)return;const v=car;car=null;firing=false;for(let i=0;i<16;i++){const a=v.yaw+Math.PI/2+i*.4,x=v.x+Math.sin(a)*(VH[v.t].r+1),z=v.z+Math.cos(a)*(VH[v.t].r+1);if(!feet(x,z,0).block&&!water[(z|0)*N+(x|0)]||i==15){P.x=clamp(x,1,N-1);P.z=clamp(z,1,N-1);break}}P.y=0;ui(1)}
 function driveStep(dt){const k=(...a)=>a.some(q=>keys[q])?1:0,d=VH[car.t];let f=k('w','arrowup')-k('s','arrowdown'),s=k('d','arrowright')-k('a','arrowleft');if(stick){f-=stick.dy;s+=stick.dx}const bo=k('shift')||jet?1.35:1,want=f*d.v*(f<0?.45:1)*bo;car.sp+=clamp(want-car.sp,-d.ac*dt*(f*car.sp<0?2.5:1),d.ac*dt);car.yaw-=s*d.tr*dt*clamp(car.sp/6,-1,1)*(d.hover?1.3:1);if(d.hover&&!car.sp)car.yaw-=s*d.tr*.6*dt;car.st=(car.st||0)+(s-(car.st||0))*Math.min(1,dt*8);

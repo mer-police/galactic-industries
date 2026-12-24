@@ -7,7 +7,7 @@ function beltPut(b,i,dir,lane,carry){const rel=(dir-b.d+4)%4;
  return insertAt(b.l[rel==1?0:1],i,.5)}
 const need=(e,i)=>{const r=e.rec&&R[e.rec];return r?r[2][i]||0:0};
 function accepts(e,i){if(!e)return false;switch(e.g){
- case'hub':case'belt':return true;case'ship':return ms>=SHIP_MS&&sum(hold3)<HOLD;
+ case'hub':case'belt':return true;case'ship':return !NET.guest&&ms>=SHIP_MS&&sum(hold3)<HOLD;
  case'port':return !!e.link&&sum(e.inv)<PORTCAP;
  case'chest':{let n=0;for(const k in e.inv)n+=e.inv[k];return n<400}
  case'gen':return i=='coal'&&e.c<10;
@@ -36,7 +36,7 @@ function use(e,kw){if(!e.net)return 0;e.net.dem+=kw;return e.net.ratio}
 function pick(e){const s=e.src,d=e.dst;if(!s||!d)return null;const ok=i=>(!e.flt||e.flt==i)&&accepts(d,i);
  if(s.g=='belt'){for(let l=0;l<2;l++){const a=s.l[l];for(let k=0;k<a.length;k++)if(a[k].p>.08&&ok(a[k].i))return a.splice(k,1)[0].i}return null}
  if((s.g=='port'||s.g=='tstop')&&s.link)return null;if(s.g=='chest'||s.g=='port'||s.g=='tstop'){for(const i in s.inv)if(s.inv[i]>0&&ok(i)){if(!--s.inv[i])delete s.inv[i];return i}return null}
- if(s.g=='ship'){if(d.g=='ship')return null;for(const i in hold3)if(hold3[i]>=1&&ok(i)){hold3[i]--;return i}return null}
+ if(s.g=='ship'){if(NET.guest||d.g=='ship')return null;for(const i in hold3)if(hold3[i]>=1&&ok(i)){hold3[i]--;return i}return null}
  if(s.g=='hub')return e.flt&&d.g!='hub'&&store[e.flt]>0&&ok(e.flt)?(store[e.flt]--,e.flt):null;
  if(s.on>0&&ok(s.out)){s.on--;return s.out}return null}
 function stepIns(e,dt){const idle=!e.h&&e.a==0;
