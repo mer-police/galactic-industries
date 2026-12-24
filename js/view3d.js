@@ -110,21 +110,15 @@ function init3(){
 function size3(){if(!rn)return;pr3=Math.min(devicePixelRatio||1,2)*(opts.q=='low'?.75:1);rn.setPixelRatio(pr3);rn.setSize(innerWidth,innerHeight,false);cam3.aspect=innerWidth/innerHeight;cam3.fov=menuOn?58:opts.fov+(innerWidth<innerHeight?10:0);cam3.updateProjectionMatrix()}
 addEventListener('resize',size3);
 
-const depth=(x,z)=>{const w=wet(x,z);return w>0&&!ore[clamp(z|0,0,N-1)*N+clamp(x|0,0,N-1)]?-Math.min(.95,w*7):0};
-function buildTerrain(){terr3=false;for(const m of[terrain,outer,water3])if(m){scene.remove(m);m.geometry.dispose()}
- const S=N+1,p=new Float32Array(S*S*3),c=new Float32Array(S*S*3),u=new Float32Array(S*S*2),ix=[];clearDecor();
- const Y=PC(),A=Y.rgb.slice(0,6).map(c=>lin(`rgb(${c.map(Math.round)})`)),OC=ORE.map(o=>o?lin(I[o][1]).multiplyScalar(.8):null);const k=new THREE.Color();
- for(let j=0;j<S;j++)for(let i=0;i<S;i++){const x=i,z=j,o=j*S+i,a=fbm((x-OFF)/13,(z-OFF)/13,1),b=fbm((x-OFF)/3.2,(z-OFF)/3.2,4),w=wet(x,z);p[o*3]=x;p[o*3+1]=depth(x,z);p[o*3+2]=z;u[o*2]=x/5;u[o*2+1]=z/5;
-  k.copy(A[0]).lerp(A[1],clamp(a*1.7-.35,0,1)).lerp(A[2],clamp((b-.55)*2.4,0,.6)).lerp(A[3],clamp((.38-b)*2.6,0,.6));const oi=ore[Math.min(j,N-1)*N+Math.min(i,N-1)];if(oi)k.lerp(OC[oi],oi==10?.8:.38);if(w>-.05&&!oi)k.lerp(A[4],clamp((w+.05)*18,0,.85));if(w>.01&&!oi)k.lerp(A[5],clamp(w*9,0,.8));c[o*3]=k.r;c[o*3+1]=k.g;c[o*3+2]=k.b;
-  if(i<S-1&&j<S-1)ix.push(o,o+S,o+1,o+1,o+S,o+S+1)}
- let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();
+const depth=(x,z)=>{const w=wet(x,z);if(w<=0)return 0;const i=clamp(z|0,0,N-1)*N+clamp(x|0,0,N-1);return !ore[i]&&!spent(i)?-Math.min(.95,w*7):0};
+function buildTerrain(){terr3=false;for(const m of[outer,water3])if(m){scene.remove(m);m.geometry.dispose()}clearDecor();const Y=PC();
  if(!MAT.ground)MAT.ground=std({vertexColors:true,roughness:.94,metalness:0,normalMap:normalTex(512,5,7,10),normalScale:new THREE.Vector2(.75,.75),map:canvasTex(512,512,q=>{q.fillStyle='#f4f0ec';q.fillRect(0,0,512,512);const wrap=(x,y,r,f)=>{for(const X of[x-512,x,x+512])for(const Y of[y-512,y,y+512])if(X>-40&&Y>-40&&X<552&&Y<552){q.beginPath();q.ellipse(X,Y,r,r*.7,x,0,TAU);q.fillStyle=f;q.fill()}};
    for(let i=0;i<3200;i++)wrap(hash(i,1,300)*512,hash(i,2,300)*512,.8+hash(i,3,300)*2.6,i%2?'#d2c4bc77':'#ffffff88');for(let i=0;i<120;i++){const x=hash(i,4,300)*512,y=hash(i,5,300)*512,r=2+hash(i,6,300)*6;wrap(x+1.5,y+2,r,'#a08c8488');wrap(x,y,r,'#e2d6ce')}},true)});
- terrain=new THREE.Mesh(g,MAT.ground);terrain.receiveShadow=true;scene.add(terrain);
+ groundAll();
  // mesas around the map
  const R0=-120,Q=(N+240)/4,st=4,pp=[],cc=[],B3=PL[pid].mesa.map(lin);const hh=(x,z)=>{const d=Math.max(-x,x-N,-z,z-N);if(d<0)return -4;if(d==0)return -.02;const f=fbm(x/26,z/26,40),r=clamp((d-3)/26,0,1),q=f*62*r;const s=Math.floor(q/6)*6;return Math.max(0,r*2+(q>6?s*.8+q*.2:q*.35))};
  for(let j=0;j<Q;j++)for(let i=0;i<Q;i++){const x=R0+i*st,z=R0+j*st;if(x>=4&&x<N-4&&z>=4&&z<N-4)continue;const v=[[x,z],[x,z+st],[x+st,z],[x+st,z+st]].map(([a,b])=>[a,hh(a,b),b]);for(const t of[[0,1,2],[2,1,3]]){const h=(v[t[0]][1]+v[t[1]][1]+v[t[2]][1])/3,k=B3[h<1.2?1:(h/5|0)%4];for(const q of t){pp.push(...v[q]);cc.push(k.r,k.g,k.b)}}}
- g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cc,3));g.computeVertexNormals();outer=new THREE.Mesh(g,MAT.v);scene.add(outer);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pp,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cc,3));g.computeVertexNormals();outer=new THREE.Mesh(g,MAT.v);scene.add(outer);
  water3=new THREE.Mesh(waterG().translate(N/2,-.16,N/2),MAT.water||(MAT.water=std({transparent:true,roughness:.09,metalness:.12,normalMap:normalTex(256,4,3.2,6),normalScale:new THREE.Vector2(.5,.5)})));const L=Y.liquid;MAT.water.color.copy(lin(L.c));MAT.water.emissive.copy(lin(L.glow||'#000000'));MAT.water.opacity=L.o;scene.add(water3);
  MAT.water.metalness=L.glow?0:.12;MAT.water.emissiveIntensity=L.glow?1.6:1;scene.environment=envFor('p'+pid+Math.round(terraT()*4),Y.sky[2],Y.sky[0],Y.hemi[1]);for(const k of['leaf'])delete geoC[k];stat3=true}
 const waterG=()=>{const g=new THREE.PlaneGeometry(N,N).rotateX(-Math.PI/2),a=g.attributes.uv;for(let i=0;i<a.count;i++)a.setXY(i,a.getX(i)*N/9,a.getY(i)*N/9);return g};

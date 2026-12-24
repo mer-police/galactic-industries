@@ -11,12 +11,13 @@ function genWorld(){terr3=true;mbase=null;
  patches=PL[pid].patches.map(p=>[p[0],p[1]+H,p[2]+H,p[3]]);
  for(let i=0,k=0;i<400&&k<22;i++){const x=OFF+6+hash(i,1,20)*(N0-12),y=OFF+6+hash(i,2,20)*(N0-12),r=4+hash(i,3,20)*4;
   if(Math.hypot(x-H,y-H)<30||patches.some(p=>Math.hypot(p[1]-x,p[2]-y)<p[3]+r+4))continue;patches.push([PL[pid].ores[Math.floor(hash(i,4,20)*PL[pid].ores.length)],x,y,r]);k++}
- for(let i=0,k=0;i<900&&k<44;i++){const x=8+hash(i,1,24)*(N-16),y=8+hash(i,2,24)*(N-16),r=5+hash(i,3,24)*5;if(x>OFF-4&&x<OFF+N0+4&&y>OFF-4&&y<OFF+N0+4||patches.some(p=>Math.hypot(p[1]-x,p[2]-y)<p[3]+r+6))continue;patches.push([PL[pid].ores[Math.floor(hash(i,4,24)*PL[pid].ores.length)],x,y,r]);k++}
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;
+ for(let i=0,k=0;i<900&&k<44;i++){const x=O2+8+hash(i,1,24)*(N2-16),y=O2+8+hash(i,2,24)*(N2-16),r=5+hash(i,3,24)*5;if(x>OFF-4&&x<OFF+N0+4&&y>OFF-4&&y<OFF+N0+4||patches.some(p=>Math.hypot(p[1]-x,p[2]-y)<p[3]+r+6))continue;patches.push([PL[pid].ores[Math.floor(hash(i,4,24)*PL[pid].ores.length)],x,y,r]);k++}
+ for(let y=O2;y<O2+N2;y++)for(let x=O2;x<O2+N2;x++){const i=y*N+x;
   for(const p of patches){const d=Math.hypot(x-p[1],y-p[2]);if(d<p[3]*1.3&&d<p[3]*(.72+.5*noise((x-OFF)/2.3,(y-OFF)/2.3,p[0]+30)))ore[i]=p[0]}
   if(!ore[i]&&!(Math.abs(x-H-9)<8&&Math.abs(y-H-9)<8)&&wet(x+.5,y+.5)>0)water[i]=1}
  // later additions go on free ground only, so older factories keep their ore
  for(const p of PL[pid].extra||[]){const X=p[1]+H,Y=p[2]+H;patches.push([p[0],X,Y,p[3]]);for(let y=Math.floor(Y-6);y<Y+7;y++)for(let x=Math.floor(X-6);x<X+7;x++){const i=y*N+x,d=Math.hypot(x-X,y-Y);if(!ore[i]&&d<p[3]*(.75+.4*noise((x-OFF)/2.3,(y-OFF)/2.3,p[0]+30))){ore[i]=p[0];water[i]=0}}}
+ genFar();
 }
 
 // ───────── State ─────────
@@ -59,12 +60,12 @@ function unpack(o){const x={};for(const k of KEYS)if(o[k]!=null)x[k]=o[k];if(o.l
 // ───────── Building ─────────
 function why(t,x,y,d){const b=B[t];let old=null,anyOre=false,seep=0;
  for(let j=0;j<b.s;j++)for(let i=0;i<b.s;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=N||Y>=N)return'Off the map';
-  if(water[Y*N+X])return'Cannot build on water';if(ore[Y*N+X]){if(ore[Y*N+X]==10)seep++;else anyOre=true}const g=at(X,Y);if(g){if(old&&old!==g)return'Something is in the way';old=g}}
+  if(water[Y*N+X])return water[Y*N+X]==2?'Cannot build on a cliff':'Cannot build on water';if(ore[Y*N+X]){if(ore[Y*N+X]==10)seep++;else anyOre=true}const g=at(X,Y);if(g){if(old&&old!==g)return'Something is in the way';old=g}}
  if(old){const swap=old.g==b.g||(['belt','under','split'].includes(old.g)&&['belt','under','split'].includes(b.g));
   if(!swap||old.x!=x||old.y!=y||old.s!=b.s)return'Something is in the way';if(old.t==t&&(old.d==d||['asm','furn','pole','chest','gen','solar','pipe','tank','pump','well','gasgen','accu','turbine','port','pad','turret','fturret','fence','gate','mine','lamp','tower','repair','shield','track','tstop','robo','elev','fusion','terra'].includes(b.g)))return'same'}
- if(cur&&cur.sites&&cur.sites.some(s=>(s.k!='hive'||s.hp>0)&&Math.abs(x+b.s/2-s.x-.5)<3.2+b.s/2&&Math.abs(y+b.s/2-s.y-.5)<3.2+b.s/2))return'An alien structure is in the way';
+ if(cur&&cur.sites&&cur.sites.some(s=>(s.k!='hive'||s.hp>0)&&!(s.k=='cache'&&s.done)&&Math.abs(x+b.s/2-s.x-.5)<3.2+b.s/2&&Math.abs(y+b.s/2-s.y-.5)<3.2+b.s/2))return'An alien structure is in the way';
  if(b.g=='hub'&&hub)return'This planet already has a hub';if(b.g=='drill'&&!anyOre)return seep?'Oil needs an oil well, not a drill':'Drills must sit on ore';if(b.g=='well'&&!seep)return'Oil wells must sit on an oil seep';
- if(b.g=='pump'){if(PL[pid].liquid.hurt)return'There is no water here, only lava';if(![0,1,2,3].some(k=>{const X=x+DX[k],Y=y+DY[k];return X>=0&&Y>=0&&X<N&&Y<N&&water[Y*N+X]}))return'Pumps must touch water'}
+ if(b.g=='pump'){if(PL[pid].liquid.hurt)return'There is no water here, only lava';if(![0,1,2,3].some(k=>{const X=x+DX[k],Y=y+DY[k];return X>=0&&Y>=0&&X<N&&Y<N&&water[Y*N+X]==1}))return'Pumps must touch water'}
  return null}
 let group=null,undo=[];
 const openGroup=()=>{group=[]},closeGroup=()=>{if(group&&group.length){undo.push(group);if(undo.length>60)undo.shift()}group=null};

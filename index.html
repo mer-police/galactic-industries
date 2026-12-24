@@ -138,6 +138,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:8px 0}dd{marg
 <div id="toast" role="status"></div>
 <footer id="dock"><div id="hot" aria-label="Hotbar"></div><div id="info"></div><div id="bar"><div id="cats" aria-label="Building groups"></div><div id="build" aria-label="Buildings"></div><div id="acts"></div></div></footer>
 <style>
+#tip .skip{display:block;margin-top:7px;min-height:30px;padding:5px 10px;font-size:14px}
 #tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}#tags div{position:absolute;left:0;top:0;text-align:center;font-weight:700;font-size:16px;line-height:1.15;text-shadow:0 1px 3px #000,0 0 6px #000a;white-space:nowrap}#tags small{display:block;font-size:13px;color:#fff}
 #mbox input:not([type=range]){font:600 17px Barlow,sans-serif;color:var(--ink);background:var(--cream);border:0;border-radius:8px;padding:10px 12px;min-width:0;width:100%;user-select:text}#mbox .code{font-size:22px;letter-spacing:.12em;color:#ffd257;user-select:text}#mbox .bad{color:#ffab8f}#mbox a{color:#ffd257}
 .menu #top,.menu #job,.menu #mini,.menu #pw,.menu #suit,.menu #side,.menu #dock,.menu #flight,.menu #xh,.menu #lbl,.menu #hint,.menu #marks,.menu #jet,.menu #stick,.menu #win{display:none!important}
@@ -158,36 +159,37 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:8px 0}dd{marg
 <div id="win"><div class="card"><h2>The skyhook holds</h2><p>Your tether is up and cargo is climbing to orbit. You turned a landing site into a working planet.</p><p id="wint"></p><button class="go" data-a="closewin">Keep building</button></div></div>
 
 <script>ld(8,'Loading the 3D engine')</script>
-<script src="js/three.min.js?v=d7d6ddf0"></script>
-<script>ld(24,'Loading blueprints')</script><script src="js/data.js?v=d7d6ddf0"></script>
-<script>ld(26,'Charting planets')</script><script src="js/planets.js?v=d7d6ddf0"></script>
-<script>ld(28,'Charting planets')</script><script src="js/world.js?v=d7d6ddf0"></script>
-<script>ld(30,'Charting planets')</script><script src="js/fluids.js?v=d7d6ddf0"></script>
-<script>ld(32,'Oiling the belts')</script><script src="js/sim.js?v=d7d6ddf0"></script>
-<script>ld(34,'Painting machines')</script><script src="js/sprites.js?v=d7d6ddf0"></script>
-<script>ld(37,'Painting machines')</script><script src="js/map2d.js?v=d7d6ddf0"></script>
-<script>ld(39,'Painting machines')</script><script src="js/input.js?v=d7d6ddf0"></script>
-<script>ld(41,'Building the world')</script><script src="js/gfx.js?v=d7d6ddf0"></script>
-<script src="js/view3d.js?v=d7d6ddf0"></script>
-<script>ld(43,'Building the world')</script><script src="js/plant3d.js?v=d7d6ddf0"></script>
-<script>ld(45,'Building the world')</script><script src="js/player.js?v=d7d6ddf0"></script>
-<script>ld(47,'Building the world')</script><script src="js/render3d.js?v=d7d6ddf0"></script>
-<script>ld(49,'Building the world')</script><script src="js/atmosphere.js?v=d7d6ddf0"></script>
-<script>ld(51,'Fuelling the shuttle')</script><script src="js/ship.js?v=d7d6ddf0"></script>
-<script>ld(53,'Scattering asteroids')</script><script src="js/space.js?v=d7d6ddf0"></script>
-<script>ld(55,'Hiring pilots')</script><script src="js/logistics.js?v=d7d6ddf0"></script>
-<script>ld(58,'Hiring pilots')</script><script src="js/orbit.js?v=d7d6ddf0"></script>
-<script>ld(56,'Loading the guns')</script><script src="js/combat.js?v=d7d6ddf0"></script>
-<script src="js/combat3d.js?v=d7d6ddf0"></script>
-<script src="js/mega.js?v=d7d6ddf0"></script>
-<script src="js/mega3d.js?v=d7d6ddf0"></script>
-<script src="js/war.js?v=d7d6ddf0"></script>
-<script>ld(60,'Printing contracts')</script><script src="js/flight.js?v=d7d6ddf0"></script>
-<script src="js/ui.js?v=d7d6ddf0"></script>
-<script>ld(62,'Printing contracts')</script><script src="js/save.js?v=d7d6ddf0"></script>
-<script>ld(64,'Printing contracts')</script><script src="js/menu.js?v=d7d6ddf0"></script>
-<script>ld(66,'Printing contracts')</script><script src="js/creatures.js?v=d7d6ddf0"></script>
-<script src="js/peerjs.min.js?v=d7d6ddf0"></script>
-<script src="js/net.js?v=d7d6ddf0"></script>
-<script src="js/main.js?v=d7d6ddf0"></script>
+<script src="js/three.min.js?v=8ebcf077"></script>
+<script>ld(24,'Loading blueprints')</script><script src="js/data.js?v=8ebcf077"></script>
+<script>ld(26,'Charting planets')</script><script src="js/planets.js?v=8ebcf077"></script>
+<script>ld(28,'Charting planets')</script><script src="js/world.js?v=8ebcf077"></script>
+<script>ld(30,'Charting planets')</script><script src="js/fluids.js?v=8ebcf077"></script>
+<script>ld(32,'Oiling the belts')</script><script src="js/sim.js?v=8ebcf077"></script>
+<script>ld(34,'Painting machines')</script><script src="js/sprites.js?v=8ebcf077"></script>
+<script>ld(37,'Painting machines')</script><script src="js/map2d.js?v=8ebcf077"></script>
+<script>ld(39,'Painting machines')</script><script src="js/input.js?v=8ebcf077"></script>
+<script>ld(41,'Building the world')</script><script src="js/gfx.js?v=8ebcf077"></script>
+<script src="js/view3d.js?v=8ebcf077"></script>
+<script>ld(43,'Building the world')</script><script src="js/plant3d.js?v=8ebcf077"></script>
+<script>ld(45,'Building the world')</script><script src="js/player.js?v=8ebcf077"></script>
+<script>ld(47,'Building the world')</script><script src="js/render3d.js?v=8ebcf077"></script>
+<script>ld(49,'Building the world')</script><script src="js/atmosphere.js?v=8ebcf077"></script>
+<script>ld(51,'Fuelling the shuttle')</script><script src="js/ship.js?v=8ebcf077"></script>
+<script>ld(53,'Scattering asteroids')</script><script src="js/space.js?v=8ebcf077"></script>
+<script>ld(55,'Hiring pilots')</script><script src="js/logistics.js?v=8ebcf077"></script>
+<script>ld(58,'Hiring pilots')</script><script src="js/orbit.js?v=8ebcf077"></script>
+<script>ld(56,'Loading the guns')</script><script src="js/combat.js?v=8ebcf077"></script>
+<script src="js/combat3d.js?v=8ebcf077"></script>
+<script src="js/mega.js?v=8ebcf077"></script>
+<script src="js/mega3d.js?v=8ebcf077"></script>
+<script src="js/war.js?v=8ebcf077"></script>
+<script>ld(60,'Printing contracts')</script><script src="js/flight.js?v=8ebcf077"></script>
+<script src="js/ui.js?v=8ebcf077"></script>
+<script>ld(62,'Printing contracts')</script><script src="js/save.js?v=8ebcf077"></script>
+<script>ld(64,'Printing contracts')</script><script src="js/menu.js?v=8ebcf077"></script>
+<script>ld(66,'Printing contracts')</script><script src="js/explore.js?v=8ebcf077"></script>
+<script src="js/creatures.js?v=8ebcf077"></script>
+<script src="js/peerjs.min.js?v=8ebcf077"></script>
+<script src="js/net.js?v=8ebcf077"></script>
+<script src="js/main.js?v=8ebcf077"></script>
 </body></html>

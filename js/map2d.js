@@ -12,7 +12,7 @@ function chunk(X,Y,res){const k=X+','+Y+','+res;let c=chunks.get(k);if(c){chunks
   if(w>-.04)p=mix(p,G[4],clamp((w+.04)*22,0,.8));if(w>0)p=mix(G[5],G[6],clamp(w*9,0,1));
   const o=(j*(S+2)+i)*4;im.data[o]=p[0];im.data[o+1]=p[1];im.data[o+2]=p[2];im.data[o+3]=255}
  q.putImageData(im,0,0);c=document.createElement('canvas');c.width=c.height=CH*res;const d=c.getContext('2d');d.imageSmoothingQuality='high';d.drawImage(t,1,1,S,S,0,0,CH*res,CH*res);d.scale(res,res);d.translate(-X*CH,-Y*CH);
- for(let y=Y*CH-1;y<=Y*CH+CH;y++)for(let x=X*CH-1;x<=X*CH+CH;x++){if(x<0||y<0||x>=N||y>=N)continue;const o=ore[y*N+x],h=hash(x,y,60);if(water[y*N+x])continue;
+ for(let y=Y*CH-1;y<=Y*CH+CH;y++)for(let x=X*CH-1;x<=X*CH+CH;x++){if(x<0||y<0||x>=N||y>=N)continue;const o=ore[y*N+x],h=hash(x,y,60);if(water[y*N+x]==2){const h=cur.cl[y*N+x]/6;d.fillStyle=PL[pid].mesa[(h/5|0)%4];d.fillRect(x,y,1.02,1.02);d.fillStyle='#0002';if(water[(y+1)*N+x]!=2)d.fillRect(x,y+.6,1.02,.42);continue}if(water[y*N+x])continue;
   if(o==10){disc(d,x+.5,y+.55,.62,'#00000044');disc(d,x+.5,y+.5,.56,'#1f1626');d.fillStyle='#8a6a9a66';d.beginPath();d.ellipse(x+.36,y+.36,.2,.09,-.6,0,TAU);d.fill()}
   else if(o){const k=I[ORE[o]][1];for(let n=0;n<4;n++){const u=x+.27+(n%2)*.46+(hash(x,y,61+n)-.5)*.26,v=y+.27+(n>>1)*.46+(hash(x,y,66+n)-.5)*.26,r=.15+hash(x,y,71+n)*.13;
     d.save();d.translate(u,v);d.rotate(hash(x,y,75+n)*6);const s=[];for(let a=0;a<6;a++)s.push([Math.cos(a/6*TAU)*r*(.8+hash(x+a,y,80+n)*.4),Math.sin(a/6*TAU)*r]);d.translate(.03,.05);poly(d,s,'#4a222a66');d.translate(-.03,-.05);poly(d,s,shade(k,-.22));d.scale(.68,.68);poly(d,s,shade(k,.12));d.restore();}}
@@ -35,7 +35,7 @@ function draw(dt){
  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#7d4a45';g.fillRect(0,0,W,HH);
  g.setTransform(Z*dpr,0,0,Z*dpr,(W/2-cx*Z)*dpr,(HH/2-cy*Z)*dpr);
  const x0=wx(0)-1,y0=wy(0)-1,x1=wx(W)+1,y1=wy(HH)+1,res=Z<26?20:44;
- for(let Y=Math.max(0,Math.floor(y0/CH));Y*CH<Math.min(N,y1);Y++)for(let X=Math.max(0,Math.floor(x0/CH));X*CH<Math.min(N,x1);X++)g.drawImage(chunk(X,Y,res),X*CH,Y*CH,CH+.02,CH+.02);
+ if(Z<9){if(!mbase)mapBase();g.imageSmoothingEnabled=false;g.drawImage(mbase,0,0,N,N);g.imageSmoothingEnabled=true}else for(let Y=Math.max(0,Math.floor(y0/CH));Y*CH<Math.min(N,y1);Y++)for(let X=Math.max(0,Math.floor(x0/CH));X*CH<Math.min(N,x1);X++)g.drawImage(chunk(X,Y,res),X*CH,Y*CH,CH+.02,CH+.02);
  if(tool){g.strokeStyle='#4a222a26';g.lineWidth=1/Z;g.beginPath();for(let x=Math.max(0,Math.ceil(x0));x<=Math.min(N,x1);x++){g.moveTo(x,Math.max(0,y0));g.lineTo(x,Math.min(N,y1))}for(let y=Math.max(0,Math.ceil(y0));y<=Math.min(N,y1);y++){g.moveTo(Math.max(0,x0),y);g.lineTo(Math.min(N,x1),y)}g.stroke()}
  const vis=[];for(const e of ents)if(e.x+e.s>x0-6&&e.x<x1+6&&e.y+e.s>y0-6&&e.y<y1+6)vis.push(e);vis.sort((a,b)=>a.y+a.s-b.y-b.s);
  for(const e of vis)if(e.g=='belt'||e.g=='under'){const f=Math.floor(time*e.b.sp*16)%8;g.drawImage(beltSpr(e.t,e.d,e.curve,f),e.x,e.y,1.01,1.01)}
@@ -85,7 +85,7 @@ function status(e){if(e.g=='pad'&&e.net)return[hub?'Powered. Cargo ships can lan
  const fq=fluidStatus(e)||defStatus(e);if(fq)return fq;
  if(e.g=='gen')return e.net?(e.f>0||e.c?[`Running at ${Math.round((e.net.load||0)*100)}% load`]:['Out of coal','!']):['Not connected. Put a power pole within range.','p'];
  if(e.g=='solar')return e.net?[`Generating ${Math.round(220*daylight(pid)*PL[pid].solar)} kW`]:['Not connected. Put a power pole within range.','p'];
- if(e.g=='drill')return e.pr>=1?[e.nx?'Output is blocked':'Nothing to unload into. Put a belt at the chute.']:[`Digging ${(e.ore?I[e.ore][0]:'').toLowerCase()}, ${(60*.14*e.n*e.clk*lvl('mine')*(e.net?e.net.ratio:0)).toFixed(0)} a minute`];
+ if(e.g=='drill')return!e.ore?['The ore here is used up. Move this drill to a fresh patch.','!']:e.pr>=1?[e.nx?'Output is blocked':'Nothing to unload into. Put a belt at the chute.']:[`Digging ${(e.ore?I[e.ore][0]:'').toLowerCase()}, ${(60*.14*e.n*e.clk*lvl('mine')*(e.net?e.net.ratio:0)).toFixed(0)} a minute`];
  if(e.g=='asm'&&!e.rec)return['Pick a recipe','!'];
  if(e.g=='furn'&&!e.b.kw&&!e.c&&e.f<=0)return['Out of coal',e.rec?'!':0];
  if(e.g=='furn'||e.g=='asm'){if(e.act)return['Working'];if(e.on>=10)return['Output is full. Take items out with an inserter.'];return['Waiting for ingredients']}

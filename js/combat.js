@@ -42,18 +42,18 @@ function makeSites(){if(!cur||cur.sites)return;const L=[],ok=(x,y,r)=>{if(x<6||y
  put_('hive',7,72,116);put_('ruin',6,30,112);put_('lair',1,84,116);cur.sites=L}
 function enterCombat(){makeSites();foes=[];PJ=[];TR=[];raid.on=false;raid.q=[];flowBad=true;firing=ads=false;for(const s of cur.sites)if(s.k=='hive'&&s.hp>0)hiveFoe(s);
  if(!cur.sites.some(s=>s.k=='lair')){const k=cur.sites;cur.sites=null;makeSites();const l=cur.sites.filter(s=>s.k=='lair');cur.sites=k.concat(l)}for(const s of cur.sites)if(s.k=='lair'&&!s.done)bossFoe(s);car=null;BOTS=[];
- for(let i=0;i<34;i++)for(let t=0;t<20;t++){const x=10+Math.random()*(N-20),z=10+Math.random()*(N-20);if(!water[(z|0)*N+(x|0)]&&!at(x|0,z|0)&&Math.hypot(x-H,z-H)>14){addFoe(i%5==0?'grazer':i%5==1?'ray':'strider',x,z);break}}}
+ for(let i=0;i<110;i++)for(let t=0;t<20;t++){const nr=i%3==0,x=nr?H-110+Math.random()*220:10+Math.random()*(N-20),z=nr?H-110+Math.random()*220:10+Math.random()*(N-20);if(!water[(z|0)*N+(x|0)]&&!at(x|0,z|0)&&Math.hypot(x-H,z-H)>14){addFoe(i%5==0?'grazer':i%5==1?'ray':'strider',x,z);break}}}
 const hiveFoe=s=>{const f=addFoe('hive',s.x+.5,s.y+.5);f.hp=s.hp;f.site=s;return f};
 function addFoe(k,x,z,r){const d=FK[k],m=d.hp*(r?1+raid.n*.05:1),f={k,d,x,z,y:d.fly||0,hp:m,max:m,yaw:Math.random()*6,cd:Math.random()*d.cd,ph:Math.random()*9,tm:Math.random()*.5,raid:!!r,pp:Math.random()<.45};foes.push(f);return f}
 
 // ── path finding: one shared distance field flowing out from the base ──
 const solid=e=>!!e&&!WALK.has(e.g);
-function buildFlow(){flowBad=false;flowT=2.5;const F_=flow||(flow=new Float64Array(N*N)),cost=new Float32Array(N*N);F_.fill(1e9);const hp_=[],hv=[];
+function buildFlow(){flowBad=false;flowT=2.5;const F_=flow||(flow=new Float64Array(N*N)),cost=new Float32Array(N*N);F_.fill(1e9);let x0=N,y0=N,x1=0,y1=0;for(const e of ents)if(e.g!='ship'){x0=Math.min(x0,e.x);y0=Math.min(y0,e.y);x1=Math.max(x1,e.x);y1=Math.max(y1,e.y)}x0=Math.max(0,Math.max(x0-125,(hub?hub.x:H)-210));y0=Math.max(0,Math.max(y0-125,(hub?hub.y:H)-210));x1=Math.min(N-1,Math.min(x1+125,(hub?hub.x:H)+210));y1=Math.min(N-1,Math.min(y1+125,(hub?hub.y:H)+210));const hp_=[],hv=[];
  const push=(i,v)=>{let k=hp_.length;hp_.push(i);hv.push(v);while(k){const p=(k-1)>>1;if(hv[p]<=v)break;hp_[k]=hp_[p];hv[k]=hv[p];k=p}hp_[k]=i;hv[k]=v};
  const pop=()=>{const i=hp_[0],v=hv[0],li=hp_.pop(),lv=hv.pop(),n=hp_.length;if(n){let k=0;for(;;){let c=2*k+1;if(c>=n)break;if(c+1<n&&hv[c+1]<hv[c])c++;if(hv[c]>=lv)break;hp_[k]=hp_[c];hv[k]=hv[c];k=c}hp_[k]=li;hv[k]=lv}return[i,v]};
- for(let i=0;i<N*N;i++){const e=grid[i];cost[i]=water[i]?1e9:e?e.g=='ship'?1e9:solid(e)?3+Math.min(40,hpNow(e)/40):1:1}
+ for(let Y=y0;Y<=y1;Y++)for(let X=x0;X<=x1;X++){const i=Y*N+X,e=grid[i];cost[i]=water[i]?1e9:e?e.g=='ship'?1e9:solid(e)?3+Math.min(40,hpNow(e)/40):1:1}
  for(const e of ents)if(solid(e)&&e.g!='fence'&&e.g!='gate'&&e.g!='ship'){const v=e.g=='hub'?0:TUR.has(e.g)?8:14;for(let j=0;j<e.s;j++)for(let i=0;i<e.s;i++){const k=(e.y+j)*N+e.x+i;if(v<F_[k]){F_[k]=v;push(k,v)}}}
- while(hp_.length){const[i,v]=pop();if(v>F_[i])continue;const x=i%N,y=i/N|0;for(let d=0;d<8;d++){const X=x+[0,1,0,-1,1,1,-1,-1][d],Y=y+[-1,0,1,0,-1,1,1,-1][d];if(X<0||Y<0||X>=N||Y>=N)continue;const k=Y*N+X;if(cost[k]>=1e9)continue;if(d>3&&(cost[y*N+X]>2||cost[Y*N+x]>2))continue;const q=v+cost[i]*(d>3?1.41:1);if(q<F_[k]-1e-4){F_[k]=q;push(k,q)}}}}
+ while(hp_.length){const[i,v]=pop();if(v>F_[i])continue;const x=i%N,y=i/N|0;for(let d=0;d<8;d++){const X=x+[0,1,0,-1,1,1,-1,-1][d],Y=y+[-1,0,1,0,-1,1,1,-1][d];if(X<x0||Y<y0||X>x1||Y>y1)continue;const k=Y*N+X;if(cost[k]>=1e9)continue;if(d>3&&(cost[y*N+X]>2||cost[Y*N+x]>2))continue;const q=v+cost[i]*(d>3?1.41:1);if(q<F_[k]-1e-4){F_[k]=q;push(k,q)}}}}
 const boxD=(e,x,z)=>Math.hypot(Math.max(e.x-x,0,x-e.x-e.s),Math.max(e.y-z,0,z-e.y-e.s));
 function nearEnt(x,z,r,pref){let b=null,bd=r;const seen=new Set();for(let j=Math.floor(z-r);j<=z+r;j++)for(let i=Math.floor(x-r);i<=x+r;i++){const e=at(i,j);if(!e||seen.has(e)||e.g=='ship'||e.g=='mine')continue;seen.add(e);if(!solid(e)&&!pref)continue;const d=boxD(e,x,z)+(pref&&!TUR.has(e.g)?3:0);if(d<bd+(pref?3:0)){bd=d;b=e}}return b}
 
@@ -162,7 +162,7 @@ function startRaid(){if(!raid.from||raid.from.every(f=>f.gone))if(!planRaid()){r
 const raidDir=()=>{const f=raid.from&&raid.from[0],h=hub;return f&&h?compass(f.x-h.x-2,f.z-h.y-2):'wilds'};
 const raidOK=()=>hub&&(ms>=2||sand)&&opts.raid!='off'&&(mode=='ground'||mode=='air');
 function stepRaid(dt){for(const s of cur.sites||[])if(s.k=='hive'&&s.hp<=0&&s.back&&time>s.back&&!nearEnt(s.x+.5,s.y+.5,8,1)){s.hp=FK.hive.hp;s.back=0;hiveFoe(s)}
- if(raid.on){raid.age+=dt;raid.sp-=dt;if(raid.q.length&&raid.sp<=0&&foes.length<100){raid.sp=.45;const h=raid.from[raid.q.length%raid.from.length],a=Math.random()*6;addFoe(raid.q.shift(),clamp(h.x+Math.cos(a)*3.5,2,N-2),clamp(h.z+Math.sin(a)*3.5,2,N-2),1)}
+ if(raid.on){raid.age+=dt;raid.sp-=dt;if(raid.q.length&&raid.sp<=0&&foes.reduce((n,f)=>n+(f.raid?1:0),0)<90){raid.sp=.45;const h=raid.from[raid.q.length%raid.from.length],a=Math.random()*6;addFoe(raid.q.shift(),clamp(h.x+Math.cos(a)*3.5,2,N-2),clamp(h.z+Math.sin(a)*3.5,2,N-2),1)}
   raid.left=raid.q.length+foes.reduce((n,f)=>n+(f.raid&&!f.gone?1:0),0);if(!raid.left||raid.age>420){for(const f of foes)if(f.raid)f.gone=1;raid.on=false;raid.n++;raid.t=430;raid.from=null;const c=1+(raid.n/4|0);give('alien_core',c);made.alien_core=(made.alien_core||0)+c;made.raids=(made.raids||0)+1;toast(`Raid over. ${raid.lost?raid.lost+' buildings lost'+(coarse?', rebuild them from the armory':', press B to rebuild'):'Nothing lost'}. ${c} alien core${c>1?'s':''} recovered.`);[523,659,784].forEach((f,i)=>beep(f,.2,'triangle',.08,i*.1));save()}return}
  if(!raidOK())return;const w=raid.t;raid.t-=dt;if(w>60&&raid.t<=60){if(planRaid()){toast(`Raid in one minute, from the ${raidDir()}. Load your turrets.`);beep(330,.5,'sawtooth',.05)}}if(raid.t<=0)startRaid()}
 function rebuildLost(){const L=lostHere();if(!L.length)return warn('Nothing to rebuild');let n=0;lost=lost.filter(e=>!L.includes(e));openGroup();for(const e of L)if(at(e.x,e.y)||!place(e.t,e.x,e.y,e.d,e,1)){if(!at(e.x,e.y))lost.push(e)}else n++;closeGroup();toast(lost.length?`Rebuilt ${n}. ${lost.length} more need materials.`:`Rebuilt ${n} buildings`)}
@@ -178,7 +178,7 @@ function stepDefence(e,dt){if(e.g=='turret'){if(e.b.kw)e.pw=use(e,e.hot>0?e.b.kw
 
 // ── ruins ──
 const LORE=['The carvings show machines like yours, drawn thousands of years ago.','A star map is cut into the floor. One system is circled twice.','The pillars hum when you stand between them.','Whoever built this left in a hurry, and took their weapons with them.','The hives are carved here too, as pets.','The last panel is blank, as if waiting for you.'];
-const nearRuin=()=>mode=='ground'&&cur&&cur.sites&&cur.sites.find(s=>s.k=='ruin'&&!s.done&&Math.hypot(s.x+.5-P.x,s.y+.5-P.z)<5);
+const nearRuin=()=>mode=='ground'&&cur&&cur.sites&&cur.sites.find(s=>(s.k=='ruin'||FAR[s.k])&&!s.done&&Math.hypot(s.x+.5-P.x,s.y+.5-P.z)<(s.k=='cache'?3:5.2));
 function loot(s){s.done=1;const c=3+(PL[pid].sys?3:0);inv.alien_core=(inv.alien_core||0)+c;made.alien_core=(made.alien_core||0)+c;inv.circuit=(inv.circuit||0)+30;inv.biomass=(inv.biomass||0)+10;made.ruins=(made.ruins||0)+1;toast(LORE[(made.ruins-1)%LORE.length]);toast(`Found ${c} alien cores and 30 circuits. Something woke up.`);for(let i=0;i<4+pid;i++){const a=i/5*TAU,f=addFoe(i%4==3?'spitter':'crawler',clamp(s.x+Math.cos(a)*11,2,N-2),clamp(s.y+Math.sin(a)*11,2,N-2));f.guard=s;f.run=99;f.pp=true}[392,494,587,784].forEach((f,i)=>beep(f,.4,'sine',.08,i*.15))}
 
 // ── panels ──
@@ -196,8 +196,8 @@ const ACT_X={ar(a,k){if(a=='raid'){raid.from=null;if(planRaid())startRaid();else
   else if(a=='load'){const m=sel.b.ammo,n=Math.min(20,av(m),100-(sel.inv[m]||0));if(n>0){pay1(m,n);sel.inv[m]=(sel.inv[m]||0)+n}}},
  hot(i){slotKeyed(+i)},dockmenu(){if(gunSel){hold_(null);opts.dock=true}else opts.dock=!opts.dock;saveOpts()},jump:n=>jump(n),warpfit(){const c=warpD?DEEP_COST:WARP_COST;if(sand||has(c)){if(!sand)pay(c);warpD=warpD?2:1;toast('Warp drive fitted. Take off, then open Destinations.');beep(300,.6,'sine',.1)}}};
 // ── saving ──
-const packFight=()=>({arms:[...arms],mags,hb,raid:{t:+raid.t.toFixed(1),n:raid.n},lost:lost.slice(-200),hpP:Math.round(hpP),warpD,sysN,...packWar()});
-function loadFight(o){arms=new Set(['pistol',...(o.arms||[]).filter(k=>GUNS[k])]);if(o.sand||sand)for(const k in GUNS)arms.add(k);mags={};for(const k in o.mags||{})if(GUNS[k])mags[k]=clamp(+o.mags[k]||0,0,GUNS[k].mag);const okI=k=>typeof k=='string'&&(k.startsWith('g:')?!!GUNS[k.slice(2)]:!!B[k]);hb=Array.isArray(o.hb)&&o.hb.length==10?o.hb.map(k=>okI(k)?k:null):[...(sand?HBS:HB0)];tidySlots(sand?HBS:HB0);
+const packFight=()=>({arms:[...arms],mags,hb,raid:{t:+raid.t.toFixed(1),n:raid.n},lost:lost.slice(-200),perks,hpP:Math.round(hpP),warpD,sysN,...packWar()});
+function loadFight(o){for(const k in perks)perks[k]=clamp(((o.perks||{})[k])|0,0,30);arms=new Set(['pistol',...(o.arms||[]).filter(k=>GUNS[k])]);if(o.sand||sand)for(const k in GUNS)arms.add(k);mags={};for(const k in o.mags||{})if(GUNS[k])mags[k]=clamp(+o.mags[k]||0,0,GUNS[k].mag);const okI=k=>typeof k=='string'&&(k.startsWith('g:')?!!GUNS[k.slice(2)]:!!B[k]);hb=Array.isArray(o.hb)&&o.hb.length==10?o.hb.map(k=>okI(k)?k:null):[...(sand?HBS:HB0)];tidySlots(sand?HBS:HB0);
  const r=o.raid||{};raid={t:r.t>0?+r.t:330,n:r.n|0,on:false,q:[],lost:0,left:0};lost=(o.lost||[]).filter(okEnt);hpP=clamp(+o.hpP||100,1,100);warpD=sand?2:o.warpD===true?1:clamp(o.warpD|0,0,2);sysN=clamp(o.sysN|0,0,3);loadWar(o);gunSel=null;foes=[];PJ=[];TR=[]}
 
 // ── second star system ──

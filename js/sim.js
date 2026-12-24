@@ -53,7 +53,7 @@ function stepMaker(e,dt){e.act=0;
  if(!v)return;e.act=1;e.spin=(e.spin||0)+v;e.pr+=v/R[e.rec][1];
  if(e.pr>=1){e.pr=0;e.run=false;e.out=e.rec;e.on+=R[e.rec][0];prod(e.rec,R[e.rec][0])}}
 function stepDrill(e,dt){e.act=0;if(!e.ore)return;
- if(e.pr>=1){if(pass(e.nx,e.ore,e.d,(e.alt=e.alt?0:1),0)){prod(e.ore);e.pr-=1}else return}
+ if(e.pr>=1){if(pass(e.nx,e.ore,e.d,(e.alt=e.alt?0:1),0)){prod(e.ore);mineDrill(e);e.pr-=1}else return}
  const v=dt*.14*e.n*e.clk*lvl('mine')*use(e,e.b.kw*Math.pow(e.clk,1.6));if(v){e.act=1;e.spin=(e.spin||0)+dt*e.clk*2;e.pr+=v}}
 let sb=0;
 function sim(dt){tick++;time+=dt;

@@ -3,14 +3,15 @@
 const thin=e=>e.g=='pole'||e.g=='ins'||e.g=='lamp';
 function feet(x,z,y){let top=0,block=false,belt=null;const r=.27;for(let j=Math.floor(z-r);j<=Math.floor(z+r);j++)for(let i=Math.floor(x-r);i<=Math.floor(x+r);i++){const e=at(i,j);if(!e)continue;if(e.g=='ins'||e.g=='gate')continue;if((e.g=='pole'||e.g=='lamp')&&Math.max(Math.abs(e.x+e.s/2-x),Math.abs(e.y+e.s/2-z))>(e.s>1?.9:.34))continue;
   const h=tall(e);if(h>y+.42)block=true;else{if(h>top)top=h;if(e.g=='belt')belt=e}}
- if(!top){const w=water[clamp(z|0,0,N-1)*N+clamp(x|0,0,N-1)];if(w&&P.y<.3)hurtIn=PL[pid].liquid.hurt||0;if(w)top=Math.max(-.6,depth(x,z))}return{top,block,belt}}
+ for(let j=Math.floor(z-r);j<=Math.floor(z+r);j++)for(let i=Math.floor(x-r);i<=Math.floor(x+r);i++)if(water[clamp(j,0,N-1)*N+clamp(i,0,N-1)]==2){const h=cliffH(i,j);if(h>y+1.7)block=true;else if(h>top)top=h}
+ if(!top&&!block){const w=water[clamp(z|0,0,N-1)*N+clamp(x|0,0,N-1)]==1;if(w&&P.y<.3)hurtIn=PL[pid].liquid.hurt||0;if(w)top=Math.max(-.6,depth(x,z))}return{top,block,belt}}
 let hurtIn=0;
 function walk(dt){hurtIn=0;if(car){driveStep(dt);return}const k=(...a)=>a.some(q=>keys[q])?1:0;let f=k('w','arrowup')-k('s','arrowdown'),s=k('d','arrowright')-k('a','arrowleft');if(stick){f-=stick.dy;s+=stick.dx}
- const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const F=feet(P.x,P.z,P.y),wade=F.top<-.1,v=(k('shift')?10:5.8)*(wade?.55:1),sn=Math.sin(P.yaw),cs=Math.cos(P.yaw);
+ const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const F=feet(P.x,P.z,P.y),wade=F.top<-.1,v=(k('shift')?10:5.8)*(1+.06*perks.run)*(wade?.55:1),sn=Math.sin(P.yaw),cs=Math.cos(P.yaw);
  let vx=(-sn*f+cs*s)*v,vz=(-cs*f-sn*s)*v;const ground=P.y<=F.top+.02;if(ground&&F.belt&&speed){vx+=DX[F.belt.d]*F.belt.b.sp*speed*.8;vz+=DY[F.belt.d]*F.belt.b.sp*speed*.8}
  if(F.block){P.y+=6*dt;P.vy=0}else{const n=Math.ceil(Math.hypot(vx,vz)*dt/.2)||1;for(let i=0;i<n;i++){const X=clamp(P.x+vx*dt/n,.4,N-.4),Z=clamp(P.z+vz*dt/n,.4,N-.4);if(!feet(X,P.z,P.y).block)P.x=X;if(!feet(P.x,Z,P.y).block)P.z=Z}}
  const up=k(' ')||jet;if(up&&ground&&!P.air){P.vy=5.2;P.air=.01}if(up&&P.air){P.air+=dt;if(P.air>.28)P.vy=Math.min(5.5,P.vy+30*dt)}
- if(P.y>16&&P.vy>0)P.vy=0;P.vy-=(up&&P.air>.28?0:15)*dt;P.y+=P.vy*dt;const t=feet(P.x,P.z,P.y).top;if(P.y<=t){P.y=t;if(P.vy<0){P.vy=0;if(!up||P.air>.4)P.air=0}}
+ if(P.y>30&&P.vy>0)P.vy=0;P.vy-=(up&&P.air>.28?0:15)*dt;P.y+=P.vy*dt;const t=feet(P.x,P.z,P.y).top;if(P.y<=t){P.y=t;if(P.vy<0){P.vy=0;if(!up||P.air>.4)P.air=0}}
  const m=Math.hypot(P.x-P.lx||0,P.z-P.lz||0);P.lx=P.x;P.lz=P.z;if(l>.1){P.walk+=m;if(P.walk>4)moved=true;if(ground)P.bob+=m}
  P.eye+=((P.y+1.62)-P.eye)*Math.min(1,dt*(ground?14:40));
  if(up&&P.air>.3&&!calm&&Math.random()<dt*30)p3.push({x:P.x+(Math.random()-.5)*.3,y:P.y,z:P.z+(Math.random()-.5)*.3,vx:0,vy:-2,vz:0,l:.5,m:.5,r:.12,k:'dust'})}
@@ -19,7 +20,7 @@ function walk(dt){hurtIn=0;if(car){driveStep(dt);return}const k=(...a)=>a.some(q
 const v3=()=>new THREE.Vector3();let vA,vB;
 function findAim(){vA=vA||v3();if(locked||!mouse.in)vA.set(0,0,.5);else vA.set(mouse.x/innerWidth*2-1,1-mouse.y/innerHeight*2,.5);vA.unproject(cam3).sub(cam3.position).normalize();
  const o=cam3.position;let free=null,last=null;for(let t=.3;t<34;t+=.06){const x=o.x+vA.x*t,y=o.y+vA.y*t,z=o.z+vA.z*t,X=Math.floor(x),Z=Math.floor(z);if(X<0||Z<0||X>=N||Z>=N){if(y<0)return null;continue}
-  const e=grid[Z*N+X];if(e&&y<tall(e)&&(y<.02||!thin(e)||Math.hypot(e.x+e.s/2-x,e.y+e.s/2-z)<(e.s>1?.8:.32)))return{x,y:z,h:y,e,t,free:free||[x,z]};
+  if(water[Z*N+X]==2&&y<cliffH(X,Z))return{x,y:z,h:y,e:null,t,free:free||[x,z]};const e=grid[Z*N+X];if(e&&y<tall(e)&&(y<.02||!thin(e)||Math.hypot(e.x+e.s/2-x,e.y+e.s/2-z)<(e.s>1?.8:.32)))return{x,y:z,h:y,e,t,free:free||[x,z]};
   if(!e)free=[x,z];if(y<=0)return{x,y:z,h:0,e:null,t,free:[x,z]}}return null}
 const famB=g=>g=='belt'||g=='under'||g=='split';
 function aimXY(){if(!aim)return[-99,-99];const b=B[tool];if(b&&aim.e&&!(aim.e.g==b.g||famB(aim.e.g)&&famB(b.g)))return aim.free;if(b&&aim.e&&aim.e.s==b.s&&aim.e.g==b.g)return[aim.e.x+aim.e.s/2,aim.e.y+aim.e.s/2];return[aim.x,aim.y]}

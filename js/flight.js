@@ -2,7 +2,7 @@
 // ───────── Flight: seamless take-off, atmosphere, pulse drive, landing anywhere ─────────
 // mode 'air' flies over the real ground scene; mode 'space' is the star system. Climbing or diving moves between them.
 const A={yaw:0,pitch:0,roll:0,st:'fly',t:0,from:null,to:null,pad:null,padT:0,exit:0},SV={x:0,y:0},AV={x:0,y:0};
-const TOP=250,EDGE=360,SITE=[.36,.56,-.75];
+const TOP=250,EDGE=530,SITE=[.36,.56,-.75];
 let WT=null,SUM=null,pit=[],scr=null,scrT=0,hum=null,shake=0,heat=0,farM=null;
 const kk=(...a)=>a.some(q=>keys[q])?1:0;
 function steer(x,y){if(F.turn&&(F.mv=(F.mv||0)+Math.hypot(x,y))>.12)F.turn=null;if(F.turn)return;F.mv=0;SV.x+=x*2.3;SV.y+=y*2.3;const l=Math.hypot(SV.x,SV.y);if(l>1){SV.x/=l;SV.y/=l}}
@@ -28,7 +28,7 @@ function haze(on){const h=$('haze');h.style.background=`radial-gradient(circle,$
 // ── atmosphere ──
 const outerH=(x,z)=>{const d=Math.max(-x,x-N,-z,z-N);if(d<=0)return 0;const f=fbm(x/26,z/26,40),r=clamp((d-3)/26,0,1),q=f*62*r,s=Math.floor(q/6)*6;return Math.max(0,r*2+(q>6?s*.8+q*.2:q*.35))};
 const farH=(x,z)=>{const d=Math.max(-x,x-N,-z,z-N),m=clamp((fbm(x/170,z/170,44)-.36)*4,.05,1),k=clamp((d-90)/90,0,1);return outerH(x,z)*(1-k+k*m)};
-function floorAt(x,z){let h=x<0||z<0||x>N||z>N?farH(x,z):0;for(const o of[0,-2,2]){for(const p of[0,-2,2]){const e=at(Math.floor(x+o),Math.floor(z+p));if(e)h=Math.max(h,tall(e)||0)}}return h}
+function floorAt(x,z){let h=x<0||z<0||x>N||z>N?farH(x,z):cliffH(x,z);for(const o of[0,-2,2]){for(const p of[0,-2,2]){const e=at(Math.floor(x+o),Math.floor(z+p));if(e)h=Math.max(h,tall(e)||0)}}return h}
 function findPad(x,z){for(let r=0;r<46;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(Math.max(Math.abs(i),Math.abs(j))!=r)continue;const X=Math.floor(x-2.5)+i,Z_=Math.floor(z-2.5)+j;if(X<4||Z_<4||X>N-10||Z_>N-10)continue;let ok=true;for(let b=0;ok&&b<5;b++)for(let a=0;a<5;a++)if(grid[(Z_+b)*N+X+a]||water[(Z_+b)*N+X+a]){ok=false;break}if(ok&&cur.sites&&cur.sites.some(s=>Math.hypot(s.x-X-2,s.y-Z_-2)<(s.k=='lair'?11:7)&&(s.k!='hive'||s.hp>0)))ok=false;if(ok)return[X,Z_]}return null}
 function startLanding(){if(mode!='air'||A.st!='fly')return;const s=findPad(clamp(F.p.x,6,N-6),clamp(F.p.z,6,N-6));if(!s)return warn('Nowhere flat to land here');if(Math.hypot(s[0]+2.5-F.p.x,s[1]+2.5-F.p.z)>90)return warn('Fly back over the landing region first');A.st='down';A.t=0;A.from=[F.p.x,F.p.y,F.p.z,A.yaw,A.pitch,A.roll];A.to=s;const d=Math.hypot(s[0]+2.5-F.p.x,F.p.y,s[1]+2.5-F.p.z);A.len=clamp(d/26,2.4,5.5);laser=false}
 function airStep(dt){const o=F.p;A.exit=Math.max(0,A.exit-dt);heat=Math.max(0,heat-dt*.45);if(shT<99)shT+=dt;if(shT>6)shp=Math.min(shMax(),shp+dt*6);bcd-=dt;mcd-=dt;hitM-=dt;
@@ -40,7 +40,7 @@ function airStep(dt){const o=F.p;A.exit=Math.max(0,A.exit-dt);heat=Math.max(0,he
   const f=dirA(),m=Math.max(floorAt(o.x,o.z),floorAt(o.x+f.x*F.v*.45,o.z+f.z*F.v*.45))+3.4;if(o.y<m){o.y+=(m-o.y)*Math.min(1,dt*7);if(A.pitch<.06)A.pitch+=(.12-A.pitch)*Math.min(1,dt*4)}
   const cx_=H-o.x,cz=H-o.z,D=Math.hypot(cx_,cz);A.far=D>EDGE;if(A.far){const w=Math.atan2(-cx_,-cz),q=Math.atan2(Math.sin(w-A.yaw),Math.cos(w-A.yaw)),k=clamp((D-EDGE)/60,.15,1);A.yaw+=q*dt*1.4*k;A.roll+=clamp(q,-1,1)*dt*1.6*k}
   if((A.padT-=dt)<0){A.padT=.4;A.pad=o.y<75&&!A.far?findPad(clamp(o.x,6,N-6),clamp(o.z,6,N-6)):null}if(laser&&!tab)airFire();if(o.y>TOP&&!landing&&A.exit<=0)leaveAir();if(o.y>TOP+25)o.y=TOP+25}
- P.x=clamp(o.x,-900,1200);P.z=clamp(o.z,-900,1200);P.y=o.y;P.eye=o.y;P.yaw=A.yaw;P.vy=0}
+ P.x=clamp(o.x,-700,N+700);P.z=clamp(o.z,-700,N+700);P.y=o.y;P.eye=o.y;P.yaw=A.yaw;P.vy=0}
 const dirV=()=>A.v||(A.v=new THREE.Vector3());
 const dirA=()=>dirV().set(-Math.sin(A.yaw)*Math.cos(A.pitch),Math.sin(A.pitch),-Math.cos(A.yaw)*Math.cos(A.pitch));
 const blast=(x,z)=>{for(let i=0;i<2;i++){const a=Math.random()*TAU;p3.push({x:x+Math.cos(a)*1.5,y:.25,z:z+Math.sin(a)*1.5,vx:Math.cos(a)*8,vy:.8,vz:Math.sin(a)*8,l:1.1,m:1.1,r:.5,k:'dust'})}};
@@ -64,8 +64,8 @@ cineShip=function(m){if(mode!='air')return;const o=F.p,q=shipQ();if(!cockpit){m.
 cineStep=function(dt){if(mode=='air')airStep(dt)};
 // thin air: the sky darkens and the horizon opens up as you climb
 const atm0=atmosphere;atmosphere=function(dt,x,z){atm0(dt,x,z);shake=Math.max(0,shake-dt);if(mode!='air')return;const y=F.p.y,k=easeS((y-120)/(TOP-120)),U=skyM.uniforms,c=new THREE.Color('#05060f');U.c0.value.lerp(c,k*.95);U.b.value.lerp(c,k*.72);U.a.value.lerp(c,k*.25);U.nt.value=Math.max(U.nt.value,k);U.cv.value+=k*.5;scene.fog.near=90+y*2.2;scene.fog.far=(330+y*5)*(1-storm*.55);scene.fog.color.copy(U.a.value).convertSRGBToLinear()};
-const terr0=buildTerrain;buildTerrain=function(){terr0();if(farM){scene.remove(farM);farM.geometry.dispose()}const st=22,R0=-1040,Q=107,p=[],c=[],Y=PC(),B=[lin(`rgb(${Y.rgb[1].map(Math.round)})`),...PL[pid].mesa.map(lin)],h=new Float32Array((Q+1)*(Q+1));for(let j=0;j<=Q;j++)for(let i=0;i<=Q;i++)h[j*(Q+1)+i]=farH(R0+i*st,R0+j*st);
- for(let j=0;j<Q;j++)for(let i=0;i<Q;i++){const x=R0+i*st,z=R0+j*st;if(x>-108&&x+st<364&&z>-108&&z+st<364)continue;const v=[[x,h[j*(Q+1)+i],z],[x,h[(j+1)*(Q+1)+i],z+st],[x+st,h[j*(Q+1)+i+1],z],[x+st,h[(j+1)*(Q+1)+i+1],z+st]];for(const t of[[0,1,2],[2,1,3]]){const a=(v[t[0]][1]+v[t[1]][1]+v[t[2]][1])/3,k=a<2.4?B[0]:B[1+(a/6|0)%4];for(const q of t){p.push(v[q][0],v[q][1]-.6,v[q][2]);c.push(k.r,k.g,k.b)}}}
+const terr0=buildTerrain;buildTerrain=function(){terr0();if(farM){scene.remove(farM);farM.geometry.dispose()}const st=22,R0=-900,Q=111,p=[],c=[],Y=PC(),B=[lin(`rgb(${Y.rgb[1].map(Math.round)})`),...PL[pid].mesa.map(lin)],h=new Float32Array((Q+1)*(Q+1));for(let j=0;j<=Q;j++)for(let i=0;i<=Q;i++)h[j*(Q+1)+i]=farH(R0+i*st,R0+j*st);
+ for(let j=0;j<Q;j++)for(let i=0;i<Q;i++){const x=R0+i*st,z=R0+j*st;if(x>-108&&x+st<N+108&&z>-108&&z+st<N+108)continue;const v=[[x,h[j*(Q+1)+i],z],[x,h[(j+1)*(Q+1)+i],z+st],[x+st,h[j*(Q+1)+i+1],z],[x+st,h[(j+1)*(Q+1)+i+1],z+st]];for(const t of[[0,1,2],[2,1,3]]){const a=(v[t[0]][1]+v[t[1]][1]+v[t[2]][1])/3,k=a<2.4?B[0]:B[1+(a/6|0)%4];for(const q of t){p.push(v[q][0],v[q][1]-.6,v[q][2]);c.push(k.r,k.g,k.b)}}}
  const g_=new THREE.BufferGeometry();g_.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g_.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g_.computeVertexNormals();farM=new THREE.Mesh(g_,MAT.v);scene.add(farM)};
 // cockpit
 MODEL.pit=()=>build([bx(2.6,.34,.5,0,-.74,-1.02,PU,-.35),bx(1.5,.1,.5,0,-.55,-1.12,GD,-.35),bx(.8,.5,1.1,-1.12,-.8,-.75,CR,0,.25),bx(.8,.5,1.1,1.12,-.8,-.75,CR,0,-.25),
