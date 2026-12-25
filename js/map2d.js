@@ -8,7 +8,7 @@ const CH=12;
 function chunk(X,Y,res){const k=X+','+Y+','+res;let c=chunks.get(k);if(c){chunks.delete(k);chunks.set(k,c);return c}
  const S=4*CH,t=document.createElement('canvas');t.width=t.height=S+2;const q=t.getContext('2d'),im=q.createImageData(S+2,S+2);
  for(let j=0;j<S+2;j++)for(let i=0;i<S+2;i++){const x=X*CH+(i-.5)/4,y=Y*CH+(j-.5)/4,a=fbm((x-OFF)/13,(y-OFF)/13,1),b=fbm((x-OFF)/3.2,(y-OFF)/3.2,4),w=wet(x,y);
-  const G=PC().rgb;let p=mix(G[0],G[1],clamp(a*1.7-.35,0,1));p=mix(p,G[2],clamp((b-.6)*2.2,0,.5));p=mix(p,G[3],clamp((.36-b)*2.4,0,.5));
+  const G=PC().rgb,Gb=mapPal()[bioAt(x,y)];let p=mix(Gb[0],Gb[1],clamp(a*1.7-.35,0,1));p=mix(p,Gb[2],clamp((b-.6)*2.2,0,.5));p=mix(p,Gb[3],clamp((.36-b)*2.4,0,.5));
   if(w>-.04)p=mix(p,G[4],clamp((w+.04)*22,0,.8));if(w>0)p=mix(G[5],G[6],clamp(w*9,0,1));
   const o=(j*(S+2)+i)*4;im.data[o]=p[0];im.data[o+1]=p[1];im.data[o+2]=p[2];im.data[o+3]=255}
  q.putImageData(im,0,0);c=document.createElement('canvas');c.width=c.height=CH*res;const d=c.getContext('2d');d.imageSmoothingQuality='high';d.drawImage(t,1,1,S,S,0,0,CH*res,CH*res);d.scale(res,res);d.translate(-X*CH,-Y*CH);
@@ -17,7 +17,7 @@ function chunk(X,Y,res){const k=X+','+Y+','+res;let c=chunks.get(k);if(c){chunks
   else if(o){const k=I[ORE[o]][1];for(let n=0;n<4;n++){const u=x+.27+(n%2)*.46+(hash(x,y,61+n)-.5)*.26,v=y+.27+(n>>1)*.46+(hash(x,y,66+n)-.5)*.26,r=.15+hash(x,y,71+n)*.13;
     d.save();d.translate(u,v);d.rotate(hash(x,y,75+n)*6);const s=[];for(let a=0;a<6;a++)s.push([Math.cos(a/6*TAU)*r*(.8+hash(x+a,y,80+n)*.4),Math.sin(a/6*TAU)*r]);d.translate(.03,.05);poly(d,s,'#4a222a66');d.translate(-.03,-.05);poly(d,s,shade(k,-.22));d.scale(.68,.68);poly(d,s,shade(k,.12));d.restore();}}
   else if(h<.05){const r=.1+h*3;disc(d,x+.55,y+.6,r,'#00000033');disc(d,x+.5,y+.5,r,PC().rock);disc(d,x+.46,y+.45,r*.6,'#ffffff33')}
-  else if(h>.965){for(let n=0;n<6;n++){const a=n/6*TAU+h*50;d.save();d.translate(x+.5,y+.5);d.rotate(a);d.fillStyle=PC().leaf[n%2];d.beginPath();d.ellipse(.2,0,.22,.08,0,0,TAU);d.fill();d.restore()}disc(d,x+.5,y+.5,.08,'#f3c9a0')}
+  else if(h>.965){for(let n=0;n<6;n++){const a=n/6*TAU+h*50;d.save();d.translate(x+.5,y+.5);d.rotate(a);d.fillStyle=bioI(x,y)?`rgb(${mapPal()[bioI(x,y)][n%2?2:3].map(Math.round)})`:PC().leaf[n%2];d.beginPath();d.ellipse(.2,0,.22,.08,0,0,TAU);d.fill();d.restore()}disc(d,x+.5,y+.5,.08,'#f3c9a0')}
   else if(!pid&&h>.95&&h<.956){d.strokeStyle='#8a5148';d.lineWidth=.08;d.beginPath();d.ellipse(x+.5,y+.5,.9,.7,0,0,TAU);d.stroke();d.fillStyle='#8a514866';d.fill()}}
  chunks.set(k,c);if(chunks.size>170)chunks.delete(chunks.keys().next().value);return c}
 const sx=x=>(x-cx)*Z+W/2,sy=y=>(y-cy)*Z+HH/2,wx=x=>(x-W/2)/Z+cx,wy=y=>(y-HH/2)/Z+cy;

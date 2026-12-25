@@ -3,7 +3,9 @@
 const thin=e=>e.g=='pole'||e.g=='ins'||e.g=='lamp';
 function feet(x,z,y){let top=0,block=false,belt=null;const r=.27;for(let j=Math.floor(z-r);j<=Math.floor(z+r);j++)for(let i=Math.floor(x-r);i<=Math.floor(x+r);i++){const e=at(i,j);if(!e)continue;if(e.g=='ins'||e.g=='gate')continue;if((e.g=='pole'||e.g=='lamp')&&Math.max(Math.abs(e.x+e.s/2-x),Math.abs(e.y+e.s/2-z))>(e.s>1?.9:.34))continue;
   const h=tall(e);if(h>y+.42)block=true;else{if(h>top)top=h;if(e.g=='belt')belt=e}}
- for(let j=Math.floor(z-r);j<=Math.floor(z+r);j++)for(let i=Math.floor(x-r);i<=Math.floor(x+r);i++)if(water[clamp(j,0,N-1)*N+clamp(i,0,N-1)]==2){const h=cliffH(i,j);if(h>y+1.7)block=true;else if(h>top)top=h}
+ for(let j=Math.floor(z-r);j<=Math.floor(z+r);j++)for(let i=Math.floor(x-r);i<=Math.floor(x+r);i++){}
+ // rock: you can walk up anything that is not too steep
+ {const h=cliffH(x,z);if(h>.02){const d=Math.hypot(x-P.x,z-P.z);if(d>1e-4?h>y+.05&&(h-cliffH(P.x,P.z))/d>1.25||h>y+1.2:h>y+1.2)block=true;else if(h>top)top=h}}
  if(!top&&!block){const w=water[clamp(z|0,0,N-1)*N+clamp(x|0,0,N-1)]==1;if(w&&P.y<.3)hurtIn=PL[pid].liquid.hurt||0;if(w)top=Math.max(-.6,depth(x,z))}return{top,block,belt}}
 let hurtIn=0;
 function walk(dt){hurtIn=0;if(car){driveStep(dt);return}const k=(...a)=>a.some(q=>keys[q])?1:0;let f=k('w','arrowup')-k('s','arrowdown'),s=k('d','arrowright')-k('a','arrowleft');if(stick){f-=stick.dy;s+=stick.dx}
@@ -20,7 +22,7 @@ function walk(dt){hurtIn=0;if(car){driveStep(dt);return}const k=(...a)=>a.some(q
 const v3=()=>new THREE.Vector3();let vA,vB;
 function findAim(){vA=vA||v3();if(locked||!mouse.in)vA.set(0,0,.5);else vA.set(mouse.x/innerWidth*2-1,1-mouse.y/innerHeight*2,.5);vA.unproject(cam3).sub(cam3.position).normalize();
  const o=cam3.position;let free=null,last=null;for(let t=.3;t<34;t+=.06){const x=o.x+vA.x*t,y=o.y+vA.y*t,z=o.z+vA.z*t,X=Math.floor(x),Z=Math.floor(z);if(X<0||Z<0||X>=N||Z>=N){if(y<0)return null;continue}
-  if(water[Z*N+X]==2&&y<cliffH(X,Z))return{x,y:z,h:y,e:null,t,free:free||[x,z]};const e=grid[Z*N+X];if(e&&y<tall(e)&&(y<.02||!thin(e)||Math.hypot(e.x+e.s/2-x,e.y+e.s/2-z)<(e.s>1?.8:.32)))return{x,y:z,h:y,e,t,free:free||[x,z]};
+  if(water[Z*N+X]==2&&y<cliffH(x,z))return{x,y:z,h:y,e:null,t,free:free||[x,z]};const e=grid[Z*N+X];if(e&&y<tall(e)&&(y<.02||!thin(e)||Math.hypot(e.x+e.s/2-x,e.y+e.s/2-z)<(e.s>1?.8:.32)))return{x,y:z,h:y,e,t,free:free||[x,z]};
   if(!e)free=[x,z];if(y<=0)return{x,y:z,h:0,e:null,t,free:[x,z]}}return null}
 const famB=g=>g=='belt'||g=='under'||g=='split';
 function aimXY(){if(!aim)return[-99,-99];const b=B[tool];if(b&&aim.e&&!(aim.e.g==b.g||famB(aim.e.g)&&famB(b.g)))return aim.free;if(b&&aim.e&&aim.e.s==b.s&&aim.e.g==b.g)return[aim.e.x+aim.e.s/2,aim.e.y+aim.e.s/2];return[aim.x,aim.y]}

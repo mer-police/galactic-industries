@@ -2,7 +2,7 @@
 // ───────── Playing together ─────────
 // One player hosts and runs the factory. Friends run a copy for smooth drawing, send what they change,
 // and take the host's word for everything shared. Whoever is on a planet (the host first) runs its aliens.
-const GAME_URL='https://mer-police.github.io/galactic-industries/',NVER=3,NPRE='galactic-ind-',MAXP=8;
+const GAME_URL='https://mer-police.github.io/galactic-industries/',NVER=4,NPRE='galactic-ind-',MAXP=8;
 const NET={on:false,guest:false,id:0,name:'',want:'',code:'',peer:null,con:null,links:new Map(),pl:new Map(),next:1,busy:'',err:'',host:''};
 let NETOPT={},HT=null,recd=null,applying=false,nid=1;
 let hitQ=new Map(),hurtQ=new Map(),deadQ=[],fxQ={tr:[],pj:[]},pendK=new Map(),sigW=new Map(),tA=0,tB=0,tF=0,nF=0,nB=0,vehS='',lostS=-1;
