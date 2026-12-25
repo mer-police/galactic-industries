@@ -4,7 +4,7 @@ A first-person 3D factory and space game that runs in the browser.
 
 **Play it: https://mer-police.github.io/galactic-industries/**
 
-Mine ore, lay belts and pipes, automate production, defend your base from alien raids, and fly your shuttle to ten planets across four star systems.
+Mine ore, lay belts and pipes, automate production, defend your base from alien raids, explore caves guarded by mini bosses, and fly your shuttle to ten planets across four star systems.
 
 ## Play with friends
 

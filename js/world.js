@@ -60,7 +60,7 @@ function unpack(o){const x={};for(const k of KEYS)if(o[k]!=null)x[k]=o[k];if(o.l
 // ───────── Building ─────────
 function why(t,x,y,d){const b=B[t];let old=null,anyOre=false,seep=0;
  for(let j=0;j<b.s;j++)for(let i=0;i<b.s;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=N||Y>=N)return'Off the map';
-  if(water[Y*N+X])return water[Y*N+X]==2?'Cannot build on a cliff':'Cannot build on water';if(ore[Y*N+X]){if(ore[Y*N+X]==10)seep++;else anyOre=true}const g=at(X,Y);if(g){if(old&&old!==g)return'Something is in the way';old=g}}
+  if(water[Y*N+X])return water[Y*N+X]==2?'Cannot build on a cliff':water[Y*N+X]==3?'Cannot build on a cave mouth':'Cannot build on water';if(ore[Y*N+X]){if(ore[Y*N+X]==10)seep++;else anyOre=true}const g=at(X,Y);if(g){if(old&&old!==g)return'Something is in the way';old=g}}
  if(old){const swap=old.g==b.g||(['belt','under','split'].includes(old.g)&&['belt','under','split'].includes(b.g));
   if(!swap||old.x!=x||old.y!=y||old.s!=b.s)return'Something is in the way';if(old.t==t&&(old.d==d||['asm','furn','pole','chest','gen','solar','pipe','tank','pump','well','gasgen','accu','turbine','port','pad','turret','fturret','fence','gate','mine','lamp','tower','repair','shield','track','tstop','robo','elev','fusion','terra'].includes(b.g)))return'same'}
  if(cur&&cur.sites&&cur.sites.some(s=>(s.k!='hive'||s.hp>0)&&!(s.k=='cache'&&s.done)&&Math.abs(x+b.s/2-s.x-.5)<3.2+b.s/2&&Math.abs(y+b.s/2-s.y-.5)<3.2+b.s/2))return'An alien structure is in the way';

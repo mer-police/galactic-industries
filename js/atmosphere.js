@@ -18,6 +18,6 @@ function atmosphere(dt,sX,sZ){vS=vS||v3();const Y=PC(),h=sunH(pid),a=Math.floor(
   for(let i=0;i<FN*k*3;i++){const j=i%3;let x=p.array[i]+v[j]*q*(.7+(i%7)*.1)*dt-o[j];x-=Math.floor(x/40)*40;p.array[i]=x+o[j]}p.needsUpdate=true}}
 let vS;
 const hubNear=()=>ents.some(e=>(e.g=='hub'||e.g=='ship')&&Math.hypot(e.x+e.s/2-P.x,e.y+e.s/2-P.z)<9);
-function suitStep(dt){if(!speed)return;const Y=PL[pid],tt=1-terraT();const d=hubNear()&&!hurtIn?-9:(Y.drain+storm*Y.stormDrain)*tt+hurtIn;const was=suit;suit=clamp(suit-d*dt,0,100);if(was>=30&&suit<30)toast('Suit charge is low. Get back to a Hub or the shuttle.');
+function suitStep(dt){if(!speed)return;const Y=PL[pid],tt=1-terraT();const d=hubNear()&&!hurtIn&&P.y>-1?-9:(Y.drain*(1-.75*CV.dk)+storm*Y.stormDrain*(1-CV.dk))*tt/(1+.15*(perks.lung||0))+hurtIn;const was=suit;suit=clamp(suit-d*dt,0,100);if(was>=30&&suit<30)toast('Suit charge is low. Get back to a Hub or the shuttle.');
  if(suit<=0){const h=ents.find(e=>e.g=='ship')||hub;suit=100;if(h){P.x=h.x-1;P.z=h.y+h.s/2;P.y=0;P.vy=0}toast('Your suit failed. The rescue drone brought you back.');beep(120,.4,'sawtooth',.06)}}
 function plantG(Y){return build([0,1,2,3,4,5].map(i=>pid==1?{g:new THREE.ConeGeometry(.09,.7,4),m:M4(Math.sin(i*1.05)*.13,.26,Math.cos(i*1.05)*.13,Math.cos(i*1.05)*.35,0,-Math.sin(i*1.05)*.35),c:Y.leaf[i%2],flat:1}:{g:new THREE.ConeGeometry(.09,.62,4),m:new THREE.Matrix4().makeRotationY(i*1.05).multiply(M4(0,.2,.2,1.05)),c:Y.leaf[i%2],flat:1}))}
