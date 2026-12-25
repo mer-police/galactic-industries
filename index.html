@@ -211,52 +211,52 @@ body:has(#side.show) #loc,body:has(#side.show) #spd,body:has(#side.show) #feed{d
 }
 @media(min-width:621px) and (max-width:1000px){#comp{width:calc(100vw - 500px);height:auto}#store{display:none}#job{width:224px}#suit,body:not(.nodock):not(.space) #suit{left:auto;right:12px;top:286px;bottom:auto;width:160px;padding:8px 10px 10px}#feed{bottom:auto;top:390px}#ammo{bottom:86px!important}#hot button{width:44px;height:44px;flex-basis:44px}#banner{width:max(300px,calc(100vw - 500px))}}
 @media(min-width:621px) and (max-width:1240px){#bar{flex-wrap:wrap;justify-content:center}}
-@media(max-width:620px){#lcard{left:50%;top:auto;bottom:318px;width:min(84vw,290px);transform:translate(-50%,12px)}#lcard.on{transform:translate(-50%,0)}#comp{width:min(56vw,230px);height:auto;top:66px;left:12px;transform:none;display:none!important}#loc{display:none}#feed{bottom:auto;top:262px;right:auto;left:8px;justify-items:start;font-size:14px}#pw{display:none}#suit{top:170px;font-size:12px;padding:6px 8px}#banner{top:37%}#acts kbd{display:none}#marks div{font-size:12px;padding:2px 7px}}
+@media(max-width:620px){#lcard{left:50%;top:auto;bottom:104px;width:min(84vw,290px);transform:translate(-50%,12px)}#lcard.on{transform:translate(-50%,0)}#comp{width:min(56vw,230px);height:auto;top:66px;left:12px;transform:none;display:none!important}#loc{display:none}#feed{bottom:auto;top:262px;right:auto;left:8px;justify-items:start;font-size:14px}#pw{display:none}#suit{top:170px;font-size:12px;padding:6px 8px}#banner{top:37%}#acts kbd{display:none}#marks div{font-size:12px;padding:2px 7px}}
 </style>
 <nav id="mainmenu" aria-label="Main menu"><div id="mcol"><h1>Galactic Industries</h1><div id="mbox"></div></div></nav>
 <div id="win"><div class="card"><h2>The skyhook holds</h2><p>Your tether is up and cargo is climbing to orbit. You turned a landing site into a working planet.</p><p id="wint"></p><button class="go" data-a="closewin">Keep building</button></div></div>
 
 <script>ld(8,'Loading the 3D engine')</script>
-<script src="js/three.min.js?v=807074b4"></script>
-<script>ld(24,'Loading blueprints')</script><script src="js/data.js?v=807074b4"></script>
-<script>ld(26,'Charting planets')</script><script src="js/planets.js?v=807074b4"></script>
-<script>ld(28,'Charting planets')</script><script src="js/world.js?v=807074b4"></script>
-<script>ld(30,'Charting planets')</script><script src="js/fluids.js?v=807074b4"></script>
-<script>ld(32,'Oiling the belts')</script><script src="js/sim.js?v=807074b4"></script>
-<script>ld(34,'Painting machines')</script><script src="js/sprites.js?v=807074b4"></script>
-<script>ld(37,'Painting machines')</script><script src="js/map2d.js?v=807074b4"></script>
-<script>ld(39,'Painting machines')</script><script src="js/input.js?v=807074b4"></script>
-<script>ld(41,'Building the world')</script><script src="js/gfx.js?v=807074b4"></script>
-<script src="js/view3d.js?v=807074b4"></script>
-<script>ld(43,'Building the world')</script><script src="js/plant3d.js?v=807074b4"></script>
-<script>ld(45,'Building the world')</script><script src="js/player.js?v=807074b4"></script>
-<script>ld(47,'Building the world')</script><script src="js/render3d.js?v=807074b4"></script>
-<script>ld(49,'Building the world')</script><script src="js/atmosphere.js?v=807074b4"></script>
-<script>ld(51,'Fuelling the shuttle')</script><script src="js/ship.js?v=807074b4"></script>
-<script>ld(53,'Scattering asteroids')</script><script src="js/space.js?v=807074b4"></script>
-<script>ld(55,'Hiring pilots')</script><script src="js/logistics.js?v=807074b4"></script>
-<script>ld(58,'Hiring pilots')</script><script src="js/orbit.js?v=807074b4"></script>
-<script>ld(56,'Loading the guns')</script><script src="js/combat.js?v=807074b4"></script>
-<script src="js/combat3d.js?v=807074b4"></script>
-<script src="js/mega.js?v=807074b4"></script>
-<script src="js/mega3d.js?v=807074b4"></script>
-<script src="js/war.js?v=807074b4"></script>
-<script>ld(60,'Printing contracts')</script><script src="js/flight.js?v=807074b4"></script>
-<script src="js/ui.js?v=807074b4"></script>
-<script>ld(62,'Printing contracts')</script><script src="js/save.js?v=807074b4"></script>
-<script>ld(64,'Printing contracts')</script><script src="js/menu.js?v=807074b4"></script>
-<script>ld(66,'Printing contracts')</script><script src="js/explore.js?v=807074b4"></script>
-<script src="js/creatures.js?v=807074b4"></script>
-<script src="js/hardware.js?v=807074b4"></script>
-<script>ld(67,'Digging caves')</script><script src="js/caves.js?v=807074b4"></script>
-<script src="js/minis.js?v=807074b4"></script>
-<script src="js/gfx2.js?v=807074b4"></script>
-<script src="js/fauna.js?v=807074b4"></script>
-<script src="js/lands.js?v=807074b4"></script>
-<script src="js/flora.js?v=807074b4"></script><script src="js/loot.js?v=807074b4"></script>
-<script src="js/sound.js?v=807074b4"></script>
-<script src="js/polish.js?v=807074b4"></script>
-<script src="js/peerjs.min.js?v=807074b4"></script>
-<script src="js/net.js?v=807074b4"></script>
-<script src="js/main.js?v=807074b4"></script>
+<script src="js/three.min.js?v=c871f1ad"></script>
+<script>ld(24,'Loading blueprints')</script><script src="js/data.js?v=c871f1ad"></script>
+<script>ld(26,'Charting planets')</script><script src="js/planets.js?v=c871f1ad"></script>
+<script>ld(28,'Charting planets')</script><script src="js/world.js?v=c871f1ad"></script>
+<script>ld(30,'Charting planets')</script><script src="js/fluids.js?v=c871f1ad"></script>
+<script>ld(32,'Oiling the belts')</script><script src="js/sim.js?v=c871f1ad"></script>
+<script>ld(34,'Painting machines')</script><script src="js/sprites.js?v=c871f1ad"></script>
+<script>ld(37,'Painting machines')</script><script src="js/map2d.js?v=c871f1ad"></script>
+<script>ld(39,'Painting machines')</script><script src="js/input.js?v=c871f1ad"></script>
+<script>ld(41,'Building the world')</script><script src="js/gfx.js?v=c871f1ad"></script>
+<script src="js/view3d.js?v=c871f1ad"></script>
+<script>ld(43,'Building the world')</script><script src="js/plant3d.js?v=c871f1ad"></script>
+<script>ld(45,'Building the world')</script><script src="js/player.js?v=c871f1ad"></script>
+<script>ld(47,'Building the world')</script><script src="js/render3d.js?v=c871f1ad"></script>
+<script>ld(49,'Building the world')</script><script src="js/atmosphere.js?v=c871f1ad"></script>
+<script>ld(51,'Fuelling the shuttle')</script><script src="js/ship.js?v=c871f1ad"></script>
+<script>ld(53,'Scattering asteroids')</script><script src="js/space.js?v=c871f1ad"></script>
+<script>ld(55,'Hiring pilots')</script><script src="js/logistics.js?v=c871f1ad"></script>
+<script>ld(58,'Hiring pilots')</script><script src="js/orbit.js?v=c871f1ad"></script>
+<script>ld(56,'Loading the guns')</script><script src="js/combat.js?v=c871f1ad"></script>
+<script src="js/combat3d.js?v=c871f1ad"></script>
+<script src="js/mega.js?v=c871f1ad"></script>
+<script src="js/mega3d.js?v=c871f1ad"></script>
+<script src="js/war.js?v=c871f1ad"></script>
+<script>ld(60,'Printing contracts')</script><script src="js/flight.js?v=c871f1ad"></script>
+<script src="js/ui.js?v=c871f1ad"></script>
+<script>ld(62,'Printing contracts')</script><script src="js/save.js?v=c871f1ad"></script>
+<script>ld(64,'Printing contracts')</script><script src="js/menu.js?v=c871f1ad"></script>
+<script>ld(66,'Printing contracts')</script><script src="js/explore.js?v=c871f1ad"></script>
+<script src="js/creatures.js?v=c871f1ad"></script>
+<script src="js/hardware.js?v=c871f1ad"></script>
+<script>ld(67,'Digging caves')</script><script src="js/caves.js?v=c871f1ad"></script>
+<script src="js/minis.js?v=c871f1ad"></script>
+<script src="js/gfx2.js?v=c871f1ad"></script>
+<script src="js/fauna.js?v=c871f1ad"></script>
+<script src="js/lands.js?v=c871f1ad"></script>
+<script src="js/flora.js?v=c871f1ad"></script><script src="js/loot.js?v=c871f1ad"></script>
+<script src="js/sound.js?v=c871f1ad"></script>
+<script src="js/polish.js?v=c871f1ad"></script>
+<script src="js/peerjs.min.js?v=c871f1ad"></script>
+<script src="js/net.js?v=c871f1ad"></script>
+<script src="js/main.js?v=c871f1ad"></script>
 </body></html>
