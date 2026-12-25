@@ -95,7 +95,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:8px 0}dd{marg
 </style>
 <section id="job" class="card"></section>
 <canvas id="mini" width="512" height="512" aria-label="Minimap"></canvas>
-<div id="loc"></div><div id="pw"></div><div id="suit"></div><canvas id="comp" width="880" height="96" aria-hidden="true"></canvas><div id="feed" role="status"></div><div id="nums" aria-hidden="true"></div><div id="saved" role="status">Saved</div><div id="fps" aria-hidden="true"></div><div id="fade"><b></b></div><div id="flight"><div id="fbtn"><button data-a="land">Land or dock</button><button data-a="cam">View</button><button data-a="nav">Destinations</button><button data-a="tab:fleet">Freight</button><button data-a="anchor">Anchor</button><button data-a="miss">Missile</button></div><div id="gauge"></div></div>
+<div id="loc"></div><div id="pw"></div><div id="suit"></div><canvas id="comp" width="880" height="96" aria-hidden="true"></canvas><div id="feed" role="status"></div><div id="nums" aria-hidden="true"></div><div id="saved" role="status">Saved</div><div id="fps" aria-hidden="true"></div><div id="fade"><b></b></div><div id="flight"><div id="fbtn"><button data-a="land">Land or dock<kbd>F</kbd></button><button data-a="cam">Inside or outside<kbd>V</kbd></button><button data-a="nav">Destinations<kbd>N</kbd></button><button data-a="tab:fleet">Freight<kbd>L</kbd></button><button data-a="anchor">Anchor<kbd>B</kbd></button><button data-a="miss">Missile<kbd>G</kbd></button></div><div id="gauge"></div></div>
 <aside id="side" class="card"></aside>
 <style>
 #dock{position:fixed;left:0;right:0;bottom:0;background:#35263cfa;color:var(--cream);padding:7px 12px 9px;display:flex;flex-direction:column}
@@ -140,24 +140,36 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:8px 0}dd{marg
 <style>
 #tip .skip{display:block;margin-top:7px;min-height:30px;padding:5px 10px;font-size:14px}
 #tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}#tags div{position:absolute;left:0;top:0;text-align:center;font-weight:700;font-size:16px;line-height:1.15;text-shadow:0 1px 3px #000,0 0 6px #000a;white-space:nowrap}#tags small{display:block;font-size:13px;color:#fff}
-#mbox input:not([type=range]){font:600 17px Barlow,sans-serif;color:var(--ink);background:var(--cream);border:0;border-radius:8px;padding:10px 12px;min-width:0;width:100%;user-select:text}#mbox .code{font-size:22px;letter-spacing:.12em;color:#ffd257;user-select:text}#mbox .bad{color:#ffab8f}#mbox a{color:#ffd257}
+#mbox input:not([type=range]){font:600 1.06em Barlow,sans-serif;color:var(--ink);background:var(--cream);border:0;border-radius:8px;padding:10px 12px;min-width:0;width:100%;user-select:text}#mbox .code{font-size:1.4em;letter-spacing:.12em;color:#ffd257;user-select:text}#mbox .bad{color:#ffab8f}#mbox a{color:#ffd257}
 .menu #top,.menu #job,.menu #mini,.menu #pw,.menu #suit,.menu #side,.menu #dock,.menu #flight,.menu #xh,.menu #lbl,.menu #hint,.menu #marks,.menu #jet,.menu #stick,.menu #win{display:none!important}
-#mainmenu{display:none;position:fixed;inset:0;z-index:7;background:linear-gradient(90deg,#2a1c30f2 0,#2a1c30d9 min(430px,60%),#2a1c3000 min(900px,130%));color:var(--cream);overflow-y:auto}.menu #mainmenu{display:block}
-#mcol{width:min(440px,100%);min-height:100%;padding:max(5vh,24px) max(4vw,20px);display:flex;flex-direction:column;justify-content:center;gap:22px}
-#mcol h1{font-size:clamp(50px,6vw,84px);line-height:.88}
-#mbox{display:grid;gap:8px}#mbox h2{font-size:32px}#mbox h3{font-size:19px;margin-top:8px}#mbox p{margin:0;color:#e8d3cf;font-size:16px}
-#mbox button{background:#54405d;color:var(--cream);min-height:44px}#mbox button:hover,#mbox button:focus-visible{background:#6f5779}#mbox button.go{background:var(--coral)}#mbox button.go:hover,#mbox button.go:focus-visible{background:#ec5b3f}#mbox button.on{background:var(--cream);color:var(--ink)}
-#mbox .big{font-size:19px;text-align:left;padding:13px 18px;display:grid;gap:4px}#mbox .big small{font-size:14px;font-weight:500;line-height:1.3}#mbox .big b{font-size:24px}
-#mbox .back{justify-self:start;margin-top:8px}
-.slot{display:flex;align-items:center;gap:8px;background:#3f2e47;border-radius:10px;padding:11px 12px}.slot>div{flex:1;display:grid}.slot small{color:#dcc6d2;font-size:14px}
-.opt{display:grid;grid-template-columns:112px 1fr 52px;gap:10px;align-items:center;min-height:44px;font-weight:600}.opt input{width:100%;accent-color:#ffd257;height:32px}.opt output{text-align:right;font-variant-numeric:tabular-nums}.opt .seg{grid-column:2/4;display:flex;gap:5px}.opt .seg button{flex:1}
-#mbox dl{margin:4px 0;font-size:16px}#mbox kbd{background:var(--cream);color:var(--ink)}
-@media(max-width:620px){#mainmenu{background:#2a1c30c9}#mcol{justify-content:flex-end}}
+#mainmenu{display:none;position:fixed;inset:0;z-index:7;background:linear-gradient(90deg,#2a1c30f2 0,#2a1c30d9 min(calc(430px*var(--mu)),60%),#2a1c3000 min(calc(900px*var(--mu)),130%));color:var(--cream);overflow-y:auto;font-size:calc(16px*var(--mu))}.menu #mainmenu{display:block}
+#mainmenu.wide{background:linear-gradient(90deg,#2a1c30f7 0,#2a1c30ee 62%,#2a1c30a8 100%)}
+#mcol{--pad:max(4vw,20px);box-sizing:border-box;width:min(calc(23em + 2*var(--pad)),100%);min-height:100%;padding:max(4vh,20px) var(--pad);display:flex;flex-direction:column;justify-content:center;gap:1.35em}
+.mid #mcol{width:min(calc(31em + 2*var(--pad)),100%)}.wide #mcol{width:min(calc(63em + 2*var(--pad)),100%)}.wide #mcol h1{display:none}
+#mcol h1{font-size:clamp(3.1em,5.4vw,5.2em);line-height:.88}
+#mbox{display:grid;gap:.5em}#mbox h2{font-size:2em}.wide #mbox h2{font-size:3em;margin-bottom:.15em}#mbox h3{font-size:1.2em;margin-top:.5em}#mbox p{margin:0;color:#e8d3cf;font-size:1em}
+#mbox button{background:#54405d;color:var(--cream);min-height:2.75em;font-size:1em;border-radius:.55em;padding:.5em .95em}#mbox button:hover,#mbox button:focus-visible{background:#6f5779}#mbox button.go{background:var(--coral)}#mbox button.go:hover,#mbox button.go:focus-visible{background:#ec5b3f}#mbox button.on{background:var(--cream);color:var(--ink)}
+#mbox .big{font-size:1.2em;text-align:left;padding:.68em .95em;display:grid;gap:.2em}#mbox .big small{font-size:.76em;font-weight:500;line-height:1.3}#mbox .big b{font-size:1.26em}
+#mbox .back{justify-self:start;margin-top:.5em}
+.slot{display:flex;align-items:center;gap:.5em;background:#3f2e47;border-radius:.65em;padding:.7em .75em}.slot>div{flex:1;display:grid}.slot small{color:#dcc6d2;font-size:.88em}
+.optg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(26em,100%),1fr));gap:1em;align-items:start}.optg section{background:#3a2944;border-radius:1em;padding:.85em 1.25em 1em;display:grid;gap:.3em}#mbox .optg h3{font-size:1.55em;margin:0 0 .15em;color:#ffd257}
+.opt{display:grid;grid-template-columns:8.6em minmax(0,1fr) 3.4em;gap:.7em;align-items:center;min-height:3em;font-weight:600}.opt output{text-align:right;font-variant-numeric:tabular-nums}
+.opt .seg{grid-column:2/4;display:flex;gap:.3em}#mbox .opt .seg button{flex:1 1 auto;padding:.4em .5em;min-width:0;white-space:nowrap}.opt.sg small{grid-column:2/4;font-weight:500;font-size:.88em;color:#dcc6d2;margin:-.35em 0 .35em;min-height:2.5em}
+.opt input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2.6em;margin:0;background:none;cursor:pointer;touch-action:pan-y}
+.opt input[type=range]::-webkit-slider-runnable-track{height:.6em;border-radius:.3em;background:linear-gradient(90deg,#ffd257 var(--p,50%),#1f1427 var(--p,50%))}
+.opt input[type=range]::-moz-range-track{height:.6em;border-radius:.3em;background:linear-gradient(90deg,#ffd257 var(--p,50%),#1f1427 var(--p,50%))}
+.opt input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:1.6em;height:1.6em;margin-top:-.5em;border-radius:50%;background:#fff4e2;border:.22em solid #ffd257;box-shadow:0 2px 6px #0007}
+.opt input[type=range]::-moz-range-thumb{width:1.2em;height:1.2em;border-radius:50%;background:#fff4e2;border:.22em solid #ffd257;box-shadow:0 2px 6px #0007}
+.opt input[type=range]:focus-visible{outline:none}.opt input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 .25em #fff4e266}
+#mbox .sw{display:flex;align-items:center;justify-content:space-between;gap:1em;width:100%;min-height:3em;padding:0;background:none;text-align:left;font-weight:600}#mbox .sw:hover,#mbox .sw:focus-visible{background:none}#mbox .sw:active{transform:none}#mbox .sw i{flex:none;position:relative;width:3.5em;height:1.9em;border-radius:1em;background:#1f1427;transition:background .15s}#mbox .sw i::after{content:"";position:absolute;left:.22em;top:.22em;width:1.46em;height:1.46em;border-radius:50%;background:#cdb7c6;transition:transform .15s,background .15s}#mbox .sw[aria-checked=true] i{background:#ffd257}#mbox .sw[aria-checked=true] i::after{transform:translateX(1.6em);background:#35263c}#mbox .sw:hover i{box-shadow:0 0 0 2px #fff4e255}
+.mrow{display:flex;gap:.6em;flex-wrap:wrap;margin-top:.5em}
+#mbox dl{margin:.25em 0;font-size:1em}#mbox kbd{background:var(--cream);color:var(--ink);font-size:.82em}
+@media(max-width:620px){#mainmenu{background:#2a1c30c9}#mainmenu.wide,#mainmenu.mid{background:#2a1c30ee}#mcol{justify-content:flex-end}.wide #mcol,.mid #mcol{justify-content:flex-start}.optg section{padding:.7em .9em}.opt{grid-template-columns:7.2em minmax(0,1fr) 3.1em;gap:.5em}}
 @media(max-height:560px){#mcol{gap:12px}#mcol h1{font-size:44px}#mbox .big{padding:9px 14px}}
 </style>
 <style>
 /* ── the look during play: panels float, the view stays clear ── */
-:root{--glass:#291c31e0;--edge:#ffffff14}
+:root{--ui:1;--mu:1;--glass:#291c31e0;--edge:#ffffff14}
 #cre{position:fixed;left:0;top:0;display:flex;align-items:center;gap:7px;color:#fff4e2;font-size:14px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .18s;text-shadow:0 1px 4px #1a1018,0 0 10px #1a1018b0}#cre.on{opacity:.96}#cre i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 0 1.5px #1a101899}.menu #cre,.map #cre,.space #cre{display:none}#marks div{background:var(--glass);border:1px solid var(--edge);padding:3px 10px 4px;border-radius:9px;font-size:14px;transform-origin:50% 100%;transition:opacity .2s}#marks b{font-weight:600}#marks span{color:#dcc6d2;font-variant-numeric:tabular-nums}#marks i{border:0;width:9px;height:9px;transform:rotate(45deg);border-radius:2px}#marks .tgt{border-color:#ffd257;background:#3f2e47f2}
 #banner{position:fixed;left:50%;top:21%;transform:translate(-50%,8px);text-align:center;color:var(--cream);pointer-events:none;opacity:0;transition:opacity .5s,transform .5s;z-index:4;width:min(92vw,760px);text-shadow:0 2px 14px #000b,0 0 3px #0009}#banner.on{opacity:1;transform:translate(-50%,0)}#banner b{display:block;font:700 clamp(34px,4.6vw,62px)/1 "Barlow Condensed",sans-serif;letter-spacing:.01em}#banner span{display:block;font-size:18px;font-weight:600;margin:9px auto 0;max-width:56ch;color:#f3dccf}#banner span:empty{display:none}
 #comp{position:fixed;left:50%;top:10px;transform:translateX(-50%);width:440px;height:48px;pointer-events:none;display:none;background:linear-gradient(90deg,#1d132200,#1d132270 22%,#1d132270 78%,#1d132200);border-radius:10px}
@@ -174,10 +186,9 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:8px 0}dd{marg
 .st2{display:grid;grid-template-columns:1fr auto;gap:0 8px;font-size:14px}.st2+.st2{margin-top:7px}.st2 b{font-variant-numeric:tabular-nums;font-size:16px;line-height:1.2}.st2.low b,.st2.low span{color:#ff9b80}#suit .st2 .bar{grid-column:1/3;height:9px;border-radius:5px}#suit .bar i{transition:width .25s}
 #loc{position:fixed;color:var(--cream);font-size:13px;white-space:nowrap;letter-spacing:-.01em;font-weight:500;text-align:center;pointer-events:none}#loc:empty{display:none}#loc small{font-size:12px;letter-spacing:-.02em}
 .menu #comp,.menu #feed,.menu #nums,.menu #loc,.menu #banner,.menu #saved,.space #loc,.map #comp,.map #nums{display:none!important}
-.opt .seg button{padding-inline:3px;font-size:14px}.opt{grid-template-columns:118px 1fr 52px}
 @media(min-width:621px){
 #top{background:none;height:0;padding:0;inset:auto;position:static}#top h1{display:none}
-#store{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--glass);border-radius:10px;padding:5px 13px;gap:4px 15px;max-width:min(calc(100vw - 660px),620px);overflow:hidden;font-size:15px}#store:empty{display:none}#store img{width:21px;height:21px}
+#store{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--glass);border-radius:10px;padding:5px 13px;gap:4px 15px;max-width:min(calc(100vw/var(--ui) - 660px),620px);overflow:hidden;font-size:15px}#store:empty{display:none}#store img{width:21px;height:21px}
 #spd{position:fixed;right:182px;top:12px;display:grid;gap:3px;background:var(--glass);border-radius:10px;padding:4px}#spd button{min-width:34px;min-height:28px;padding:4px 6px;font-size:13px;background:none}#spd button.on{background:var(--cream)}
 #job{top:12px;width:264px;background:#fff4e2f2;padding:12px 13px}#job p{font-size:14px;margin-bottom:6px}#job .req{margin:5px 0}
 #mini{top:12px;width:160px;height:160px;border-width:3px;border-radius:14px;box-shadow:0 3px 14px #0005}
@@ -186,14 +197,16 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:8px 0}dd{marg
 #suit{left:14px;right:auto;top:auto;bottom:14px;width:214px;background:var(--glass);border-radius:12px;padding:10px 13px 12px}
 #dock{background:none;padding:0 0 12px;align-items:center;pointer-events:none}#dock>*{pointer-events:auto}
 #hot{background:var(--glass);border-radius:14px;padding:7px!important;gap:5px}#hot button{background:#5a4664}
-#bmenu{background:var(--glass);border-radius:14px;padding:6px 12px 10px;margin-bottom:8px;max-width:calc(100vw - 28px)}.nodock #bmenu{display:none}#build{max-width:600px}
+#bmenu{background:var(--glass);border-radius:14px;padding:6px 12px 10px;margin-bottom:8px;max-width:calc(100vw/var(--ui) - 28px)}.nodock #bmenu{display:none}#build{max-width:600px}
 #side{top:12px;max-height:calc(100% - 104px);border-radius:14px}
-#raid{top:104px}#boss{top:152px}#boss,#raid{background:var(--glass)}#raid.on{background:#a62a16f2}#boss{width:min(520px,52vw);font:700 21px "Barlow Condensed",sans-serif}#boss .bar{height:12px;border-radius:6px}
+#raid{top:104px}#boss{top:152px}#boss,#raid{background:var(--glass)}#raid.on{background:#a62a16f2}#boss{width:min(520px,calc(52vw/var(--ui)));font:700 21px "Barlow Condensed",sans-serif}#boss .bar{height:12px;border-radius:6px}
 #hint{border-radius:10px}.nodock #hint{bottom:98px}#hint{bottom:232px}.nodock #toast{bottom:150px}#toast{bottom:290px}
 #ammo{bottom:18px!important;right:22px}
-#flight{left:50%;right:auto;transform:translateX(-50%);bottom:12px;width:max-content;max-width:calc(100vw - 24px);background:var(--glass);border-radius:14px;justify-content:center}.space #job{display:none}.space #store{display:none}.space #spd{right:14px;display:flex}.space #hint{bottom:auto;top:74px}
+#flight{left:50%;right:auto;transform:translateX(-50%);bottom:12px;width:max-content;max-width:calc(100vw/var(--ui) - 24px);background:none;padding:0;border-radius:14px;justify-content:center;flex-direction:column;gap:7px}#gauge{background:var(--glass);border-radius:11px;padding:7px 16px;font-size:14px;gap:4px 18px;justify-content:center}#gauge .bar{width:74px;height:9px}#fbtn{background:var(--glass);border-radius:11px;padding:6px;justify-content:center}#fbtn button{min-height:34px;padding:5px 11px;font-size:14px}#fbtn kbd{background:#0003;color:#dcc6d2;font-size:12px;padding:1px 5px;margin-left:7px;font-weight:600}@media(pointer:coarse){#fbtn kbd{display:none}}@media(pointer:fine){body:not(.free) #fbtn{display:none}}.pitv #gauge{display:none}.space #job{display:none}.space #store{display:none}.space #spd{right:14px;display:flex}.space #hint{bottom:auto;top:74px}
 body:not(.nodock):not(.space) #suit{bottom:192px}
 body:has(#side.show) #loc,body:has(#side.show) #spd,body:has(#side.show) #feed{display:none}
+#job,#mini,#loc,#pw,#suit,#store,#spd,#side,#dock,#flight,#ammo,#raid,#boss,#hint,#toast,#banner,#feed,#lbl,#comp,#saved,#fps,#tipd{zoom:var(--ui)}#banner{width:min(calc(92vw/var(--ui)),760px)}#banner b{font-size:min(62px,calc(4.6vw/var(--ui)))}
+#marks div{font-size:calc(14px*var(--ui))}#cre{font-size:calc(14px*var(--ui))}#tags div{font-size:calc(16px*var(--ui))}#nums i{font-size:calc(21px*var(--ui))}#nums .big{font-size:calc(28px*var(--ui))}#nums .kill{font-size:calc(30px*var(--ui))}
 }
 @media(min-width:621px) and (max-width:1000px){#comp{width:calc(100vw - 500px);height:auto}#store{display:none}#job{width:224px}#suit,body:not(.nodock):not(.space) #suit{left:auto;right:12px;top:268px;bottom:auto;width:160px;padding:8px 10px 10px}#feed{bottom:auto;top:372px}#ammo{bottom:86px!important}#hot button{width:44px;height:44px;flex-basis:44px}#banner{width:max(300px,calc(100vw - 500px))}}
 @media(min-width:621px) and (max-width:1240px){#bar{flex-wrap:wrap;justify-content:center}}
@@ -203,44 +216,44 @@ body:has(#side.show) #loc,body:has(#side.show) #spd,body:has(#side.show) #feed{d
 <div id="win"><div class="card"><h2>The skyhook holds</h2><p>Your tether is up and cargo is climbing to orbit. You turned a landing site into a working planet.</p><p id="wint"></p><button class="go" data-a="closewin">Keep building</button></div></div>
 
 <script>ld(8,'Loading the 3D engine')</script>
-<script src="js/three.min.js?v=e201cd4d"></script>
-<script>ld(24,'Loading blueprints')</script><script src="js/data.js?v=e201cd4d"></script>
-<script>ld(26,'Charting planets')</script><script src="js/planets.js?v=e201cd4d"></script>
-<script>ld(28,'Charting planets')</script><script src="js/world.js?v=e201cd4d"></script>
-<script>ld(30,'Charting planets')</script><script src="js/fluids.js?v=e201cd4d"></script>
-<script>ld(32,'Oiling the belts')</script><script src="js/sim.js?v=e201cd4d"></script>
-<script>ld(34,'Painting machines')</script><script src="js/sprites.js?v=e201cd4d"></script>
-<script>ld(37,'Painting machines')</script><script src="js/map2d.js?v=e201cd4d"></script>
-<script>ld(39,'Painting machines')</script><script src="js/input.js?v=e201cd4d"></script>
-<script>ld(41,'Building the world')</script><script src="js/gfx.js?v=e201cd4d"></script>
-<script src="js/view3d.js?v=e201cd4d"></script>
-<script>ld(43,'Building the world')</script><script src="js/plant3d.js?v=e201cd4d"></script>
-<script>ld(45,'Building the world')</script><script src="js/player.js?v=e201cd4d"></script>
-<script>ld(47,'Building the world')</script><script src="js/render3d.js?v=e201cd4d"></script>
-<script>ld(49,'Building the world')</script><script src="js/atmosphere.js?v=e201cd4d"></script>
-<script>ld(51,'Fuelling the shuttle')</script><script src="js/ship.js?v=e201cd4d"></script>
-<script>ld(53,'Scattering asteroids')</script><script src="js/space.js?v=e201cd4d"></script>
-<script>ld(55,'Hiring pilots')</script><script src="js/logistics.js?v=e201cd4d"></script>
-<script>ld(58,'Hiring pilots')</script><script src="js/orbit.js?v=e201cd4d"></script>
-<script>ld(56,'Loading the guns')</script><script src="js/combat.js?v=e201cd4d"></script>
-<script src="js/combat3d.js?v=e201cd4d"></script>
-<script src="js/mega.js?v=e201cd4d"></script>
-<script src="js/mega3d.js?v=e201cd4d"></script>
-<script src="js/war.js?v=e201cd4d"></script>
-<script>ld(60,'Printing contracts')</script><script src="js/flight.js?v=e201cd4d"></script>
-<script src="js/ui.js?v=e201cd4d"></script>
-<script>ld(62,'Printing contracts')</script><script src="js/save.js?v=e201cd4d"></script>
-<script>ld(64,'Printing contracts')</script><script src="js/menu.js?v=e201cd4d"></script>
-<script>ld(66,'Printing contracts')</script><script src="js/explore.js?v=e201cd4d"></script>
-<script src="js/creatures.js?v=e201cd4d"></script>
-<script src="js/hardware.js?v=e201cd4d"></script>
-<script>ld(67,'Digging caves')</script><script src="js/caves.js?v=e201cd4d"></script>
-<script src="js/minis.js?v=e201cd4d"></script>
-<script src="js/gfx2.js?v=e201cd4d"></script>
-<script src="js/fauna.js?v=e201cd4d"></script>
-<script src="js/sound.js?v=e201cd4d"></script>
-<script src="js/polish.js?v=e201cd4d"></script>
-<script src="js/peerjs.min.js?v=e201cd4d"></script>
-<script src="js/net.js?v=e201cd4d"></script>
-<script src="js/main.js?v=e201cd4d"></script>
+<script src="js/three.min.js?v=2749c20d"></script>
+<script>ld(24,'Loading blueprints')</script><script src="js/data.js?v=2749c20d"></script>
+<script>ld(26,'Charting planets')</script><script src="js/planets.js?v=2749c20d"></script>
+<script>ld(28,'Charting planets')</script><script src="js/world.js?v=2749c20d"></script>
+<script>ld(30,'Charting planets')</script><script src="js/fluids.js?v=2749c20d"></script>
+<script>ld(32,'Oiling the belts')</script><script src="js/sim.js?v=2749c20d"></script>
+<script>ld(34,'Painting machines')</script><script src="js/sprites.js?v=2749c20d"></script>
+<script>ld(37,'Painting machines')</script><script src="js/map2d.js?v=2749c20d"></script>
+<script>ld(39,'Painting machines')</script><script src="js/input.js?v=2749c20d"></script>
+<script>ld(41,'Building the world')</script><script src="js/gfx.js?v=2749c20d"></script>
+<script src="js/view3d.js?v=2749c20d"></script>
+<script>ld(43,'Building the world')</script><script src="js/plant3d.js?v=2749c20d"></script>
+<script>ld(45,'Building the world')</script><script src="js/player.js?v=2749c20d"></script>
+<script>ld(47,'Building the world')</script><script src="js/render3d.js?v=2749c20d"></script>
+<script>ld(49,'Building the world')</script><script src="js/atmosphere.js?v=2749c20d"></script>
+<script>ld(51,'Fuelling the shuttle')</script><script src="js/ship.js?v=2749c20d"></script>
+<script>ld(53,'Scattering asteroids')</script><script src="js/space.js?v=2749c20d"></script>
+<script>ld(55,'Hiring pilots')</script><script src="js/logistics.js?v=2749c20d"></script>
+<script>ld(58,'Hiring pilots')</script><script src="js/orbit.js?v=2749c20d"></script>
+<script>ld(56,'Loading the guns')</script><script src="js/combat.js?v=2749c20d"></script>
+<script src="js/combat3d.js?v=2749c20d"></script>
+<script src="js/mega.js?v=2749c20d"></script>
+<script src="js/mega3d.js?v=2749c20d"></script>
+<script src="js/war.js?v=2749c20d"></script>
+<script>ld(60,'Printing contracts')</script><script src="js/flight.js?v=2749c20d"></script>
+<script src="js/ui.js?v=2749c20d"></script>
+<script>ld(62,'Printing contracts')</script><script src="js/save.js?v=2749c20d"></script>
+<script>ld(64,'Printing contracts')</script><script src="js/menu.js?v=2749c20d"></script>
+<script>ld(66,'Printing contracts')</script><script src="js/explore.js?v=2749c20d"></script>
+<script src="js/creatures.js?v=2749c20d"></script>
+<script src="js/hardware.js?v=2749c20d"></script>
+<script>ld(67,'Digging caves')</script><script src="js/caves.js?v=2749c20d"></script>
+<script src="js/minis.js?v=2749c20d"></script>
+<script src="js/gfx2.js?v=2749c20d"></script>
+<script src="js/fauna.js?v=2749c20d"></script>
+<script src="js/sound.js?v=2749c20d"></script>
+<script src="js/polish.js?v=2749c20d"></script>
+<script src="js/peerjs.min.js?v=2749c20d"></script>
+<script src="js/net.js?v=2749c20d"></script>
+<script src="js/main.js?v=2749c20d"></script>
 </body></html>

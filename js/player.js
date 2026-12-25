@@ -54,7 +54,7 @@ c3.addEventListener('pointerdown',e=>{audio();if(document.activeElement&&documen
 c3.addEventListener('pointermove',e=>{const turn=(x,y,k)=>{k*=opts.sens;if(opts.inv)y=-y;if(mode!='ground'){steer(x*k,y*k);return}P.yaw-=x*k;P.pitch=clamp(P.pitch-y*k,-1.5,car?.5:1.5)};
  if(locked){if(Math.abs(e.movementX)<350&&Math.abs(e.movementY)<350)turn(e.movementX,e.movementY,.0021);return}
  if(stick&&stick.id==e.pointerId){const x=clamp((e.clientX-stick.x)/45,-1,1),y=clamp((e.clientY-stick.y)/45,-1,1);stick.dx=x;stick.dy=y;$('stick').firstElementChild.style.transform=`translate(${x*30}px,${y*30}px)`;return}
- mouse={x:e.clientX,y:e.clientY,in:true};if(look&&look.id==e.pointerId){if(!look.m&&Math.hypot(e.clientX-look.sx,e.clientY-look.sy)>7){look.m=1;hold=null;mineP=0}if(look.m)turn(-(e.clientX-look.x),-(e.clientY-look.y),.0042);look.x=e.clientX;look.y=e.clientY}});
+ mouse={x:e.clientX,y:e.clientY,in:true};if(look&&look.id==e.pointerId){if(!look.m&&Math.hypot(e.clientX-look.sx,e.clientY-look.sy)>7){look.m=1;hold=null;mineP=0}if(look.m){const s_=mode=='ground'?-1:1;turn(s_*(e.clientX-look.x),s_*(e.clientY-look.y),.0042)}look.x=e.clientX;look.y=e.clientY}});
 function up3(e){if(stick&&stick.id==e.pointerId){stick=null;$('stick').style.display='none';return}laser=false;const l=look;look=null;const mined=hold&&mineP>.25;hold=null;mineP=0;if(!l||e.type!='pointerup')return;
  if(l.lock){if(l.fresh&&pend){aim=findAim();const c=cell(1);if(aim&&(c[0]!=pend[0]||c[1]!=pend[1]))lay(c)}return}
  if(l.m||mined||((gunSel||car)&&lockFail&&!coarse)||car&&coarse)return;if(!lockFail&&!coarse&&e.pointerType=='mouse'){lock();return}useAt();hold=null}
