@@ -55,12 +55,12 @@ const DEC={};let decX=-1e9,decZ=0,decD=true;
 function buildDecor(){decD=false;decX=P.x;decZ=P.z;for(const k in DEC)DEC[k].n=0;const R=opts.q=='low'?46:mode=='air'?(opts.q=='high'?125:104):opts.q=='high'?92:74,air=mode=='air',Y=PC();
  const dq=(k,g_,m,o)=>DEC[k]||(DEC[k]=new Pool(g_(),m(),o));
  for(let y=Math.max(0,Math.floor(P.z-R));y<Math.min(N,P.z+R);y++)for(let x=Math.max(0,Math.floor(P.x-R));x<Math.min(N,P.x+R);x++){const i=y*N+x,o=ore[i];if(water[i]||grid[i]||(x-P.x)**2+(y-P.z)**2>R*R)continue;const h=hash(x,y,60);
-  if(o){const q=dq('ore'+o,()=>geo('rock'),()=>oreMat[o]||(oreMat[o]=weather(std({color:lin(shade2(I[ORE[o]][1],o==3?.08:0)),roughness:o==10?.12:[5,7,12,14].includes(o)?.18:.55,metalness:o==10?.2:[1,2,6,9,11,13].includes(o)?.5:.08,emissive:lin([11,14].includes(o)?shade2(I[ORE[o]][1],-.45):'#000000')}),.9)),{cast:true,cap:1024});
+  if(o){const q=dq('ore'+o,()=>geo('rock'),()=>oreMat[o]||(oreMat[o]=weather(std({color:lin(shade2(I[ORE[o]][1],o==3?.08:0)).lerp(new THREE.Color(.2,.2,.21),o==3?0:.2).multiplyScalar(o==3?1:.82),roughness:o==10?.12:[5,7,12,14].includes(o)?.18:.55,metalness:o==10?.2:[1,2,6,9,11,13].includes(o)?.5:.08,emissive:lin([11,14].includes(o)?shade2(I[ORE[o]][1],-.45):'#000000')}),.9)),{cast:true,cap:1024});
    if(o==10){q.add(x+.5,-.05,y+.5,h*30,.62+h*.25,.1,.62+h*.25);continue}
    for(let n=0;n<4;n++){const r=(.1+hash(x,y,71+n)**2*.27)*oreF(i);q.add(x+.15+hash(x,y,61+n)*.7,-.02,y+.15+hash(x,y,66+n)*.7,h*20+n,r,r*([5,7,14].includes(o)?2.3:1.1),r)}}
-  else if(h>.955)dq('leaf',()=>plantG(Y),()=>MAT.v,{cast:true,cap:512}).add(x+.5,0,y+.5,h*99,.8+(h-.955)*14);
+  else if(h>.955)dq('leaf',()=>plantG(Y),()=>MAT.leaf||MAT.v,{cast:true,cap:512}).add(x+.5,0,y+.5,h*99,.8+(h-.955)*14);
   else if(h<.05)dq('peb',()=>geo('rock'),()=>weather(std({color:lin(Y.rock),roughness:.95})),{cast:true,cap:512}).add(x+.5,-.03,y+.5,h*200,.1+h*5,.08+h*4);
-  else if(!air&&h>.7&&(x-P.x)**2+(y-P.z)**2<(R*.55)**2){const a=hash(x,y,90),b=hash(x,y,91);dq('tuft',()=>tuftG(Y),()=>MAT.v,{cap:1024}).add(x+a,0,y+b,h*70,.55+a*.7)}
+  else if(!air&&h>.7&&(x-P.x)**2+(y-P.z)**2<(R*.55)**2){const a=hash(x,y,90),b=hash(x,y,91);dq('tuft',()=>tuftG(Y),()=>MAT.leaf||MAT.v,{cast:true,cap:1024}).add(x+a,0,y+b,h*70,.55+a*.7)}
   else if(!air&&h<.16){const a=hash(x,y,92);dq('grit',()=>geo('rock'),()=>weather(std({color:lin(Y.rock),roughness:.95})),{cap:1024}).add(x+a,-.01,y+hash(x,y,93),h*90,.03+a*.07)}}
  for(const k in DEC)DEC[k].end()}
 function clearDecor(){for(const k in DEC){scene.remove(DEC[k].mesh);if(k=='leaf'||k=='tuft')DEC[k].geo.dispose();delete DEC[k]}decD=true}

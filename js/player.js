@@ -51,7 +51,7 @@ c3.addEventListener('pointerdown',e=>{audio();if(document.activeElement&&documen
  if(locked){const had=pend;useAt();look={lock:1,fresh:!had&&pend};return}
  look={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};
  if((lockFail||coarse)&&!tool){aim=findAim();if(aim&&!aim.e&&aim.t<7){const i=Math.floor(aim.y)*N+Math.floor(aim.x);if(ore[i]&&ore[i]!=10){hold={x:Math.floor(aim.x),y:Math.floor(aim.y),o:ORE[ore[i]]};mineP=0}}}});
-c3.addEventListener('pointermove',e=>{const turn=(x,y,k)=>{k*=opts.sens;if(mode!='ground'){steer(x*k,y*k);return}P.yaw-=x*k;P.pitch=clamp(P.pitch-y*k,-1.5,car?.5:1.5)};
+c3.addEventListener('pointermove',e=>{const turn=(x,y,k)=>{k*=opts.sens;if(opts.inv)y=-y;if(mode!='ground'){steer(x*k,y*k);return}P.yaw-=x*k;P.pitch=clamp(P.pitch-y*k,-1.5,car?.5:1.5)};
  if(locked){if(Math.abs(e.movementX)<350&&Math.abs(e.movementY)<350)turn(e.movementX,e.movementY,.0021);return}
  if(stick&&stick.id==e.pointerId){const x=clamp((e.clientX-stick.x)/45,-1,1),y=clamp((e.clientY-stick.y)/45,-1,1);stick.dx=x;stick.dy=y;$('stick').firstElementChild.style.transform=`translate(${x*30}px,${y*30}px)`;return}
  mouse={x:e.clientX,y:e.clientY,in:true};if(look&&look.id==e.pointerId){if(!look.m&&Math.hypot(e.clientX-look.sx,e.clientY-look.sy)>7){look.m=1;hold=null;mineP=0}if(look.m)turn(-(e.clientX-look.x),-(e.clientY-look.y),.0042);look.x=e.clientX;look.y=e.clientY}});

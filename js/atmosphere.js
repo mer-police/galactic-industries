@@ -8,7 +8,7 @@ function atmosphere(dt,sX,sZ){vS=vS||v3();const Y=PC(),h=sunH(pid),a=Math.floor(
  sun.position.set(sX+dir.x*75,dir.y*75,sZ+dir.z*75);sun.target.position.set(sX,0,sZ);sun.intensity=(up?1.25*clamp(h*5+.15,0,1):.24)*(1-storm*.6);sun.color.copy(lin(up?(dusk>.5?'#ffb679':'#ffedd0'):'#8fa8e8'));
  hemi.color.copy(lin(Y.hemi[0])).lerp(lin('#5a6ba8'),1-day);hemi.groundColor.copy(lin(Y.hemi[1])).lerp(lin('#2b2a44'),1-day);hemi.intensity=.34+.3*day;
  const U=skyM.uniforms,N0=['#2a2a48','#171c3a','#070a1c'],F=Y.fall.always>.3?'#e8eef2':Y.rgb&&`rgb(${Y.rgb[3].map(Math.round)})`;['a','b','c0'].forEach((k,i)=>{mixC(U[k].value,Y.sky[i],N0[i],1-day);if(i<2&&dusk>0)U[k].value.lerp(new THREE.Color('#e8825a'),dusk*(i?.25:.5));U[k].value.lerp(new THREE.Color(F).multiplyScalar(.25+.7*day),storm*(.85-i*.15))});
- U.tm.value=time%4000;U.cv.value=.5-storm*.3+(PL[pid].cloud||0);U.cl.value.set(Y.sky[0]).lerp(new THREE.Color('#ffffff'),.55*day).multiplyScalar(.16+.86*day);if(dusk>0)U.cl.value.lerp(new THREE.Color('#ff9a70'),dusk*.45);useEnv((.1+.5*day)*(1-storm*.4));if(MAT.water)MAT.water.normalMap.offset.set(time*.018%1,time*.011%1);
+ U.tm.value=time%4000;U.cv.value=.5-storm*.3+(PL[pid].cloud||0);U.cl.value.set(Y.sky[0]).lerp(new THREE.Color('#ffffff'),.55*day).multiplyScalar(.16+.86*day);if(dusk>0)U.cl.value.lerp(new THREE.Color('#ff9a70'),dusk*.45);useEnv((.1+.5*day)*(1-storm*.4));if(MAT.water&&MAT.water.normalMap)MAT.water.normalMap.offset.set(time*.018%1,time*.011%1);
  U.sd.value.set(Math.cos(a)*.85,Math.sin(a),-.45).normalize();U.nt.value=(1-day)*(1-storm);
  scene.fog.color.copy(U.a.value).convertSRGBToLinear();scene.fog.near=50-storm*45;scene.fog.far=240-storm*185;
  lampL.intensity=(1-day)*1.1+storm*.15;sky.children[1].material.opacity=.85*(1-storm);

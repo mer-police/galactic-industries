@@ -62,5 +62,5 @@ function drawMini(){if(!mbase){mbase=document.createElement('canvas');mbase.widt
  mg.strokeStyle='#fff';mg.lineWidth=3;mg.strokeRect(wx(0)*2,wy(0)*2,W/Z*2,HH/Z*2)}
 
 // ───────── Sound ─────────
-let ac=null,mute=false;function audio(){if(!ac&&!mute)try{ac=new(window.AudioContext||webkitAudioContext)()}catch{}}
-function beep(f,t,w='sine',v=.06,at_=0){if(!ac||mute||!opts.vol)return;v*=opts.vol*2;const o=ac.createOscillator(),q=ac.createGain(),n=ac.currentTime+at_;o.type=w;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f*.7,n+t);q.gain.setValueAtTime(v,n);q.gain.exponentialRampToValueAtTime(.0001,n+t);o.connect(q).connect(ac.destination);o.start(n);o.stop(n+t)}
+let ac=null,mute=false;function audio(){if(!ac&&!mute)try{ac=new(window.AudioContext||webkitAudioContext)();auInit()}catch{}if(ac&&ac.state=='suspended'&&!mute)ac.resume().catch(()=>{})}
+function beep(f,t,w='sine',v=.06,at_=0){if(!ac||mute||!opts.vol)return;v*=opts.vol*2;const o=ac.createOscillator(),q=ac.createGain(),n=ac.currentTime+at_;o.type=w;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f*.7,n+t);q.gain.setValueAtTime(v,n);q.gain.exponentialRampToValueAtTime(.0001,n+t);o.connect(q).connect(auOut());o.start(n);o.stop(n+t)}

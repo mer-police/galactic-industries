@@ -2,7 +2,7 @@
 // ───────── Drawing the 3D frame ─────────
 let ft=16,slow=0;const mm=[];
 function draw3(dt){if(!fightMat)fightMats();if(terr3)buildTerrain();if(stat3)buildStatic();if(decD||Math.hypot(P.x-decX,P.z-decZ)>(mode=='air'?22:9))buildDecor();
- const b=calm?0:Math.sin(P.bob*2.1)*.035;cam3.position.set(P.x,P.eye+b,P.z);cam3.rotation.set(P.pitch,P.yaw,0);if(mode!='ground')cine(dt);else if(car&&!menuOn)carCam();cam3.updateMatrixWorld();sky.position.copy(cam3.position);
+ const b=calm?0:Math.sin(P.bob*2.1)*.035;cam3.position.set(P.x,P.eye+b,P.z);cam3.rotation.set(P.pitch,P.yaw,0);if(mode!='ground')cine(dt);else if(car&&!menuOn)carCam();else feelCam();cam3.updateMatrixWorld();sky.position.copy(cam3.position);
  const sX=Math.round(P.x),sZ=Math.round(P.z);atmosphere(dt,sX,sZ);
  for(const t in BC)MAT.belt[t].map.offset.y=-(time*B[t].sp)%1;
  for(const k in D3)D3[k].n=0;for(const k in G3)G3[k].n=0;
@@ -32,8 +32,8 @@ function draw3(dt){if(!fightMat)fightMats();if(terr3)buildTerrain();if(stat3)bui
  for(const k in D3)D3[k].end();for(const k in G3)G3[k].end();
  // hand tool sway
  gun.visible=innerWidth>620&&mode=='ground'&&!menuOn;gun.scale.setScalar(.6);gun.position.set(.3+(calm?0:Math.sin(P.bob*1.05)*.012),-.215+(calm?0:Math.abs(Math.cos(P.bob*1.05))*.012)  ,-.5);gun.rotation.set(hold?Math.sin(performance.now()/40)*.05:0,.08,0);
- present(scene,cam3);marks();
- if(!document.hidden&&opts.q=='auto'){ft+=(Math.min(dt*1000,100)-ft)*.03;if(ft>30&&(slow+=dt)>2.5){slow=0;ft=20;if(pr3>.8){pr3=Math.max(.75,pr3*.75);rn.setPixelRatio(pr3);rn.setSize(innerWidth,innerHeight,false)}else if(shadowOn){shadowOn=false;sun.castShadow=false}else ppOff=true}else if(ft<=30)slow=0}}
+ present(scene,cam3);marks();drawNums(dt);
+ if(!document.hidden&&opts.q=='auto'){ft+=(Math.min(dt*1000,100)-ft)*.03;tuneQ(dt)}}
 const zoneP=(x,y,b)=>{const c=b.cov,w=b.s+2*c;dp('zone',{geo:'flat',mat:MAT.zone,order:1}).add(x+b.s/2,.06,y+b.s/2,0,w,1,w)};
 function gOne(t,x,y,d,good,m){const b=B[t],X=x+b.s/2,Z=y+b.s/2,k=b.g=='belt'?'rail'+t+'0':b.g=='under'?'under'+(m||0):t;gp(k,good).add(X,.015,Z,b.g=='belt'||DIRS.has(b.g)?RY(d):0,1.004);
  if(b.g=='ins')gp(b.r>1?'arm2':'arm1',good).add(X,.46,Z,-angle(d),b.r*.9,1,1);if(['belt','split','under','chem','reactor','upipe'].includes(b.g)){const o=b.s>1?b.s/2+.6:0;gp('arrow',good).add(X+DX[d]*o,b.g=='belt'?.5:1,Z+DY[d]*o,RY(d),b.s>1?2:1)}}
@@ -56,8 +56,7 @@ const near3=k=>patches.filter(p=>p[0]==k).sort((a,b)=>Math.hypot(a[1]-P.x,a[2]-P
 function marks(){const L=[];if(mode!='ground'&&mode!='air')return spaceMarks();const cC=mode=='ground'&&P.y<-2&&CV.C;if(cC){if(Math.hypot(cC.mx-P.x,cC.mz-P.z)>16)L.push(['Way out',cC.mx,cC.mz,'#fff4e2',0]);if((cC.s.rv||[]).includes(cC.hall.w)&&!cC.s.done&&Math.hypot(cC.mono[0]-P.x,cC.mono[2]-P.z)>9)L.push(['Monolith',cC.mono[0],cC.mono[2],'#d6a2ff',cC.mono[1]+3.4])}else{const sh=ents.find(e=>e.g=='ship');if(sh&&Math.hypot(sh.x+2.5-P.x,sh.y+2.5-P.z)>14)L.push(['Shuttle',sh.x+2.5,sh.y+2.5,TE]);if(hub&&Math.hypot(hub.x+2-P.x,hub.y+2-P.z)>13)L.push(['Hub',hub.x+2,hub.y+2,CO]);
  const add=k=>{const p=near3(k);if(p&&Math.hypot(p[1]-P.x,p[2]-P.z)>p[3])L.push([I[ORE[k]][0],p[1],p[2],I[ORE[k]][1]])};if(tool=='well')add(10);else if(tool=='drill')[...new Set(PL[pid].ores.concat((PL[pid].extra||[]).map(p=>p[0])))].filter(o=>o!=10).forEach(add);else{if(!pid&&step>=2&&step<=4)add(2);if(!pid&&ms==4)add(5);if(pid)[...new Set(PL[pid].ores)].filter(o=>o>5).forEach(add)}
  for(const s of cur&&cur.sites||[]){const q=Math.hypot(s.x-P.x,s.y-P.z);if(FAR[s.k]&&!s.done&&q<(s.k=='beacon'?90:FAR[s.k][1])&&q>5&&!(s.k=='shrine'&&q<17))L.push([FAR[s.k][0],s.x+.5,s.y+.5,FAR[s.k][2]]);else if(s.k=='ruin'&&!s.done&&q<65&&q>5)L.push(['Unknown signal',s.x+.5,s.y+.5,'#7dfff0']);else if(s.k=='lair'&&!s.done&&q<100)L.push([BOSS[pid].n+' lair',s.x+.5,s.y+.5,'#ffd257']);else if(s.k=='hive'&&s.hp>0&&q<48)L.push(['Hive',s.x+.5,s.y+.5,'#c98aff'])}}if(raid.from&&(raid.on||raid.t<60))L.unshift(['Raid',raid.from[0].x,raid.from[0].z,'#ff3c28']);
- while(mm.length<10){const d=document.createElement('div');d.innerHTML='<i></i><b></b>';$('marks').append(d);mm.push(d)}vB=vB||v3();
- mm.forEach((d,i)=>{const q=L[i];if(!q||!fp){d.style.display='none';return}vB.set(q[1],q[4]==null?3.4:q[4],q[2]).project(cam3);if(vB.z>1||Math.abs(vB.x)>.98){d.style.display='none';return}d.style.display='flex';d.style.transform=`translate(${(vB.x+1)/2*innerWidth}px,${clamp((1-vB.y)/2*innerHeight,70,innerHeight-190)}px) translate(-50%,-100%)`;const t=`${q[0]}, ${Math.round(Math.hypot(q[1]-P.x,q[2]-P.z))} m`;if(d.lastChild.textContent!=t){d.lastChild.textContent=t;d.firstChild.style.background=q[3]}})}
+ placeMarks(L)}
 function hudText(){if(!fp||tab||mode!='ground')return'';if(car)return'';if(nearVeh()&&!tool)return coarse?'Tap to drive':`Press <b>F</b> to drive the ${VH[nearVeh().t].n.toLowerCase()}`;if(nearRuin())return coarse?'Tap to '+siteName(nearRuin()):`Press <b>F</b> to ${siteName(nearRuin())}`;if(nearShip()&&ms>=SHIP_MS&&!tool)return coarse?'Tap the shuttle to board':'Press <b>F</b> to board the shuttle';if(gunSel)return'';if(corner)return'Click the opposite corner';if(pend)return`Click where the ${tool=='pipe'?'pipe':B[tool]&&B[tool].g=='fence'?'wall':B[tool]&&B[tool].g=='track'?'track':'belt'} ends${coarse?'':'. R changes the bend'}`;if(!aim)return'';if(B[tool]){const c=cell(B[tool].s),w=why(tool,c[0],c[1],dir);return w&&w!='same'?w:''}
  if(tool=='del')return aim.e&&aim.e.g!='hub'&&aim.e.g!='ship'?`Demolish ${aim.e.b.n.toLowerCase()}`:'';if(tool)return'';
  if(aim.e&&aim.t<16){const s=status(aim.e);return`<b>${aim.e.b.n}</b>${s?' '+s[0]:''}`}const o=ore[Math.floor(aim.y)*N+Math.floor(aim.x)];return o&&aim.t<9?`<b>${o==10?'Oil seep':I[ORE[o]][0]}</b> ${o==10?'Needs an oil well':'Hold to dig'}`:''}

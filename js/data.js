@@ -117,5 +117,5 @@ const SMELT={};for(const k in R)if(R[k][3]=='f')for(const i in R[k][2])SMELT[i]=
 const ORE=[0,'iron_ore','copper_ore','coal','stone','quartz','titan_ore','ice','sulfur','tung_ore','crude','uran_ore','resin','lith','lumen_ore','exo_ore'];
 const N=640,H=320,OFF=250,N0=144,O2=192,N2=256,DX=[0,1,0,-1],DY=[-1,0,1,0],TAU=Math.PI*2,GAP=.25;
 const $=i=>document.getElementById(i),clamp=(v,a,b)=>v<a?a:v>b?b:v,fmt=n=>n<1e4?''+Math.floor(n):n<1e6?(n/1e3).toFixed(1)+'k':(n/1e6).toFixed(1)+'M';
-const opts={vol:.5,sens:1,fov:72,q:'auto',slot:1,raid:'normal',dock:true,cock:true}; // changed in Options, saved apart from factories
+const opts={vol:.5,mus:.3,shk:true,num:true,inv:false,fps:false,sens:1,fov:72,q:'auto',slot:1,raid:'normal',dock:true,cock:true}; // changed in Options, saved apart from factories
 const coarse=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
