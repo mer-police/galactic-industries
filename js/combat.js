@@ -124,7 +124,7 @@ function stepPJ(dt){for(const p of PJ){p.l-=dt;if(p.tg&&!p.tg.gone){const t=p.tg
   if(hit){p.gone=1;boom(p.x,Math.max(.3,p.y),p.z,p.aoe,p.dmg,0,p.k=='void'?4:p.aoe*.55)}}PJ=PJ.filter(p=>!p.gone)}
 
 // ── your weapon ──
-const muzzle=()=>vA3.set(ads?0:.22,-.13,-.75).applyMatrix4(cam3.matrixWorld);let vA3,vB3;
+let muzzleAt=null;const muzzle=()=>muzzleAt?muzzleAt():vA3.set(ads?0:.22,-.13,-.75).applyMatrix4(cam3.matrixWorld);let vA3,vB3;
 // ammo comes from the Hub, then your backpack, then the shuttle if it is parked here
 const reserve=w=>w.ammo?av(w.ammo)+(myShip()?hold3[w.ammo]||0:0):Infinity;
 function payAmmo(k,n){const a=Math.min(n,Math.floor(av(k)));if(a>0)pay1(k,a);n-=a;if(n>0){hold3[k]-=n;if(hold3[k]<=0)delete hold3[k]}}
@@ -132,7 +132,7 @@ function reload(){const w=GUNS[gunSel];if(!w||rlT>0||(mags[gunSel]??0)>=w.mag)re
 function fillMag(){const w=GUNS[gunSel];if(!w)return;const h=mags[gunSel]||0;if(!w.ammo){mags[gunSel]=w.mag;return}const per=w.perMag||w.per||1,want=w.mag-h,use_=Math.min(Math.ceil(want*per),Math.floor(reserve(w)));if(use_>0){payAmmo(w.ammo,use_);cons(w.ammo,use_);mags[gunSel]=Math.min(w.mag,h+Math.floor(use_/per))}}
 function shoot(){const w=GUNS[gunSel];if((mags[gunSel]??0)<1){reload();return}mags[gunSel]--;cdw=1/w.rate;kick=Math.min(1,kick+(w.rate>8?.35:1));P.pitch=Math.min(1.5,P.pitch+(w.rate>8?.004:.014)*(ads?.5:1));
  vA3=vA3||v3();vB3=vB3||v3();const o=cam3.position,d0=v3();if(locked||!mouse.in)d0.set(0,0,.5);else d0.set(mouse.x/innerWidth*2-1,1-mouse.y/innerHeight*2,.5);d0.unproject(cam3).sub(o).normalize();const mz=muzzle().clone(),ma=[mz.x,mz.y,mz.z];
- if(w.k=='proj'){const s=w.sp;PJ.push({k:w.pj,x:mz.x,y:mz.y,z:mz.z,vx:d0.x*s,vy:d0.y*s+(w.gv?3:0),vz:d0.z*s,g:w.gv,l:w.rng/s,dmg:w.dmg,aoe:w.aoe});w.pj=='void'?beep(70,.6,'sine',.12):noise_(.3,700,.25);return}
+ if(w.k=='proj'){const s=w.sp;mz.set(ads?0:.22,-.13,-.75).applyMatrix4(cam3.matrixWorld);PJ.push({k:w.pj,x:mz.x,y:mz.y,z:mz.z,vx:d0.x*s,vy:d0.y*s+(w.gv?3:0),vz:d0.z*s,g:w.gv,l:w.rng/s,dmg:w.dmg,aoe:w.aoe});w.pj=='void'?beep(70,.6,'sine',.12):noise_(.3,700,.25);return}
  if(w.k=='flame'){flames(mz.x,mz.y,mz.z,d0.x,d0.y,d0.z);for(const f of foes){const x=f.x-o.x,y=f.y+f.d.h-o.y,z=f.z-o.z,q=Math.hypot(x,y,z);if(q<w.rng&&(x*d0.x+y*d0.y+z*d0.z)/q>.86){hitFoe(f,w.dmg,1);f.burn=3}}if(Math.random()<.5)noise_(.15,700,.09);return}
  if(w.k=='arc'){let b=null,bs=.82;for(const f of foes){const x=f.x-o.x,y=f.y+f.d.h-o.y,z=f.z-o.z,q=Math.hypot(x,y,z),c=(x*d0.x+y*d0.y+z*d0.z)/q;if(q<w.rng&&c>bs){bs=c;b=f}}if(b)zap(ma,b,w.dmg,w.ch);else TR.push({a:ma,b:[o.x+d0.x*6+Math.random()-.5,o.y+d0.y*6,o.z+d0.z*6+Math.random()-.5],l:.08,m:.08,w:.04,c:'b'});beep(1200+Math.random()*300,.08,'square',.05);return}
  for(let i=0;i<(w.pel||1);i++){const s=w.spr*(ads?.35:1)*(1+Math.min(1,(P.sp||0)/8)),d=d0.clone();d.x+=(Math.random()-.5)*2*s;d.y+=(Math.random()-.5)*2*s;d.z+=(Math.random()-.5)*2*s;d.normalize();let far=w.rng;if(d.y<-.001)far=Math.min(far,-o.y/d.y);
