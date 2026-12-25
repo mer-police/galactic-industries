@@ -189,7 +189,7 @@ gCol=function(x,z){const a=fbm((x-OFF)/13,(z-OFF)/13,1),b=fbm((x-OFF)/3.2,(z-OFF
 
 // ───────── Planting: what stands where. The same for everyone who shares the world, and worked out again as you walk ─────────
 const BIGL=9.5,MIDL=4.2;let siteM=null,siteW=null,siteN=0,FXL=[];
-const SRAD={cache:4,beacon:6,ruin:9,wreck:12,shrine:9,cv:9,lair:16,hive:8};
+const SRAD={cache:5,beacon:6,ruin:9,wreck:15,shrine:9,cv:9,lair:16,hive:8};
 function siteMask(){const L=cur.sites||[];if(siteW===cur&&siteN==L.length&&siteM)return;siteW=cur;siteN=L.length;const S=N/4;siteM=new Uint8Array(S*S);for(const s of L){const r=SRAD[s.k]||8;for(let j=Math.max(0,(s.y-r)/4|0);j<=Math.min(S-1,(s.y+r)/4|0);j++)for(let i=Math.max(0,(s.x-r)/4|0);i<=Math.min(S-1,(s.x+r)/4|0);i++)if(Math.hypot(i*4+2-s.x,j*4+2-s.y)<r+2)siteM[j*S+i]=1}}
 const cellFree=(x,z)=>{const i=(z|0)*N+(x|0);return x>1&&z>1&&x<N-1&&z<N-1&&!water[i]&&!grid[i]&&!ore[i]};
 function roomFor(x,z,r){if(!cellFree(x,z)||siteM[(z>>2)*(N/4)+(x>>2)])return false;if(r<.5)return true;const n=r>1.6?10:6;for(let i=0;i<n;i++){const a=i/n*TAU;if(!cellFree(x+Math.cos(a)*r,z+Math.sin(a)*r))return false}return true}

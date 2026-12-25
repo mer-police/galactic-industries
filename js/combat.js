@@ -179,8 +179,9 @@ function stepDefence(e,dt){if(e.g=='turret'){if(e.b.kw)e.pw=use(e,e.hot>0?e.b.kw
 
 // ── ruins ──
 const LORE=['The carvings show machines like yours, drawn thousands of years ago.','A star map is cut into the floor. One system is circled twice.','The pillars hum when you stand between them.','Whoever built this left in a hurry, and took their weapons with them.','The hives are carved here too, as pets.','The last panel is blank, as if waiting for you.'];
-const nearRuin=()=>CV.near()||mode=='ground'&&P.y>-1&&cur&&cur.sites&&cur.sites.find(s=>(s.k=='ruin'||FAR[s.k]&&s.k!='shrine')&&!s.done&&Math.hypot(s.x+.5-P.x,s.y+.5-P.z)<(s.k=='cache'?3:5.2));
-function loot(s){s.done=1;const c=3+(PL[pid].sys?3:0);inv.alien_core=(inv.alien_core||0)+c;made.alien_core=(made.alien_core||0)+c;inv.circuit=(inv.circuit||0)+30;inv.biomass=(inv.biomass||0)+10;made.ruins=(made.ruins||0)+1;toast(LORE[(made.ruins-1)%LORE.length]);toast(`Found ${c} alien cores and 30 circuits. Something woke up.`);for(let i=0;i<4+pid;i++){const a=i/5*TAU,f=addFoe(i%4==3?'spitter':'crawler',clamp(s.x+Math.cos(a)*11,2,N-2),clamp(s.y+Math.sin(a)*11,2,N-2));f.guard=s;f.run=99;f.pp=true}[392,494,587,784].forEach((f,i)=>beep(f,.4,'sine',.08,i*.15))}
+const nearRuin=()=>CV.near()||LT.near();
+function loot(){} // loot.js
+const guards=s=>{for(let i=0;i<4+pid;i++){const a=i/5*TAU,f=addFoe(i%4==3?'spitter':'crawler',clamp(s.x+Math.cos(a)*11,2,N-2),clamp(s.y+Math.sin(a)*11,2,N-2));f.guard=s;f.run=99;f.pp=true}};
 
 // ── panels ──
 const gunCost=c=>Object.keys(c).length?costs(c):'<span>Free</span>';

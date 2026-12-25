@@ -48,7 +48,6 @@ Object.assign(MODEL,{
  repair:()=>build([rb(1.9,.3,1.9,.2,0,0,0,PU),rb(1.3,.9,1.3,.2,0,.28,0,CR),bx(.9,.22,.05,0,.75,.67,CO),bx(.22,.7,.05,0,.75,.67,CO),cy3(.05,.05,.8,6,0,1.5,0,ST),ball(.13,0,1.95,0,'#8dffb0')]),
  shield:()=>build([rb(1.9,.3,1.9,.2,0,0,0,PU),cy3(.5,.75,.9,12,0,.7,0,'#54607a'),...[0,1,2].map(i=>cy3(.62-i*.08,.62-i*.08,.07,18,0,.5+i*.3,0,'#38b9bf')),ball(.36,0,1.5,0,'#8df0ff')]),
  hive:()=>build([ball(2,0,.4,0,'#6b3f5c',.75),ball(1.3,1.1,.5,.8,'#7d4a68',.9),ball(1.2,-1.1,.3,.9,'#7d4a68',.9),...[0,1,2,3,4,5].map(i=>({g:new THREE.ConeGeometry(.28,1.9,6),m:new THREE.Matrix4().makeRotationY(i*1.05).multiply(M4(0,1.4,1.3,.6)),c:'#c98aa8'})),{g:new THREE.ConeGeometry(.5,1.8,7),m:M4(0,2.3,0),c:'#c98aa8'},...[0,1,2,3,4].map(i=>ball(.26,Math.cos(i*1.3)*1.7,.75,Math.sin(i*1.3)*1.7,'#ffb24a'))]),
- ruin:()=>build([cy3(3.4,3.7,.3,8,0,.05,0,'#6f7f86'),cy3(2.6,2.6,.12,8,0,.24,0,'#8fa3a8'),...[0,1,2,3,4,5].flatMap(i=>{const a=i/6*TAU,h=[3.6,2.2,4.2,1.4,3.9,2.9][i];return[bx(.6,h,.6,Math.cos(a)*2.6,h/2,Math.sin(a)*2.6,'#7f9298',0,-a),bx(.64,.12,.64,Math.cos(a)*2.6,h*.6,Math.sin(a)*2.6,'#4fd8c8',0,-a)]}),bx(.9,1,.9,0,.7,0,'#5a6a72')]),
  pod:()=>build([{g:new THREE.OctahedronGeometry(.5),m:M4(0,0,0),c:'#7dfff0',flat:1}])});
 // aliens: body plus two leg poses, tinted per planet
 const FC=[['#8a3f5c','#c96a7f'],['#4f6fa8','#9fd0ee'],['#5a3038','#ff8a3c'],['#4f6b34','#a8c25a'],['#1f7a86','#6fe0d0'],['#5f3a92','#d79bff'],['#5a6b2c','#b8c85a'],['#7a5a9a','#ffc4dc'],['#5c5a60','#c07a4a'],['#6a60c0','#8df0ff']];
@@ -83,7 +82,6 @@ function drawFight(m,dt,yaw){if(!fightMat)fightMats();const near=(x,z,r)=>{const
   else if(e.g=='lamp'){const n=1-daylight(pid);if(n>.15&&e.net){dp('bulb',{geo:'box',mat:MAT.fire2}).add(x,2.9,z,0,.7,.08,.26);dp('pool',{geo:'flat',mat:MAT.pool,order:2}).add(x,.09,z,0,13*n,1,13*n)}}
   else if(e.g=='tower'){}
   if(e.hp!=null&&e.hp<hpOf(e)*.98&&near(x,z,30))bar(x,Math.min(3.4,(TALLT[e.t]||tall(e)||.4))+.45,z,Math.min(1.8,e.s*.8),e.hp/hpOf(e),1)}
- for(const s of cur&&cur.sites||[])if(near(s.x,s.y,90)&&s.k=='ruin'){dp('ruin').add(s.x+.5,0,s.y+.5,s.x);if(!s.done)dp('pod').add(s.x+.5,2+Math.sin(time*2)*.15,s.y+.5,time,.8,1.3,.8)}
  drawBeasts(dt,near);for(const f of foes){if(!near(f.x,f.z,45)||CV.hides(f))continue;if(f.hp<f.max&&!f.d.calm&&f.k!='titan'&&f.k!='boss'&&!f.mini&&near(f.x,f.z,45))bar(f.x,f.y+f.d.h+f.d.r+.55,f.z,Math.max(.8,f.d.r*1.3),clamp(f.hp/f.max,0,1),0)}
  drawMega(m,dt);
  for(const p of PJ){if(p.k=='rock'||p.k=='spore')continue;if(p.k=='acid')dp('acid',{geo:'puff',mat:MAT.acid}).add(p.x,p.y,p.z,time*9,.2);else if(p.k=='gren')dp('gren',{geo:'puff',mat:MAT.v}).add(p.x,p.y,p.z,time*9,.17);else if(p.k=='void'){dp('orb',{geo:'puff',mat:MAT.orb,order:4}).add(p.x,p.y,p.z,time*5,.6+Math.random()*.25);dp('dome',{geo:'sph',mat:MAT.dome,order:3}).add(p.x,p.y,p.z,0,1.4+Math.sin(time*20)*.2)}else{m.lookAt(vP(0,p.x,p.y,p.z),vP(1,p.x+p.vx,p.y+p.vy,p.z+p.vz),upV()).scale(vP(2,.13,.13,.55)).setPosition(p.x,p.y,p.z);dp('rkt',{geo:'trb',mat:MAT.barR}).mat4(m);dp('flash2',{geo:'puff',mat:MAT.flash,order:4}).add(p.x,p.y,p.z,0,.16)}}

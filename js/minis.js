@@ -102,7 +102,6 @@ function miniDown(f){const s=f.cv;s.bo=1;f.awake=false;HAZ=[];for(const o of foe
 {const f=findAim;findAim=function(){return P.y<-1||CV.at3(P.x,P.y,P.z)&&!f()?null:f()}}
 {const f=useAt;useAt=function(){if(mode=='ground'&&!car&&CV.C&&P.y<-1)return CV.use();f()}}
 {const f=hudText;hudText=function(){if(fp&&!tab&&mode=='ground'&&!car){const t=CV.text();if(t!=null)return t}return f()}}
-{const f=loot;loot=function(s){if(s.k=='cv')return CV.open(s);return f(s)}}
 {const f=drawMini;drawMini=function(){if(fp&&mode=='ground'&&CV.mini_())return;f()}}
 {const f=summon;summon=function(){if(P.y<-1)return warn('The shuttle cannot reach you down here');f()}}
 {const f=panel;panel=function(){if(tab=='gift')return CV.giftPanel(t=>`<header><h2>${t}</h2><button data-a="close" aria-label="Close">Close</button></header>`);return f()}}
