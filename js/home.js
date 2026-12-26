@@ -1,7 +1,7 @@
 "use strict";
 // ───────── Home: a world much like Earth, where every game starts. Meadows, oak woods, spruce mountains, birch lakes and sunflowers ─────────
 // Ferrox used to be planet 0. It keeps everything it had, one place further down the list
-for(const T of[BIO,MEGA,KIT,WC,TOAD,LOCAL,FC,DRESS])T[10]=T[0];BOSC[10]=BOSC[0];
+for(const T of[BIO,MEGA,KIT,WC,LOCAL,FC])T[10]=T[0];
 
 // ── what grows here ──
 Object.assign(PROP,{
@@ -93,21 +93,8 @@ WC[0]=[['#8a5a34','#ecdcc0'],['#2c2422','#f4eee4'],['#4a3220','#7c5a3a'],['#d8cd
 
 // ── what falls out of the sky and digs in: black shell, violet light ──
 KIT[0]={s:2,a:'#2a2336',b:'#6a5684',c:'#83739c',e:'#c04aff',horn:'#d2c4ea',dark:'#17121f',eye:'#ff4ad0',gl:['#9a3ad8','#eaa8ff'],sac:['#5a1f8a','#dc7aff'],vein:'#b04aff',ht:4,q:[.3,1]};
-FC[0]=['#3a2c50','#a05ae0'];TOAD[0]=['#7a3ac0','#d8c8ec','#6a5a84','#f0e0ff'];BOSC[0]=['#2c2238','#8a6ab0'];
-DRESS[0]=h=>{if(h.wild)return;const u=h.u,K=h.K;for(const A of h.spots('sc',h.few(26),{ny:.25,gap:.26*u})){const g=A.r2>.68;h.plant(A,T_.cone(),{s:[.065*u,(.14+.24*A.r)*u*(.6+.6*A.n[1]),.075*u],dir:back(A.n,.8),c0:'a',c1:g?K.e:K.horn,g1:g?.7:0,ty:4,sink:.03*u})}
- crown(h,4,(H,q)=>h.plant(H.back,T_.cone(),{s:[.055*u,.44*u*(1-.3*Math.abs(q)),.055*u],dir:[q*1.1,.8-.3*Math.abs(q),.6],c0:K.dark,c1:K.horn,ty:4,sink:.05*u}))};
-LOCAL[0]='Hive crawler,Hive spitter,Hive skimmer,Hive bloater,Shellback brute,Hive titan,Red deer,Dairy cow,Bald eagle,Cave lurker,Bat,Glow grub'.split(',');
-// the queen behind the hives
-CREA.boss0=()=>{const s=new Beast(.13,{scale:2,wet:1,stripe:.5,breath:2,vein:'#c04aff'}),H={k:5,p1:[0,2.9,-1.3],p2:[0,2.9,-2.3],ph:0,am:[.15,.5,0]},E='#d070ff';
- s.ball([0,2.5,-.2],[1.15,.95,1.25],'a',{k:.35}).ball([0,3,-.7],[1,.75,.8],'b',{k:.2}).cap([0,2.5,.9],[0,2.7,1.6],.62,.8,'a',{k:.3}).ball([0,3,3],[1.65,1.5,1.95],'a',{k:.4});
- for(let i=0;i<5;i++)s.ball([0,3.05-Math.abs(i-1.6)*.05,1.75+i*.62],[1.72-Math.abs(i-1.8)*.2,1.56-Math.abs(i-1.8)*.2,.2],'b',{k:.12});for(let i=0;i<16;i++){const a=i*2.4,y=Math.sin(i*1.3)*.7;s.ball([Math.cos(a)*1.45,2.9+y,3+Math.sin(a)*1.55],.2+.06*(i%3),E,{g:.9,k:.08})}
- s.cap([0,2.95,-1],[0,3.1,-1.8],.62,.5,'a',{bone:H,wa:.1,wb:.9,k:.25}).ball([0,3.15,-2.25],[.68,.52,.78],['a','b',.35],{bone:H,k:.2}).ball([0,2.78,-2.45],[.44,.18,.5],'a',{bone:H,seg:1,k:.08});for(const[x,y,z,r]of[[.3,3.4,-2.78,.12],[.5,3.25,-2.62,.1],[.36,3.16,-2.86,.08],[.58,3.42,-2.35,.08]])s.eye(x,y,z,r,{bone:H},'#ff4ad0');
- s.horns([.34,2.85,-2.8],[1.05,2.6,-3.7],[.16,2.5,-4.2],.2,'#d2c4ea',{bone:H,n:9});s.horns([.2,2.7,-2.8],[.5,2.35,-3.3],[.12,2.15,-3.5],.1,'#d2c4ea',{bone:H,n:7});
- for(let i=0;i<7;i++){const u=(i-3)/3;s.horn([u*.5,3.55-Math.abs(u)*.12,-2],[u*1.05,4.5-Math.abs(u)*.5,-1.7],[u*1.5,5.5-Math.abs(u)*1.1,-.9],.15,i%2?E:'#d2c4ea',{bone:H,glow:i%2?.35:0,n:8})}
- for(let i=0;i<6;i++)s.horns([.3,3.7-i*.02,-.6+i*.4],[.5,4.25,-.5+i*.42],[.62,4.6-i*.05,-.1+i*.44],.13,'#d2c4ea',{n:7});for(let i=0;i<4;i++)s.horn([0,4.45-Math.abs(i-1.2)*.12,2.1+i*.55],[0,5,2.25+i*.58],[0,5.3-i*.12,2.7+i*.6],.16,'#d2c4ea',{n:7});
- for(const q of[-1,1]){const B={k:1,p1:[q*.95,2.7,-1.1],p2:[q*1.7,3.1,-2.1],ph:q*1.4,am:[.12,.12,q]};s.cap([q*.8,2.7,-1],[q*1.75,3.2,-1.9],.3,.24,'a',{bone:B,k:.2}).cap([q*1.75,3.2,-1.9],[q*1.6,2.7,-3],.24,.17,'b',{bone:B,k:.12});s.horn([q*1.6,2.75,-2.95],[q*1.75,2.6,-3.9],[q*1.05,1.75,-4.5],.24,'#d2c4ea',{bone:B,n:9});for(let i=0;i<4;i++)s.horn([q*1.6,2.62-i*.1,-3.2-i*.26],[q*1.5,2.4-i*.12,-3.2-i*.28],[q*1.42,2.3-i*.14,-3.3-i*.28],.05,'#d2c4ea',{bone:B})}
- [[-.75,-1.1,0],[-.15,-.1,Math.PI],[.55,1.1,.4]].forEach(([z,dz,ph])=>s.spider(.95,2.35,z,{kx:1.7,ky:1.5,fx:3.1,dz:dz*1.5,r:.23,ph,amp:.3,lift:.3}));return s};
-
+FC[0]=['#3a2c50','#a05ae0'];
+LOCAL[0]='Hive crawler,Hive spitter,Hoop watcher,Hive bloater,Shellback brute,Hive titan,Red deer,Dairy cow,Bald eagle,Cave lurker,Dish bat,Glow grub'.split(',');
 // ── where they live: cattle and sheep keep together on the open grass, deer in the woods, hares anywhere ──
 {const f=wildAt;wildAt=function(i,x,z){if(pid)return f(i);if(i%6==1)return'ray';bioInit();const b=bioI(x,z),h=Math.random();if(b==1||b==2)return h<.62?'strider':h<.9?'rabbit':'strider';if(b==3)return h<.45?'strider':h<.75?'rabbit':'grazer';return h<.34?'grazer':h<.68?'sheep':h<.86?'rabbit':'strider'}}
 {const f=enterCombat;enterCombat=function(){f();if(pid||!cur)return;for(const k of['grazer','sheep']){const L=foes.filter(q=>q.k==k),n=k=='sheep'?6:4;for(let i=0;i<L.length;i+=n){const a=L[i];for(let j=1;j<n&&i+j<L.length;j++){const q=L[i+j];for(let t=0;t<12;t++){const u=Math.random()*TAU,d=2.5+Math.random()*7,x=a.x+Math.cos(u)*d,z=a.z+Math.sin(u)*d;if(x>4&&z>4&&x<N-4&&z<N-4&&!water[(z|0)*N+(x|0)]&&!at(x|0,z|0)&&Math.hypot(x-H,z-H)>12){q.x=x;q.z=z;break}}}}}}}

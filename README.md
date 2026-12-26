@@ -10,7 +10,7 @@ Mine ore, lay belts and pipes, automate production, defend your base from alien 
 
 You start on Terra, a green world with forests, lakes and animals, where you can breathe. Everywhere else is stranger, and dangerous in its own way: build the right armor for yourself and the right module for your shuttle, or it will not land.
 
-Every planet has five regions with their own land and plants, and its own creatures. Nothing on the map gives away the good stuff, so go and look: crashed ships to salvage, supply drops from common to legendary, old ruins, and chests deep in the caves.
+Every planet has five regions with their own land and plants. Nothing on the map gives away the good stuff, so go and look: crashed ships to salvage, supply drops from common to legendary, old ruins, and chests deep in the caves.
 
 | | |
 | --- | --- |
@@ -18,6 +18,16 @@ Every planet has five regions with their own land and plants, and its own creatu
 | ![Lavender under chalk cliffs on Aeolis](media/land.jpg) | ![Glowing mushrooms in a cave, and a Stone Warden on guard](media/cave.jpg) |
 | ![Turrets holding a wall against a raid on Terra](media/raid.jpg) | ![The shuttle leaving Terra](media/space.jpg) |
 | ![The buggy crossing a lake, driver at the wheel](media/buggy.jpg) | ![A freight train with someone in the cab](media/train.jpg) |
+
+## Who lives out there
+
+Each world has its own family of aliens: walking stoves on Cinder, flowers that bite on Verdance, a hot air balloon with a grudge on Aeolis. Each world also has its own hives and its own boss, and something paler lives in the caves.
+
+![Three aliens from each of the eleven worlds, and three from the caves](media/aliens.jpg)
+
+![The eleven bosses, one for every world, and one of the five cave bosses](media/bosses.jpg)
+
+## Gear and machines
 
 ![The inventory: armor for every world, with levels, costs and what each one does](media/gear.jpg)
 
