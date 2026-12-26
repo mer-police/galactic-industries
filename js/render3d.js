@@ -23,7 +23,7 @@ function draw3(dt){if(!fightMat)fightMats();if(terr3)buildTerrain();if(stat3)bui
    case'port':case'chest':{const k=near&&Object.keys(e.inv)[0];if(k)dp('ic:'+k).add(x,1.2,z,yaw,.5);break}
    case'hub':fire2.add(x+.9,4.32+.0,z+.5,0,.16+.1*Math.sin(time*3));break}
   if(near){const s=status(e),h=tall(e);if(s&&s[1]&&blink)dp('ic:'+s[1]).add(x,Math.min(h,3)+.75,z,yaw,.7);else if(e.rec&&(e.g=='asm'||e.g=='furn'||e.g=='chem')&&!(s&&s[1]))dp('ic:'+e.rec).add(x,h+(e.g=='asm'?.75:.55),z,yaw,.62)}}
- p3=p3.filter(p=>(p.l-=dt)>0);if(p3.length>650)p3.splice(0,p3.length-650);for(const p of p3){p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const t=p.l/p.m;dp(p.k,{geo:'puff',mat:MAT[p.k],order:2}).add(p.x,p.y,p.z,0,p.r*(p.k=='smoke'||p.k=='steam'||p.k=='mist'||p.k=='steam_'||p.k=='fume_'?(1.9-t)*Math.min(1,t*3):t))}
+ p3=p3.filter(p=>(p.l-=dt)>0);if(p3.length>650)p3.splice(0,p3.length-650);for(const p of p3){p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const t=p.l/p.m;dp(p.k,{geo:p.k=='leaf_'?'leafbit':'puff',mat:MAT[p.k],order:2}).add(p.x,p.y,p.z,p.k=='leaf_'?p.x*9+p.y*5:0,p.r*(p.k=='smoke'||p.k=='steam'||p.k=='mist'||p.k=='steam_'||p.k=='fume_'?(1.9-t)*Math.min(1,t*3):t))}
  floats=floats.filter(f=>(f.l-=dt)>0);for(const f of floats)dp('ic:'+f.i).add(f.x,(f.h||.0)+1.5-f.l,f.y,yaw,.4);
  // tether after the last contract
  beam.visible=won;if(won&&hub){beam.position.set(hub.x+2,202,hub.y+2);for(let i=0;i<6;i++)fire.add(hub.x+2,3+((time*5+i*22)%132),hub.y+2,time,.7,1.1,.7)}

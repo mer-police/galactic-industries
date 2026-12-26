@@ -3,7 +3,7 @@
 let sup={gun:0,hull:0,eng:0,hold:0,esc:0},shp=100,shT=9,SF=[],SB=[],SX=[],war={t:100,n:0,on:false,tot:0},pirT=260,bcd=0,cellN=0,W3=null,mcd=0;
 const SU={gun:['Blasters','40% more damage per level'],hull:['Hull','50 more hull per level'],eng:['Engines','15% faster per level'],hold:['Cargo hold','1,500 more space per level'],esc:['Escorts','Freighters fight off raiders more often']};
 const suCost=k=>{const l=sup[k],m=Math.pow(1.7,l),c={alloy:Math.round(15*m),circuit:Math.round(20*m),motor:Math.round(4*m)};if(l>2)c.advc=Math.round(10*(l-2)*m/2);return c};
-const shMax=()=>100+sup.hull*50,applySU=()=>{HOLD=3000+sup.hold*1500};
+const shMax=()=>100+sup.hull*50+modUp()*8,applySU=()=>{HOLD=3000+sup.hold*1500};
 const FS={fighter:{n:'Raider',hp:70,v:78,r:3.4,dmg:6,rate:1.5},bomber:{n:'Bomber',hp:240,v:44,r:5.5,dmg:20,rate:.6},carrier:{n:'Brood carrier',hp:3000,v:15,r:19,dmg:12,rate:.9}};
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 function fleetTarget(){if(!sysN&&station&&Math.random()<.4)return{k:'st',p:V(...STP),n:'the station'};if(!sysN){const f=fleet.filter(f=>(f.leg&1)&&f.pa[2]>-30000&&f.pb[2]>-30000&&f.d-f.t>8);if(f.length&&Math.random()<.6){const s=f[Math.random()*f.length|0];return{k:'f',f:s,p:shipPos(s,V()),n:s.n}}}return{k:'p',p:F.p,n:'you'}}

@@ -5,7 +5,7 @@ let fleet=[],plats=[],station=null,sand=false,pickS=null;
 const SHIP_COST={steel:30,alloy:15,motor:8,circuit:20},PLAT_COST={steel:30,alloy:20,motor:6,circuit:20},STATION_COST={alloy:60,steel:100,glass:50,motor:20,processor:20},MOD_COST={alloy:10,circuit:10,motor:4};
 const CARGO=200,FLEET_MAX=24,PLAT_MAX=16,MOD_MAX=8,PLAT_CAP=600,LOADT=12,LEGV=380;
 const STP=[1050,420,-1250],STR=30;
-const NAMES={up:'Upgrades',platform:'Mining platform',station:'Space station',warpdrive:'Warp drive',deepwarp:'Deep warp drive',rule:'Smart rules',s_up:'Shuttle upgrades',s_miss:'Shuttle missiles'};
+const NAMES={up:'Upgrades',platform:'Mining platform',station:'Space station',warpdrive:'Warp drive',deepwarp:'Deep warp drive',rule:'Smart rules',s_up:'Shuttle upgrades',s_miss:'Shuttle missiles',j_pack:'Jetpack'};
 const wEnts=id=>cur&&cur.id==id?ents:(worlds[id]||{ents:[]}).ents,wStore=id=>cur&&cur.id==id?store:(worlds[id]||{store:{}}).store,wHub=id=>cur&&cur.id==id?hub:(worlds[id]||{}).hub;
 const padsOn=id=>wEnts(id).filter(e=>e.g=='pad');
 const rockPos=i=>{const r=rockDef(i);return[r.x,r.y,r.z]};
@@ -34,8 +34,8 @@ function stepShip(f,dt,N){const A=N[f.a],Z=N[f.b];f.msg='';
 let moved3=0;
 function simLogistics(dt){if(fleet.length){const N={};for(const n of nodeList())N[n.k]=n;for(const f of fleet)stepShip(f,dt,N)}
  for(const q of plats){if(sum(q.store)>=PLAT_CAP)continue;q.t=(q.t||0)+dt*(.5+.5*q.l);while(q.t>=1){q.t--;let u=Math.random(),it=null;const y=KINDS[rockDef(q.r).k][2];for(const i in y){it=i;u-=y[i];if(u<0)break}q.store[it]=(q.store[it]||0)+1;prod(it)}}
- if(station&&!(station.down>0))for(const m of station.mods){const r=m.rec&&R[m.rec];m.act=0;if(!r)continue;if(!m.run){if((station.store[m.rec]||0)>=600)continue;let ok=true;for(const i in r[2])if((station.store[i]||0)<r[2][i])ok=false;if(!ok)continue;for(const i in r[2]){station.store[i]-=r[2][i];cons(i,r[2][i])}m.run=true;m.pr=0}
-  m.act=1;m.pr+=dt*1.5*lvl('build')/r[1];if(m.pr>=1){m.pr=0;m.run=false;station.store[m.rec]=(station.store[m.rec]||0)+r[0];prod(m.rec,r[0])}}}
+ if(station&&!(station.down>0))for(const m of station.mods){const r=m.rec&&R[m.rec];m.act=0;if(!r)continue;if(!m.run){if((station.store[outI(m.rec)]||0)>=600)continue;let ok=true;for(const i in r[2])if((station.store[i]||0)<r[2][i])ok=false;if(!ok)continue;for(const i in r[2]){station.store[i]-=r[2][i];cons(i,r[2][i])}m.run=true;m.pr=0}
+  m.act=1;m.pr+=dt*1.5*lvl('build')/r[1];if(m.pr>=1){m.pr=0;m.run=false;{const o=outI(m.rec);station.store[o]=(station.store[o]||0)+r[0];prod(o,r[0])}}}}
 
 // drones: a port with a destination sends, any other port receives
 const portTo=e=>{const t=e.link&&at(e.link[0],e.link[1]);return t&&t.g=='port'&&t!==e?t:null};

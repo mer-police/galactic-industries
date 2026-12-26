@@ -1,0 +1,65 @@
+"use strict";
+// ───────── The research bench: old hard drives teach new recipes. And the jetpack, which burns fuel you make ─────────
+// other ways to make things. The part before the ~ is what comes out. [name, how many, seconds, what goes in, machine, fluids]
+const ALT={
+ 'gear~cast':['Cast gears',4,2,{steel:1},'a'],'wire~iron':['Iron wire',2,1,{iron_plate:1},'a'],'circuit~print':['Printed circuits',3,3,{plastic:1,copper_plate:2},'a'],'motor~twin':['Twin motors',2,6,{steel:2,gear:2,copper_plate:3},'a'],
+ 'frame~bolt':['Bolted frame',1,2,{steel:1,gear:3},'a'],'glass~sand':['Sand glass',3,4,{quartz:2,stone:2},'a'],'steel~coke':['Coke steel',2,6,{iron_ore:3,coal:2},'a'],'concrete~wet':['Wet concrete',4,3,{stone:4},'c',{water:40}],
+ 'iron_plate~wash':['Washed iron',3,3,{iron_ore:2},'c',{water:20}],'copper_plate~wash':['Washed copper',3,3,{copper_ore:2},'c',{water:20}],'processor~stack':['Stacked processor',1,5,{circuit:2,plastic:2,glass:1},'a'],'plastic~bio':['Bioplastic',3,4,{biomass:2},'c',{water:20}],
+ 'ammo~steel':['Steel bullets',25,3,{steel:1,coal:1},'a'],'rocket~light':['Light rockets',3,4,{iron_plate:4,coal:3},'a'],'cell~pack':['Packed energy cells',20,3,{battery:1,wire:2},'a'],'battery~dry':['Dry battery',1,5,{iron_plate:2,copper_plate:2,coal:2},'a'],
+ 'alloy~cobalt':['Cobalt alloy',1,4,{cobalt:2,steel:1},'a'],'coolant~slush':['Slush coolant',1,4,{ice:4},'a'],'advc~lean':['Lean circuit',1,4,{circuit:1,plastic:2,copper_plate:3},'a'],'quantum~glow':['Lumen chip',1,6,{processor:1,lumen:1},'a'],
+ 'composite~cloth':['Fiber composite',2,5,{resin:3,plastic:2,steel:1},'a'],'jfuel~bio':['Moonshine fuel',2,4,{biomass:3,coal:2},'a']};
+const OUTI={};for(const k in ALT){const a=ALT[k],o=k.slice(0,k.indexOf('~'));OUTI[k]=o;R[k]=a[5]?[a[1],a[2],a[3],a[4],a[5]]:[a[1],a[2],a[3],a[4]];Object.defineProperty(I,k,{value:[a[0],I[o][1],I[o][2]],enumerable:false})}
+const learnt=k=>(tech['x:'+k]|0)>0,outI=r=>OUTI[r]||r;
+{const f=recalcUnlock;recalcUnlock=function(){f();for(const k in ALT)if(learnt(k))unlocked.add(k)}}
+// what a friend has learned counts for everyone
+let learnC=0;function syncLearn(){let n=0;for(const k in tech)if(k[1]==':'&&k[0]=='x')n++;if(n!=learnC){learnC=n;recalcUnlock()}}
+// ── the bench ──
+const BENCHT=150,BGIFT=[['weave',6],['shard',2],['alien_core',5]];
+const benchPool=()=>Object.keys(ALT).filter(k=>!learnt(k)&&[outI(k),...Object.keys(R[k][2])].every(q=>!R[q]||unlocked.has(q)));
+// always three to choose from, and the same three until you have chosen
+function benchPick(e){const n=Object.keys(ALT).filter(learnt).length,L=benchPool().map((k,i)=>[hash(e.x+n*3,e.y+n,600+Object.keys(ALT).indexOf(k)),k]).sort((a,b)=>a[0]-b[0]).map(q=>q[1]).slice(0,3);while(L.length<3)L.push('+'+BGIFT[(L.length+n)%3].join(':'));return L}
+const benchP=e=>(e.heat||0)/100;
+function stepBench(e,dt){e.act=0;e.inv=e.inv||{};if(!(e.inv.drive>0)||e.heat>=100)return;const p=use(e,e.b.kw);if(!p)return;e.act=1;e.spin=(e.spin||0)+dt*p;e.heat=Math.min(100,(e.heat||0)+dt*p/BENCHT*100);if(e.heat>=100){toast('The research bench has read a hard drive. Pick a recipe.');[523,659,880].forEach((f,i)=>beep(f,.25,'sine',.07,i*.1))}}
+const what3=r=>Object.entries(r[2]).map(([k,n])=>`<span>${img(k)}${n}</span>`).join('')+(r[4]?Object.entries(r[4]).map(([k,n])=>`<span>${img(k)}${n}</span>`).join(''):'');
+function benchPanel(e){const n=(e.inv&&e.inv.drive)|0,have=Math.floor(av('drive')),p=benchP(e);let h=`<div class="row">${img('drive')}<div><b>${n?`${n} hard drive${n>1?'s':''} in the bench`:'No hard drive in the bench'}</b><small>${n?p>=1?'Ready':`Reading, ${Math.ceil((1-p)*BENCHT)} s to go`:'Flight recorders in crashed ships hold one. Epic pods and vault chests may too.'}</small></div><button data-a="bn:in" ${have>=1&&n<10?'':'disabled'}>Put one in</button></div>`;
+ if(n&&p<1)h+=`<div class="bar big"><i style="width:${p*100}%"></i></div>`;
+ if(n&&p>=1){h+='<h3>Pick one to keep</h3>'+benchPick(e).map(k=>{if(k[0]=='+'){const[i,c]=k.slice(1).split(':');return`<div class="row alt">${img(i)}<div><b>${c} ${I[i][0].toLowerCase()}</b><small>Nothing new on this one, but the parts are worth having.</small></div><button class="go" data-a="bn:pick:${k}">Take</button></div>`}
+  const a=R[k],o=outI(k),b=R[o];return`<div class="row alt">${img(k)}<div><b>${I[k][0]}</b><small>Makes ${a[0]} ${I[o][0].toLowerCase()} from ${what3(a)} in ${a[3]=='c'?'a chemical plant':'an assembler'}</small>${b?`<small class="dim">Until now ${b[0]} from ${what3(b)}</small>`:''}</div><button class="go" data-a="bn:pick:${k}">Learn</button></div>`}).join('')}
+ const L=Object.keys(ALT).filter(learnt);if(L.length)h+=`<h3>Learned so far, ${L.length} of ${Object.keys(ALT).length}</h3>`+L.map(k=>`<div class="row">${img(k)}<div><b>${I[k][0]}</b><small>${R[k][0]} from ${what3(R[k])}</small></div></div>`).join('');return h}
+ACT.bn=function(a,k,c){const e=sel;if(!e||e.g!='bench')return;e.inv=e.inv||{};if(a=='in'){if(av('drive')<1)return;pay1('drive',1);cons('drive',1);e.inv.drive=(e.inv.drive|0)+1;beep(300,.1,'square',.04);noise_(.2,1400,.08);return}
+ if(!(e.inv.drive>0)||!(e.heat>=100))return;if(c!=null)k=k+':'+c;if(!benchPick(e).includes(k))return;e.inv.drive--;if(!e.inv.drive)delete e.inv.drive;e.heat=0;if(k[0]=='+'){const[i,n]=k.slice(1).split(':');give(i,+n);toast(`You got ${n} ${I[i][0].toLowerCase()}`)}else{tech['x:'+k]=1;recalcUnlock();toast(`Learned: ${I[k][0]}`);party()}[523,659,784,1046].forEach((f,i)=>beep(f,.3,'triangle',.08,i*.1));save()};
+{const f=megaPanel;megaPanel=function(e){return e.g=='bench'?benchPanel(e):f(e)}}
+{const f=megaStatus;megaStatus=function(e){if(e.g!='bench')return f(e);const n=(e.inv&&e.inv.drive)|0;return n?e.heat>=100?['Ready. Choose a recipe.']:!e.net?['Not connected. Put a power pole within range.','p']:e.act?[`Reading a hard drive, ${Math.floor(e.heat||0)}%`]:['Waiting for power','!']:['Needs a hard drive from a crashed ship']}}
+// ── what it looks like ──
+TALL.bench=1.35;DIRS.add('bench');CATS.Machines.splice(5,0,'bench');
+MODEL.bench=()=>{const L=[hbx(2.86,.12,2.5,0,.06,.1,'navy',{b:.03}),hbx(2.7,.05,2.34,0,.135,.1,'gm',{b:.01}),
+ // the desk and its drawers
+ hbx(2.7,.09,.98,0,.86,-.32,'cream',{b:.02}),hbx(2.72,.03,1.0,0,.805,-.32,'coral',{b:.004}),hbx(.62,.62,.84,-1.0,.48,-.32,'teal',{b:.02}),...each(3,i=>hbx(.5,.15,.02,-1.0,.3+i*.19,-.75,'cream',{b:.006})),...each(3,i=>hbx(.16,.025,.03,-1.0,.32+i*.19,-.768,'gm',{b:.004})),hbx(.08,.66,.8,1.26,.48,-.32,'teal',{b:.012}),
+ // the reader: a dock with the drive standing in it
+ hbx(.66,.2,.5,.84,.99,-.3,'navy',{b:.03}),hbx(.5,.04,.3,.84,1.1,-.3,'gm',{b:.008}),hbx(.24,.32,.06,.84,1.24,-.3,'st',{b:.012}),hbx(.18,.2,.008,.84,1.25,-.334,'dark',{b:.002}),hbx(.1,.012,.01,.84,1.36,-.334,'#8dffb0',{glow:2,b:.001}),...each(4,i=>hbx(.03,.03,.01,.64+i*.06,.99,-.553,['#8dffb0','#ffd257','#8df0ff','#8dffb0'][i],{glow:1.8,b:.002})),
+ // two screens on an arm
+ cyl(.035,.62,-.06,1.18,-.02,'gm',{rx:Math.PI/2}),hbx(.3,.03,.24,-.06,.915,-.02,'gm',{b:.008}),...[[-.42,1.36,.0,.16],[.24,1.3,.02,-.2]].flatMap(([x,y,z,r],i)=>[hbx(i?.6:.78,i?.42:.52,.05,x,y,z,'navy',{b:.014,ry:r}),hp(new THREE.PlaneGeometry(i?.52:.7,i?.34:.44).rotateY(Math.PI+r),M4(x-Math.sin(r)*.0275,y,z-Math.cos(r)*.0275),i?'#123c44':'#10343c',{glow:.55,wear:0}),...each(i?4:6,j=>{const w=(i?.4:.55)*(.35+.65*((j*37%10)/10)),l=(i?.2:.28)-w/2,yy=(i?.11:.16)-j*(i?.07:.064);return hp(new THREE.PlaneGeometry(w,.022).rotateY(Math.PI+r),M4(x-Math.sin(r)*.03+Math.cos(r)*l,y+yy,z-Math.cos(r)*.03-Math.sin(r)*l),j%3?'#5fe0d0':'#ffd257',{glow:2,wear:0})})]),
+ hbx(.62,.03,.2,-.16,.92,-.52,'dark',{b:.008}),...each(3,i=>hbx(.56,.012,.04,-.16,.94,-.58+i*.055,'cream',{b:.002})),
+ // the rack behind, humming away
+ hbx(.8,1.7,.66,-.95,.98,.86,'navy',{b:.03}),...each(7,i=>hbx(.68,.17,.02,-.95,.35+i*.215,.52,i%3==1?'gm':'dark',{b:.004})),...each(14,i=>hbx(.03,.03,.012,-1.2+(i%2)*.06,.35+(i>>1)*.215,.505,['#8dffb0','#ffd257','#8df0ff'][i%3],{glow:2.2,b:.002})),...each(7,i=>hbx(.28,.05,.01,-.78,.35+i*.215,.507,'gm',{b:.002})),
+ ...both(q=>[hp(new THREE.TorusGeometry(.13,.02,8,26),M4(-.95+q*.17,1.5,1.195),'gm'),hp(new THREE.CircleGeometry(.13,24),M4(-.95+q*.17,1.5,1.192),'dark'),...each(5,i=>{const a=i/5*TAU;return hbx(.036,.1,.006,-.95+q*.17+Math.sin(a)*.062,1.5+Math.cos(a)*.062,1.198,'st',{b:.001,rz:-a+.5})}),lath([[0,0],[.03,0],[.026,.014],[0,.016]],-.95+q*.17,1.5,1.196,'st',{rx:Math.PI/2,n:14})]),...each(7,i=>hbx(.56,.022,.012,-.95,.62+i*.07,1.194,'dark',{b:.002})),hbx(.74,.07,.012,-.95,1.76,1.194,'coral',{b:.003}),...each(4,i=>hbx(.05,.05,.02,-1.16+i*.14,.42,1.196,i%2?'yel':'teal',{b:.006})),...both(q=>[hbx(.012,1.5,.03,-.95+q*.404,.98,1.1,'gm',{b:.003}),...each(5,i=>hbx(.012,.02,.4,-.95+q*.403,1.2+i*.08,.86,'dark',{b:.002}))]),hbx(1.7,.5,.03,.35,.5,.12,'teal',{b:.01}),
+ // a small dish, and cables
+ lath([[0,0],[.12,0],[.12,.08],[.05,.12],[.04,.5],[0,.5]],.75,.16,.95,'gm',{n:18}),lath([[0,0],[.1,.01],[.26,.07],[.36,.17],[.345,.175],[.24,.09],[0,.03]],.75,.82,.95,'cream',{rx:-.7,n:30}),cyl(.012,.26,.75,.97,.82,'coral',{rx:.75}),orb(.03,.75,1.06,.73,'#ff8a6a',{glow:1.6}),
+ tub([[.84,.9,-.02],[.86,.5,.2],[.4,.17,.5],[-.4,.17,.6],[-.62,.3,.8]],.03,'rub',{n:8}),tub([[.75,.2,.95],[.3,.17,1.1],[-.4,.17,1.05],[-.58,.24,.95]],.024,'coral',{n:7}),
+ // somewhere to sit
+ lath([[0,0],[.24,0],[.24,.03],[.05,.06],[.04,.36],[0,.36]],.1,.16,-.95,'gm',{n:20}),lath([[0,0],[.21,0],[.23,.03],[.21,.07],[0,.08]],.1,.52,-.95,'coral',{n:26,rough:.8,metal:0})];return forge(L)};
+{const f=matFor;matFor=k=>k=='bench'?hwMat():f(k)}
+SPR.bench=c=>{body(c,3,'#54405d','#2c2030');rr(c,.3,.35,2.4,.95,.1,'#f7e8cf');rr(c,.3,1.12,2.4,.18,.05,CO);rr(c,.5,.45,.9,.42,.06,'#123c44');rr(c,1.5,.5,.55,.34,.06,'#123c44');for(let i=0;i<3;i++)rr(c,.58,.52+i*.1,.3+i%2*.3,.05,.02,i%2?'#ffd257':'#5fe0d0');rr(c,2.2,.5,.38,.5,.05,'#7d8ba3');disc(c,2.39,.62,.05,'#8dffb0');rr(c,.4,1.6,.9,.95,.08,'#35263c');for(let i=0;i<4;i++){rr(c,.5,1.7+i*.2,.7,.12,.03,'#54607a');disc(c,.6,1.76+i*.2,.035,'#8dffb0')}disc(c,2.05,2.05,.42,'#f7e8cf');disc(c,2.05,2.05,.12,CO)};
+{const f=drawMega;drawMega=function(m,dt){f(m,dt);for(const e of ents)if(e.g=='bench'){const a=RY(e.d),c=Math.cos(a),s=Math.sin(a),x=e.x+1.5,z=e.y+1.5,P_=(u,v)=>[x+u*c+v*s,z-u*s+v*c];if(e.act){const[X,Z_]=P_(.84,-.3);dp('ltg',{geo:'puff',mat:MAT.ion}).add(X,1.52+.05*Math.sin(time*5),Z_,time*2,.05+.02*Math.sin(time*9))}else if(e.heat>=100&&e.inv&&e.inv.drive){const[X,Z_]=P_(.84,-.3);dp('ltg',{geo:'puff',mat:MAT.ion}).add(X,1.75+.09*Math.sin(time*3),Z_,time*2,.13)}}}}
+// ── the jetpack ──
+const JP={pack:{n:'Jetpack',c:{titan_plate:30,motor:8,circuit:30},v:[14,20,28],h:'Hold the jump key in the air to fly. It burns jet fuel from your backpack.',t:v=>`One canister of jet fuel lasts ${v} seconds`}};
+let jetF=0,jetOn=0,jetN=null,jetW=0;const hasJet=()=>sand||gLv('j','pack')>0;
+const jetSecs=()=>JP.pack.v[Math.max(0,gLv('j','pack')-1)]*(worn()=='gale'?1.25:1);
+// burns a little and says whether there is thrust. A new canister goes in by itself
+function jetGo(dt){if(!hasJet())return false;if(jetF<=0){if(sand)jetF=100;else if(inv.jfuel>=1){inv.jfuel--;if(!inv.jfuel)delete inv.jfuel;cons('jfuel',1);jetF=100;noise_(.12,2600,.09);beep(240,.09,'square',.03)}else if(hub&&mode=='ground'&&hubNear()&&store.jfuel>=1){pay1('jfuel',1);cons('jfuel',1);jetF=100}else{if((jetW-=dt)<0){jetW=2.4;warn('The jetpack is out of fuel. Make jet fuel in a chemical plant and carry it with you.')}return false}}
+ jetF=Math.max(0,jetF-100*dt/jetSecs());jetOn=.12;return true}
+// hands and feet: up a watchtower's ladder, and up any rough cave wall
+function climbs(){if(P.y>3.6)return false;for(const[a,b]of[[.62,0],[-.62,0],[0,.62],[0,-.62]]){const e=at(Math.floor(P.x+a),Math.floor(P.z+b));if(e&&e.g=='tower'&&P.y<3.42)return true}return false}
+function jetSound(dt){jetOn=Math.max(0,jetOn-dt);const on=jetOn>0&&!mute&&!menuOn&&mode=='ground';if(!on&&!jetN)return;if(!ac||!opts.vol)return;if(!jetN){if(!ac.nb){noise_(.01,400,.0001);if(!ac.nb)return}const s=ac.createBufferSource(),f=ac.createBiquadFilter(),l=ac.createBiquadFilter(),g=ac.createGain();s.buffer=ac.nb;s.loop=true;f.type='bandpass';f.frequency.value=520;f.Q.value=.6;l.type='lowpass';l.frequency.value=1500;g.gain.value=0;s.connect(f).connect(l).connect(g).connect(AU.sfx||ac.destination);s.start();jetN={s,f,g,q:0}}
+ const t=ac.currentTime;jetN.g.gain.setTargetAtTime(on?.17*opts.vol*2:0,t,on?.04:.09);jetN.f.frequency.setTargetAtTime(on?620:260,t,.12);if(on)jetN.q=0;else if((jetN.q+=dt)>2){try{jetN.s.stop();jetN.g.disconnect()}catch{}jetN=null}}
+{const f=drawMega;drawMega=function(m,dt){f(m,dt);jetSound(dt);if(jetOn>0&&fp&&!calm){for(let i=0;i<2;i++)if(Math.random()<dt*50)p3.push({x:P.x+Math.sin(P.yaw)*.3+(Math.random()-.5)*.35,y:P.y+.5,z:P.z+Math.cos(P.yaw)*.3+(Math.random()-.5)*.35,vx:(Math.random()-.5)*.8,vy:-5.5,vz:(Math.random()-.5)*.8,l:.34,m:.34,r:.1,k:'y'});if(P.y<4&&Math.random()<dt*30){const a=Math.random()*TAU;p3.push({x:P.x+Math.cos(a)*.6,y:Math.max(.1,P.y-3.4),z:P.z+Math.sin(a)*.6,vx:Math.cos(a)*3,vy:.6,vz:Math.sin(a)*3,l:.7,m:.7,r:.24,k:'dust'})}}}}

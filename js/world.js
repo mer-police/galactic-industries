@@ -42,7 +42,7 @@ function mk(t,x,y,d,extra){
  if(b.g=='belt'||b.g=='under'){e.l=[[],[]];e.len=1;e.curve=-1}
  if(b.g=='split'){e.q=[[],[]];e.rr=0}
  if(b.g=='ins'){e.a=0;e.h=null}
- if(['furn','asm','gen','chest','port','chem','reactor','turret','fturret','tstop','fusion','terra'].includes(b.g)){e.inv={};e.on=0;e.out=null;e.pr=0;e.run=false;e.c=0;e.f=0}
+ if(['furn','asm','gen','chest','port','chem','reactor','turret','fturret','tstop','fusion','terra','bench'].includes(b.g)){e.inv={};e.on=0;e.out=null;e.pr=0;e.run=false;e.c=0;e.f=0}
  if(b.g=='drill'){e.pr=0}
  if(['drill','furn','asm','chem'].includes(b.g))e.clk=1;
  return Object.assign(e,extra||{})}

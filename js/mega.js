@@ -1,7 +1,7 @@
 "use strict";
 // ───────── Trains, robots, elevator, fusion, smart rules, terraforming, vehicles, bosses ─────────
 let topo=0,BOTS=[],ruleS=null,elS=null,car=null,terraShown=-1;
-const TCAP=2000,TRAIN=400;
+const TCAP=2400,TRAIN=600;
 // ── trains: a stop with a destination owns one train that shuttles along the track ──
 const stopTo=e=>{const t=e.link&&at(e.link[0],e.link[1]);return t&&t.g=='tstop'&&t!==e?t:null};
 function trackPath(e,t){if(e.pv===topo&&e.pt===t)return e.path;e.pv=topo;e.pt=t;e.path=null;const Q=[],from=new Map(),end=new Set();for(const[x,y]of edge(t)){const n=at(x,y);if(n&&n.g=='track')end.add(n)}
@@ -9,7 +9,7 @@ function trackPath(e,t){if(e.pv===topo&&e.pt===t)return e.path;e.pv=topo;e.pt=t;
  for(let i=0;i<Q.length;i++){const c=Q[i];if(end.has(c)){const L=[];for(let k=c;k;k=from.get(k))L.push([k.x+.5,k.y+.5]);return e.path=L.reverse()}for(let d=0;d<4;d++){const n=at(c.x+DX[d],c.y+DY[d]);if(n&&n.g=='track'&&!from.has(n)){from.set(n,c);Q.push(n)}}}return null}
 function stepStop(e,dt){const v=use(e,e.b.kw)*dt;if(!e.link&&!e.tr)return;const t=stopTo(e);if(!t){if(e.tr){for(const k in e.tr.load)e.inv[k]=(e.inv[k]||0)+e.tr.load[k];e.tr=null}e.link=null;return}const L=trackPath(e,t);if(!L)return;const r=e.tr||(e.tr={load:{},t:0,back:0,w:0});
  if(!r.back&&r.t<=0){r.w+=v;const have=sum(e.inv);if(!have||(have<TRAIN*.5&&r.w<8))return;let room=TRAIN;for(const k in e.inv){const n=Math.min(room,Math.floor(e.inv[k]));if(n>0){r.load[k]=n;e.inv[k]-=n;if(e.inv[k]<=0)delete e.inv[k];room-=n}}r.w=0;r.t=.01;return}
- r.t+=(r.back?-1:1)*v*13;if(!r.back&&r.t>=L.length-1){r.t=L.length-1;if(sum(t.inv)+sum(r.load)>TCAP)return;for(const k in r.load){t.inv[k]=(t.inv[k]||0)+r.load[k];moved3+=r.load[k]}r.load={};r.back=1}else if(r.back&&r.t<=0){r.t=0;r.back=0}}
+ r.t+=(r.back?-1:1)*v*Math.min(15,1.4+Math.sqrt(9*Math.max(0,Math.min(r.t,L.length-1-r.t))));if(!r.back&&r.t>=L.length-1){r.t=L.length-1;if(sum(t.inv)+sum(r.load)>TCAP)return;for(const k in r.load){t.inv[k]=(t.inv[k]||0)+r.load[k];moved3+=r.load[k]}r.load={};r.back=1}else if(r.back&&r.t<=0){r.t=0;r.back=0}}
 function pathAt(L,t){t=clamp(t,0,L.length-1);const i=Math.min(L.length-2,Math.floor(t));if(L.length<2)return[L[0][0],L[0][1],0];const a=L[Math.max(0,i)],b=L[i+1],u=t-i;return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,Math.atan2(-(b[0]-a[0]),-(b[1]-a[1]))]}
 // ── space elevator ──
 function stepElev(e,dt){const v=use(e,e.b.kw)*dt;e.act=0;if(!station||station.down>0||pid!=0||!v)return;e.q=(e.q||0)+v*15;const n=Math.floor(e.q);if(!n)return;e.q-=n;const mv=(a,b,k)=>{const m=Math.min(n,Math.floor(a[k]||0));if(m>0&&(b[k]||0)<5000){a[k]-=m;b[k]=(b[k]||0)+m;moved3+=m;e.act=1}};if(e.up)mv(store,station.store,e.up);if(e.dn)mv(station.store,store,e.dn)}
@@ -30,7 +30,7 @@ function stepRobots(dt){for(const b of BOTS)b.t+=dt*1.6;BOTS=BOTS.filter(b=>b.t<
 // ── vehicles ──
 const VH={buggy:{n:'Buggy',hp:350,v:25,ac:15,tr:2.5,r:1.15,h:1.1,gun:{dmg:15,rate:10,ammo:'ammo',per:4},c:{steel:40,motor:8,gear:20},h_:'Fast, with a mounted machine gun. Cannot cross water.'},
  tank:{n:'Hover tank',hp:1500,v:16,ac:9,tr:1.7,r:1.7,h:1.5,hover:1,gun:{dmg:170,aoe:4.5,rate:1.1,ammo:'shell',per:1},c:{alloy:60,motor:20,steel:80,circuit:40},h_:'Heavy cannon, thick armour, and it floats over water and lava.'}};
-const vehs=()=>cur?cur.veh||(cur.veh=[]):[],nearVeh=()=>mode=='ground'&&!car&&P.y>-1&&vehs().find(v=>!driven(v)&&Math.hypot(v.x-P.x,v.z-P.z)<VH[v.t].r+2.4);
+const vehs=()=>cur?cur.veh||(cur.veh=[]):[],VEHR=2.4;let nearVeh=()=>mode=='ground'&&!car&&P.y>-1&&vehs().find(v=>!driven(v)&&Math.hypot(v.x-P.x,v.z-P.z)<VH[v.t].r+VEHR);
 function enterVeh(v){car=v;v.sp=0;gunSel=null;tool=null;pend=corner=null;firing=ads=false;P.yaw=v.yaw;P.y=0;P.vy=0;beep(90,.5,'sawtooth',.05);ui(1)}
 function exitVeh(){if(!car)return;const v=car;car=null;firing=false;for(let i=0;i<16;i++){const a=v.yaw+Math.PI/2+i*.4,x=v.x+Math.sin(a)*(VH[v.t].r+1),z=v.z+Math.cos(a)*(VH[v.t].r+1);if(!feet(x,z,0).block&&!water[(z|0)*N+(x|0)]||i==15){P.x=clamp(x,1,N-1);P.z=clamp(z,1,N-1);break}}P.y=0;ui(1)}
 function driveStep(dt){const k=(...a)=>a.some(q=>keys[q])?1:0,d=VH[car.t];let f=k('w','arrowup')-k('s','arrowdown'),s=k('d','arrowright')-k('a','arrowleft');if(stick){f-=stick.dy;s+=stick.dx}const bo=k('shift')||jet?1.35:1,want=f*d.v*(1+.06*perks.run)*(f<0?.45:1)*bo;car.sp+=clamp(want-car.sp,-d.ac*dt*(f*car.sp<0?2.5:1),d.ac*dt);car.yaw-=s*d.tr*dt*clamp(car.sp/6,-1,1)*(d.hover?1.3:1);if(d.hover&&!car.sp)car.yaw-=s*d.tr*.6*dt;car.st=(car.st||0)+(s-(car.st||0))*Math.min(1,dt*8);
@@ -40,7 +40,7 @@ function driveStep(dt){const k=(...a)=>a.some(q=>keys[q])?1:0,d=VH[car.t];let f=
  if(Math.abs(car.sp)>8&&!calm&&Math.random()<dt*25)p3.push({x:car.x+Math.sin(car.yaw)*d.r,y:.2,z:car.z+Math.cos(car.yaw)*d.r,vx:0,vy:.8,vz:0,l:.8,m:.8,r:.3,k:'dust'});
  P.x=car.x;P.z=car.z;P.y=0;P.vy=0;P.eye=1.6;P.walk+=Math.abs(car.sp)*dt;if(P.walk>4)moved=true}
 function carFire(dt){const g_=VH[car.t].gun;car.cd=(car.cd||0)-dt;if(!firing||car.cd>0||tab)return;if(!(car.rd>0)){const w={ammo:g_.ammo};if(reserve(w)<1){warn(`Out of ${I[g_.ammo][0].toLowerCase()}`);firing=false;return}payAmmo(g_.ammo,1);car.rd=g_.per}car.rd--;car.cd=1/g_.rate;car.fl=.06;vA3=vA3||v3();const o=cam3.position,d=v3();d.set(0,0,.5).unproject(cam3).sub(o).normalize();let far=d.y<-.001?Math.min(110,-o.y/d.y):110,hit=null;for(const f of foes){const x=f.x-o.x,y=f.y+f.d.h-o.y,z=f.z-o.z,t=x*d.x+y*d.y+z*d.z;if(t<6||t>far+2)continue;if(x*x+y*y+z*z-t*t<f.d.r*f.d.r*1.5){far=t;hit=f}}
- const T_=[o.x+d.x*far,Math.max(.2,o.y+d.y*far),o.z+d.z*far],m=[car.x,VH[car.t].h+.7,car.z];if(g_.aoe){const q=Math.hypot(T_[0]-m[0],T_[1]-m[1],T_[2]-m[2])||1,s=70;PJ.push({k:'rocket',x:m[0]+(T_[0]-m[0])/q*2.4,y:m[1],z:m[2]+(T_[2]-m[2])/q*2.4,vx:(T_[0]-m[0])/q*s,vy:(T_[1]-m[1])/q*s,vz:(T_[2]-m[2])/q*s,g:0,l:q/s,dmg:g_.dmg,aoe:g_.aoe});noise_(.4,600,.3)}else{TR.push({a:m,b:T_,l:.05,m:.05,w:.03,c:'y'});if(hit)hitFoe(hit,g_.dmg,1);noise_(.07,2600,.14)}}
+ const T_=[o.x+d.x*far,Math.max(.2,o.y+d.y*far),o.z+d.z*far],m=[car.x,VH[car.t].h+.7+(car.y||0),car.z];if(g_.aoe){const q=Math.hypot(T_[0]-m[0],T_[1]-m[1],T_[2]-m[2])||1,s=70;PJ.push({k:'rocket',x:m[0]+(T_[0]-m[0])/q*2.4,y:m[1],z:m[2]+(T_[2]-m[2])/q*2.4,vx:(T_[0]-m[0])/q*s,vy:(T_[1]-m[1])/q*s,vz:(T_[2]-m[2])/q*s,g:0,l:q/s,dmg:g_.dmg,aoe:g_.aoe});noise_(.4,600,.3)}else{TR.push({a:m,b:T_,l:.05,m:.05,w:.03,c:'y'});if(hit)hitFoe(hit,g_.dmg,1);noise_(.07,2600,.14)}}
 // ── one boss per world ──
 const BOSS=[{n:'Brood Queen',hp:3800,v:4.6,dmg:30,s:1},{n:'Frost Colossus',hp:5200,v:3.4,dmg:42,s:1.05},{n:'Magma Hulk',hp:6000,v:3.8,dmg:40,s:1.05},{n:'Thornback',hp:7500,v:3,dmg:38,s:1.1},{n:'Reef Tyrant',hp:7000,v:4.6,dmg:40,s:1.05},{n:'Void Queen',hp:8000,v:5.5,dmg:36,s:1,fly:5},{n:'Mire Hydra',hp:9500,v:3.6,dmg:44,s:1.1},{n:'Storm Sovereign',hp:9000,v:7,dmg:40,s:1.1,fly:6.5},{n:'Old Sentinel',hp:12000,v:3.4,dmg:50,s:1.15},{n:'Prism Heart',hp:13000,v:4.2,dmg:52,s:1.15},{n:'Dune Wyrm',hp:4200,v:5.2,dmg:32,s:1}];
 Object.assign(FK,{grazer:{n:'Grazer',hp:260,r:1.5,h:1.7,v:1.5,dmg:0,cd:1,reach:0,calm:1,drop:8},ray:{n:'Sky ray',hp:70,r:1.2,h:0,v:3.6,dmg:0,cd:1,reach:0,calm:1,fly:10,drop:3}});

@@ -9,14 +9,14 @@ function feet(x,z,y){let top=0,block=false,belt=null;const r=.27;for(let j=Math.
  if(!top&&!block){const w=water[clamp(z|0,0,N-1)*N+clamp(x|0,0,N-1)]==1;if(w&&P.y<.3)hurtIn=PL[pid].liquid.hurt||0;if(w)top=Math.max(-.6,depth(x,z))}return{top,block,belt}}
 let hurtIn=0;
 function walk(dt){hurtIn=0;if(car){driveStep(dt);return}const k=(...a)=>a.some(q=>keys[q])?1:0;let f=k('w','arrowup')-k('s','arrowdown'),s=k('d','arrowright')-k('a','arrowleft');if(stick){f-=stick.dy;s+=stick.dx}
- const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const F=feet(P.x,P.z,P.y),wade=F.top<-.1,v=(k('shift')?10:5.8)*(1+.06*perks.run)*(wade?.55:1),sn=Math.sin(P.yaw),cs=Math.cos(P.yaw);
+ const l=Math.hypot(f,s);if(l>1){f/=l;s/=l}const F=feet(P.x,P.z,P.y),wade=F.top<-.1,v=(k('shift')?10:5.8)*(1+.06*perks.run)*(1+talent('dune'))*(wade?worn()=='tide'?1+talent('tide'):.55:1),sn=Math.sin(P.yaw),cs=Math.cos(P.yaw);
  let vx=(-sn*f+cs*s)*v,vz=(-cs*f-sn*s)*v;const ground=P.y<=F.top+.02;if(ground&&F.belt&&speed){vx+=DX[F.belt.d]*F.belt.b.sp*speed*.8;vz+=DY[F.belt.d]*F.belt.b.sp*speed*.8}
  if(F.block){P.y+=6*dt;P.vy=0}else{const n=Math.ceil(Math.hypot(vx,vz)*dt/.2)||1;for(let i=0;i<n;i++){const X=clamp(P.x+vx*dt/n,.4,N-.4),Z=clamp(P.z+vz*dt/n,.4,N-.4);if(!feet(X,P.z,P.y).block)P.x=X;if(!feet(P.x,Z,P.y).block)P.z=Z}}
- const up=k(' ')||jet;if(up&&ground&&!P.air){P.vy=5.2;P.air=.01}if(up&&P.air){P.air+=dt;if(P.air>.28)P.vy=Math.min(5.5,P.vy+30*dt)}
- if(P.y>30&&P.vy>0)P.vy=0;P.vy-=(up&&P.air>.28?0:15)*dt;P.y+=P.vy*dt;const t=feet(P.x,P.z,P.y).top;if(P.y<=t){P.y=t;if(P.vy<0){P.vy=0;if(!up||P.air>.4)P.air=0}}
+ const up=k(' ')||jet,lad=up&&climbs();if(up&&ground&&!P.air&&!lad){P.vy=5.7*Math.sqrt(1+talent('gale'));P.air=.01}let thr=false;if(up&&P.air){P.air+=dt;if(P.air>.28&&jetGo(dt)){thr=true;P.vy=Math.min(5.5,P.vy+30*dt)}}if(lad){thr=true;P.vy=3.4}
+ if(P.y>30&&P.vy>0)P.vy=0;P.vy-=(thr?0:15)*dt;P.y+=P.vy*dt;const t=feet(P.x,P.z,P.y).top;if(P.y<=t){P.y=t;if(P.vy<0){P.vy=0;if(!up||P.air>.4)P.air=0}}
  const m=Math.hypot(P.x-P.lx||0,P.z-P.lz||0);P.lx=P.x;P.lz=P.z;if(l>.1){P.walk+=m;if(P.walk>4)moved=true;if(ground)P.bob+=m}
  P.eye+=((P.y+1.62)-P.eye)*Math.min(1,dt*(ground?14:40));
- if(up&&P.air>.3&&!calm&&Math.random()<dt*30)p3.push({x:P.x+(Math.random()-.5)*.3,y:P.y,z:P.z+(Math.random()-.5)*.3,vx:0,vy:-2,vz:0,l:.5,m:.5,r:.12,k:'dust'})}
+}
 
 // ───────── Aiming and using ─────────
 const v3=()=>new THREE.Vector3();let vA,vB;

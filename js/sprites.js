@@ -65,4 +65,4 @@ function iconURL(k){if(URL_[k])return URL_[k];if(I[k])return URL_[k]=itemSpr(k).
  else g.drawImage(machSpr(k,k=='drill'?1:0),-PAD,-PAD,s+PAD*2,s+PAD*2);
  if(b.g=='ins')arm(g,.5,.47,b.r==2?.5:.44,-.6,null,k);if(b.g=='drill')bit(g,1,.93,.4);if(b.g=='asm')gearPath(g,1.5,1.36,.6,9,'#a9b9c6');
  return URL_[k]=c.toDataURL()}
-const img=k=>`<img class="i" src="${iconURL(k)}" alt="${(I[k]||[B[k]&&B[k].n])[0]}">`;
+const img=k=>`<img class="i"${I[k]?` data-i="${k}"`:''} src="${iconURL(k)}" alt="${(I[k]||[B[k]&&B[k].n])[0]}">`;

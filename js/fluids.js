@@ -30,10 +30,10 @@ function fPut(L,f,q){let g=0;if(!L)return 0;for(const pass_ of[0,1])for(const n 
 function stepFluid(e,dt){e.act=0;switch(e.g){
  case'pump':case'well':{const f=e.g=='pump'?'water':'crude',q=(e.g=='pump'?30:1.5*e.n*lvl('mine'))*dt;if(!q||fRoom(e.fo,f)<q)return;const g=fPut(e.fo,f,q*use(e,e.b.kw));if(g>0){prod(f,g);e.act=1;e.spin=(e.spin||0)+dt*2}return}
  case'chem':{const r=e.rec&&R[e.rec];if(!r)return;const fl=FL.has(e.rec),fi=r[4]||{};
-  if(!e.run){if(!fl&&(e.on>=10+r[0]*2||(e.on&&e.out!=e.rec)))return;for(const i in r[2])if((e.inv[i]||0)<r[2][i])return;for(const i in fi)if(fHas(e.fin,i)<fi[i])return;if(fl&&fRoom(e.fo,e.rec)<r[0])return;
+  if(!e.run){if(!fl&&(e.on>=10+r[0]*2||(e.on&&e.out!=outI(e.rec))))return;for(const i in r[2])if((e.inv[i]||0)<r[2][i])return;for(const i in fi)if(fHas(e.fin,i)<fi[i])return;if(fl&&fRoom(e.fo,e.rec)<r[0])return;
    for(const i in r[2]){e.inv[i]-=r[2][i];cons(i,r[2][i])}for(const i in fi){fTake(e.fin,i,fi[i]);cons(i,fi[i])}e.run=true}
   if(e.pr<1){const v=dt*e.clk*lvl('build')*use(e,e.b.kw*Math.pow(e.clk,1.6));if(!v)return;e.act=1;e.spin=(e.spin||0)+v;e.pr+=v/r[1]}
-  if(e.pr>=1){if(fl){if(fRoom(e.fo,e.rec)<r[0]){e.pr=1;return}fPut(e.fo,e.rec,r[0])}else{e.out=e.rec;e.on+=r[0]}prod(e.rec,r[0]);e.pr=0;e.run=false}return}
+  if(e.pr>=1){if(fl){if(fRoom(e.fo,e.rec)<r[0]){e.pr=1;return}fPut(e.fo,e.rec,r[0])}else{e.out=outI(e.rec);e.on+=r[0]}prod(outI(e.rec),r[0]);e.pr=0;e.run=false}return}
  case'gasgen':case'turbine':{const f=e.g=='gasgen'?'petgas':'steam',q=e.g=='gasgen'?10:20;if(!e.net||fHas(e.fin,f)<q*dt)return;e.net.sup+=e.b.out;const g=fTake(e.fin,f,q*dt*e.net.load);if(g)cons(f,g);e.act=Math.max(.02,e.net.load);e.spin=(e.spin||0)+dt*(.4+e.net.load*5);return}
  case'reactor':{e.heat=e.heat||0;if(e.scr>0){e.scr-=dt;e.heat=Math.max(0,e.heat-dt*2);return}
   if(!(e.f>0)){e.heat=Math.max(0,e.heat-dt*3);if(!(e.inv.fuelrod>0)||e.on>=5)return;e.inv.fuelrod--;cons('fuelrod');e.f=ROD}

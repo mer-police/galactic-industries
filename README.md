@@ -8,7 +8,7 @@ A first-person 3D factory and space game that runs in the browser.
 
 Mine ore, lay belts and pipes, automate production, defend your base from alien raids, explore caves guarded by mini bosses, and fly your shuttle to eleven planets across four star systems.
 
-You start on Terra, a green world with forests, lakes and animals, where you can breathe. Everywhere else is stranger.
+You start on Terra, a green world with forests, lakes and animals, where you can breathe. Everywhere else is stranger, and dangerous in its own way: build the right armor for yourself and the right module for your shuttle, or it will not land.
 
 Every planet has five regions with their own land and plants, and its own creatures. Nothing on the map gives away the good stuff, so go and look: crashed ships to salvage, supply drops from common to legendary, old ruins, and chests deep in the caves.
 
@@ -17,6 +17,14 @@ Every planet has five regions with their own land and plants, and its own creatu
 | ![A crashed survey ship, its great ring half buried](media/wreck.jpg) | ![A legendary supply pod standing in a field at night](media/pod.jpg) |
 | ![Lavender under chalk cliffs on Aeolis](media/land.jpg) | ![Glowing mushrooms in a cave, and a Stone Warden on guard](media/cave.jpg) |
 | ![Turrets holding a wall against a raid on Terra](media/raid.jpg) | ![The shuttle leaving Terra](media/space.jpg) |
+| ![The buggy crossing a lake, driver at the wheel](media/buggy.jpg) | ![A freight train with someone in the cab](media/train.jpg) |
+
+![The inventory: armor for every world, with levels, costs and what each one does](media/gear.jpg)
+
+- **Inventory.** Everything you carry, how rare it is, what it is for and what it makes. Armor, shuttle modules and the jetpack are built and upgraded here.
+- **Research bench.** Crashed ships hold hard drives. Read one and pick one of three new recipes.
+- **Jetpack.** A mid-game find that burns fuel you make yourself.
+- **Buggy and trains.** The buggy goes over walls, water and rock. Trains run by themselves, or climb into the cab and drive.
 
 ## Play with friends
 
@@ -29,10 +37,12 @@ Players connect to each other directly, so only play with people you know.
 | Key | Action |
 | --- | --- |
 | W A S D | Walk |
-| Shift, Space | Run, jump or hover |
+| Shift, Space | Run, jump, or fly with a jetpack |
 | 1 to 0, mouse wheel | Hotbar |
 | Click | Build, open a machine, or dig ore |
-| F | Use, board, or land |
+| F | Use, board, drive, or land |
+| I | Inventory, armor and shuttle modules |
+| V | Driver’s or cockpit view |
 | R | Rotate |
 | Tab | Free the mouse |
 | H | All controls |
