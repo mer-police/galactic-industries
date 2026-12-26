@@ -73,7 +73,7 @@ function shade2(h,k){const c=new THREE.Color(h);c.lerp(new THREE.Color(k>0?'#fff
 
 // instanced drawing: one pool per model
 class Pool{constructor(geo,mat,o={}){this.geo=geo;this.mat=mat;this.o=o;this.cap=0;this.n=0;this.grow(o.cap||32)}
- grow(c){const old=this.mesh,m=new THREE.InstancedMesh(this.geo,this.mat,c);m.frustumCulled=false;m.castShadow=!!this.o.cast;m.receiveShadow=this.o.recv!==false;m.renderOrder=this.o.order||0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+ grow(c){const old=this.mesh,m=new THREE.InstancedMesh(this.geo,this.mat,c);m.frustumCulled=false;m.castShadow=!!this.o.cast;m.receiveShadow=this.o.recv!==false;m.renderOrder=this.o.order||0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);if(this.mat.dep)m.customDepthMaterial=this.mat.dep;
   if(old){m.instanceMatrix.array.set(old.instanceMatrix.array);(this.o.sc||scene).remove(old);old.dispose()}this.mesh=m;this.a=m.instanceMatrix.array;this.cap=c;(this.o.sc||scene).add(m)}
  add(x,y,z,yaw=0,sx=1,sy=sx,sz=sx){if(this.n>=this.cap)this.grow(this.cap*2);const a=this.a,i=this.n++*16,c=Math.cos(yaw),s=Math.sin(yaw);a[i]=c*sx;a[i+1]=0;a[i+2]=-s*sx;a[i+3]=0;a[i+4]=0;a[i+5]=sy;a[i+6]=0;a[i+7]=0;a[i+8]=s*sz;a[i+9]=0;a[i+10]=c*sz;a[i+11]=0;a[i+12]=x;a[i+13]=y;a[i+14]=z;a[i+15]=1}
  mat4(m){if(this.n>=this.cap)this.grow(this.cap*2);m.toArray(this.a,this.n++*16)}

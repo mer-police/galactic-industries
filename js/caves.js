@@ -4,9 +4,9 @@
 // below zero is air, above zero is rock. The same field makes the walls you see, the floor you walk on and what stops a bullet.
 const CV=(()=>{
 const CE=.8,RM=12.5,LIVE=new Map();let here_=null,dk=0,job=null,motes=null,torch=null,mat=null,und=false,tint_=null,lastN=null,wade=0;
-const TH=[['#ffb24a','#4fd8c8'],['#8df0ff','#a8b4ff'],['#ff7a1a','#ffd257'],['#8dffb0','#c8f05a'],['#5fd0ff','#ff9ad0'],['#d79bff','#7dfff0'],['#c8f05a','#ff8a5a'],['#ffb0e8','#8df0ff'],['#ff5a3c','#8df0ff'],['#e58cff','#8df0ff']];
+const TH=[['#7fd0ff','#8dffb0'],['#8df0ff','#a8b4ff'],['#ff7a1a','#ffd257'],['#8dffb0','#c8f05a'],['#5fd0ff','#ff9ad0'],['#d79bff','#7dfff0'],['#c8f05a','#ff8a5a'],['#ffb0e8','#8df0ff'],['#ff5a3c','#8df0ff'],['#e58cff','#8df0ff'],['#ffb24a','#4fd8c8']];
 for(const t of TH)for(const c of t)GLOW[c]=Math.min(GLOW[c]||1.5,1.5);
-const NM=[['Amber','Rusted','Sunken','Red','Thirsty'],['Blue','Frozen','Silent','Pale','Hoar'],['Ember','Cracked','Smoking','Black','Molten'],['Rooted','Green','Mossy','Tangled','Old'],['Drowned','Coral','Salt','Tidal','Pearl'],['Violet','Whispering','Dreaming','Starless','Hollow'],['Rotten','Dripping','Sour','Bog','Weeping'],['Windless','Rose','High','Echoing','Quiet'],['Scrapped','Humming','Forgotten','Iron','Buried'],['Shining','Splintered','Mirror','Singing','Glass']],NM2=['Hollow','Deep','Gallery','Warren','Vault'];
+const NM=[['Bear','Echo','Stone','Old','Winter'],['Blue','Frozen','Silent','Pale','Hoar'],['Ember','Cracked','Smoking','Black','Molten'],['Rooted','Green','Mossy','Tangled','Old'],['Drowned','Coral','Salt','Tidal','Pearl'],['Violet','Whispering','Dreaming','Starless','Hollow'],['Rotten','Dripping','Sour','Bog','Weeping'],['Windless','Rose','High','Echoing','Quiet'],['Scrapped','Humming','Forgotten','Iron','Buried'],['Shining','Splintered','Mirror','Singing','Glass'],['Amber','Rusted','Sunken','Red','Thirsty']],NM2=['Hollow','Deep','Gallery','Warren','Vault'];
 const rng_=(s,q)=>{let a=(Math.imul(s.x*7919+s.y*104729+seed*31+pid*977+q*6361,2654435761)^q*7331)>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const HY=Math.hypot;
 // ── planning ──

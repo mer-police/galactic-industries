@@ -7,7 +7,7 @@ const MG=(()=>{
  const cvs=$('cm');let gl=null,dead=false,PG_=null,PS_=null,UG={},US={},T={},w0=null,s0='',fw=null,tp=-1,e0=null,sheet=null,al=[],alT=0,sc=1,lost=false;
  // ── the ground ──
  const GV=`uniform vec4 uV;out vec2 vP;void main(){vec2 q=vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.;vP=uV.xy+q*vec2(1,-1)/uV.zw;gl_Position=vec4(q,0,1);}`;
- const GF=`uniform sampler2D tA,tB,tN,tR,tF;uniform float uZ,uT,uG;uniform vec3 uP[24],uW[3],uM[4],uO[16],uK[4];uniform vec4 uL;in vec2 vP;out vec4 o;
+ const GF=`uniform sampler2D tA,tB,tN,tR,tF;uniform float uZ,uT,uG;uniform vec3 uP[24],uW[3],uM[4],uO[20],uK[4];uniform vec4 uL;in vec2 vP;out vec4 o;
 const float N=${N}.;
 vec4 R4(vec2 c){return texelFetch(tN,ivec2(c)&255,0);}
 float n1(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return texture(tN,(i+f+.5)/256.).r;}
@@ -80,7 +80,7 @@ void main(){float px=1./uZ;int K=int(vK.x+.5);
  cvs.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true});cvs.addEventListener('webglcontextrestored',()=>{try{make()}catch{dead=true}});
  const tex=(k,fmt,fi,w,h,d,f,wr)=>{const n=!T[k];if(n)T[k]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,T[k]);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,fi,w,h,0,fmt,gl.UNSIGNED_BYTE,d);if(n){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wr);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wr)}};
  // ── the four pictures of this planet ──
- const pal={P:new Float32Array(72),W:new Float32Array(9),M:new Float32Array(12),O:new Float32Array(48),K:new Float32Array(12),L:new Float32Array(4),k:null};
+ const pal={P:new Float32Array(72),W:new Float32Array(9),M:new Float32Array(12),O:new Float32Array(60),K:new Float32Array(12),L:new Float32Array(4),k:null};
  const hex3=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)/255,(n>>8&255)/255,(n&255)/255]};
  function world(){bioInit();const A=new Uint8Array(N*N*4),F=new Uint8Array(N*N*4),M=cur.mh,nr=new Uint8Array(N*N);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(water[y*N+x]==1)for(let j=Math.max(0,y-2);j<=Math.min(N-1,y+2);j++)for(let i=Math.max(0,x-2);i<=Math.min(N-1,x+2);i++)nr[j*N+i]=1;

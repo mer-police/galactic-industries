@@ -2,9 +2,9 @@
 // ───────── Planets: add a world by adding an entry ─────────
 // rgb: ground low, ground high, dark patch, light patch, shore, shallows, deep.  patches: [ore index, x, y, radius] from the landing site
 const PL=[
- {n:'Ferrox',kind:'Desert world',info:'Iron, copper, coal, stone and quartz',wet:0,solar:1,drain:0,stormDrain:.35,storm:'Dust storm',
-  rgb:[[181,116,90],[216,160,122],[156,96,80],[232,189,146],[239,208,160],[92,190,186],[24,112,126]],rock:'#a5705c',leaf:['#5d7d4e','#86a55c'],mesa:['#a9654f','#c98a68','#e2b389','#8d5347'],
-  liquid:{c:'#3fb0b0',o:.72},sky:['#eabf9c','#9eb8b2','#2b6b80'],hemi:['#fbe9da','#a5654e'],fall:{c:'#f0c79a',v:[9,-.6,3],always:0},
+ {n:'Terra',kind:'Home world',info:'Iron, copper, coal, stone and quartz',wet:0,solar:1,drain:0,stormDrain:0,storm:'Thunderstorm',cloud:-.03,air:1,
+  rgb:[[92,128,58],[128,162,78],[70,102,48],[166,184,104],[212,198,150],[88,152,150],[22,78,108]],rock:'#7f7c74',leaf:['#3f7a34','#7ab04a'],mesa:['#77746c','#9a968c','#b8b4a8','#5c5a56'],
+  liquid:{c:'#3a8ab0',o:.76},sky:['#d2e5f2','#84b8ec','#2863ba'],hemi:['#f6faff','#6c7d4c'],fall:{c:'#cfe2f0',v:[1.5,-15,1],always:0},
   ores:[1,2,3,4,5],patches:[[1,-17,3,6],[3,-15,-10,4.6],[2,20,1,5.6],[3,17,-13,4],[4,2,21,5],[5,36,-24,5.5],[1,-10,30,6],[2,34,22,6]],extra:[[10,-26,-20,4.5],[10,24,26,4.5]],space:{p:[0,0,0],r:150}},
  {n:'Vesper',kind:'Frozen world',info:'Titanium, ice, iron, coal and quartz',wet:.05,solar:.45,drain:.22,stormDrain:1.1,storm:'Blizzard',
   rgb:[[170,196,214],[222,236,243],[132,160,186],[244,250,252],[204,232,240],[110,176,206],[44,96,140]],rock:'#8fa6ba',leaf:['#7fd0e6','#c4f1f8'],mesa:['#a9c1d2','#dbe9f0','#c3d6e2','#7e9ab2'],
@@ -41,7 +41,12 @@ const PL=[
  {n:'Prisma',kind:'Crystal world',sys:3,info:'Exotic ore, lumen ore, quartz and coal',wet:.06,solar:.9,drain:.32,stormDrain:1.5,storm:'Shard storm',
   rgb:[[150,140,190],[190,178,222],[116,108,160],[222,206,240],[200,220,240],[150,220,250],[80,120,210]],rock:'#a49ac8',leaf:['#8df0ff','#d79bff'],mesa:['#8a80b8','#b0a4d8','#d8ccf0','#6a60a0'],
   liquid:{c:'#8ab8ff',o:.8,glow:'#1c3a80'},sky:['#f4dcf4','#b8a4e8','#5a4cb0'],hemi:['#ffffff','#9a8cc0'],fall:{c:'#e4d4ff',v:[.8,-1.2,.6],always:.35},
-  ores:[15,14,5,3,1],patches:[[15,-16,2,6],[14,-5,-17,5.5],[3,18,-11,5],[5,21,8,5.5],[1,-20,23,5],[15,27,-27,6]],extra:[],space:{p:[-1500,-100,-1300],r:125}}];
+  ores:[15,14,5,3,1],patches:[[15,-16,2,6],[14,-5,-17,5.5],[3,18,-11,5],[5,21,8,5.5],[1,-20,23,5],[15,27,-27,6]],extra:[],space:{p:[-1500,-100,-1300],r:125}},
+ // The red neighbour. It was planet 0 before the company moved its first landing to Terra
+ {n:'Ferrox',kind:'Desert world',info:'Cobalt, quartz, copper, iron and oil',wet:-.02,solar:1.35,drain:.2,stormDrain:1.1,storm:'Dust storm',
+  rgb:[[181,116,90],[216,160,122],[156,96,80],[232,189,146],[239,208,160],[92,190,186],[24,112,126]],rock:'#a5705c',leaf:['#5d7d4e','#86a55c'],mesa:['#a9654f','#c98a68','#e2b389','#8d5347'],
+  liquid:{c:'#3fb0b0',o:.72},sky:['#eabf9c','#9eb8b2','#2b6b80'],hemi:['#fbe9da','#a5654e'],fall:{c:'#f0c79a',v:[9,-.6,3],always:.08},
+  ores:[16,5,2,1,4],patches:[[16,-16,2,6],[2,-5,-17,5.5],[5,18,-11,5],[1,21,8,5.5],[4,-20,23,5],[16,27,-27,6],[3,5,31,5]],extra:[[10,-28,-9,4.5],[10,24,26,4.5]],space:{p:[-620,60,-1000],r:118}}];
 PL.forEach(p=>{p.space.p=p.space.p.map(v=>v*4);p.space.r*=2.5});
 const BELT={n:'Asteroid belt',info:'Nickel, platinum, ice and iron',p:[1000,240,-8400],r:420};
 const DAY=480; // seconds in a day

@@ -64,7 +64,7 @@ function why(t,x,y,d){const b=B[t];let old=null,anyOre=false,seep=0;
  if(old){const swap=old.g==b.g||(['belt','under','split'].includes(old.g)&&['belt','under','split'].includes(b.g));
   if(!swap||old.x!=x||old.y!=y||old.s!=b.s)return'Something is in the way';if(old.t==t&&(old.d==d||['asm','furn','pole','chest','gen','solar','pipe','tank','pump','well','gasgen','accu','turbine','port','pad','turret','fturret','fence','gate','mine','lamp','tower','repair','shield','track','tstop','robo','elev','fusion','terra'].includes(b.g)))return'same'}
  if(cur&&cur.sites&&cur.sites.some(s=>(s.k!='hive'||s.hp>0)&&!(s.k=='cache'&&s.done)&&Math.abs(x+b.s/2-s.x-.5)<3.2+b.s/2&&Math.abs(y+b.s/2-s.y-.5)<3.2+b.s/2))return'An alien structure is in the way';
- if(b.g=='hub'&&hub)return'This planet already has a hub';if(b.g=='drill'&&!anyOre)return seep?'Oil needs an oil well, not a drill':'Drills must sit on ore';if(b.g=='well'&&!seep)return'Oil wells must sit on an oil seep';
+ if(b.g=='hub'&&hub)return'This planet already has a hub';if(b.g=='terra'&&!pid)return PL[0].n+' is alive already. Terraform another world';if(b.g=='drill'&&!anyOre)return seep?'Oil needs an oil well, not a drill':'Drills must sit on ore';if(b.g=='well'&&!seep)return'Oil wells must sit on an oil seep';
  if(b.g=='pump'){if(PL[pid].liquid.hurt)return'There is no water here, only lava';if(![0,1,2,3].some(k=>{const X=x+DX[k],Y=y+DY[k];return X>=0&&Y>=0&&X<N&&Y<N&&water[Y*N+X]==1}))return'Pumps must touch water'}
  return null}
 let group=null,undo=[];

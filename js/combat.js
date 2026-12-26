@@ -42,7 +42,8 @@ function makeSites(){if(!cur||cur.sites)return;const L=[],ok=(x,y,r)=>{if(x<6||y
  put_('hive',7,72,116);put_('ruin',6,30,112);put_('lair',1,84,116);cur.sites=L}
 function enterCombat(){makeSites();foes=[];PJ=[];TR=[];raid.on=false;raid.q=[];flowBad=true;firing=ads=false;for(const s of cur.sites)if(s.k=='hive'&&s.hp>0)hiveFoe(s);
  if(!cur.sites.some(s=>s.k=='lair')){const k=cur.sites;cur.sites=null;makeSites();const l=cur.sites.filter(s=>s.k=='lair');cur.sites=k.concat(l)}for(const s of cur.sites)if(s.k=='lair'&&!s.done)bossFoe(s);car=null;BOTS=[];
- for(let i=0;i<110;i++)for(let t=0;t<20;t++){const nr=i%3==0,x=nr?H-110+Math.random()*220:10+Math.random()*(N-20),z=nr?H-110+Math.random()*220:10+Math.random()*(N-20);if(!water[(z|0)*N+(x|0)]&&!at(x|0,z|0)&&Math.hypot(x-H,z-H)>14){addFoe(i%5==0?'grazer':i%5==1?'ray':'strider',x,z);break}}}
+ for(let i=0;i<110;i++)for(let t=0;t<20;t++){const nr=i%3==0,x=nr?H-110+Math.random()*220:10+Math.random()*(N-20),z=nr?H-110+Math.random()*220:10+Math.random()*(N-20);if(!water[(z|0)*N+(x|0)]&&!at(x|0,z|0)&&Math.hypot(x-H,z-H)>14){addFoe(wildAt(i,x,z),x,z);break}}}
+function wildAt(i){return i%5==0?'grazer':i%5==1?'ray':'strider'}
 const hiveFoe=s=>{const f=addFoe('hive',s.x+.5,s.y+.5);f.hp=s.hp;f.site=s;return f};
 function addFoe(k,x,z,r){const d=FK[k],m=d.hp*(r?1+raid.n*.05:1),f={k,d,x,z,y:d.fly||0,hp:m,max:m,yaw:Math.random()*6,cd:Math.random()*d.cd,ph:Math.random()*9,tm:Math.random()*.5,raid:!!r,pp:Math.random()<.45};foes.push(f);return f}
 
@@ -203,7 +204,7 @@ function loadFight(o){for(const k of['run','skin','dig','aim','lung'])perks[k]=c
  const r=o.raid||{};raid={t:r.t>0?+r.t:330,n:r.n|0,on:false,q:[],lost:0,left:0};lost=(o.lost||[]).filter(okEnt);hpP=clamp(+o.hpP||100,1,100);warpD=sand?2:o.warpD===true?1:clamp(o.warpD|0,0,2);sysN=clamp(o.sysN|0,0,3);loadWar(o);gunSel=null;foes=[];PJ=[];TR=[]}
 
 // ── second star system ──
-let warpD=false,sysN=0;const WARP_COST={warp:10,core:5,alloy:40},DEEP_COST={warp:20,lumen:60,quantum:30},SYSN=['Ferros system','Halcyon system','Erebus system','Aurora system'],SUNS=['#ffffff','#9fc8ff','#ffa070','#ffd0f4'];
+let warpD=false,sysN=0;const WARP_COST={warp:10,core:5,alloy:40},DEEP_COST={warp:20,lumen:60,quantum:30},SYSN=['Sol system','Halcyon system','Erebus system','Aurora system'],SUNS=['#ffffff','#9fc8ff','#ffa070','#ffd0f4'];
 const farP=id=>{const p=PL[id].space.p;return PL[id].sys?[p[0],p[1],p[2]-60000*PL[id].sys]:p};
 function jump(n){n=+n;if(mode!='space')return;if(!warpD)return warn('The shuttle needs a warp drive');if(fuel<30)return warn('A jump needs 30% fuel. Wait for the solar cells.');fuel-=30;closeSide();laser=false;fade('Jumping to the '+SYSN[n]);[110,165,220,330,440].forEach((f,i)=>beep(f,.9,'sine',.09,i*.12));setTimeout(()=>{sysN=n;SF=[];SB=[];war.on=false;war.t=Math.max(war.t,60);dest=null;F.turn=null;F.v=30;const t=PL.findIndex(p=>(p.sys||0)==sysN),q=PL[t].space;F.p.set(q.p[0]+q.r*3,q.p[1]+q.r*1.2,q.p[2]+q.r*3.4);F.q.setFromRotationMatrix(S0.M.lookAt(F.p,S0.a.set(...q.p),S0.b.set(0,1,0)));S0.snap=true;fade();toast('Welcome to the '+SYSN[sysN]+'.');save()},900)}
 // hud

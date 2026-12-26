@@ -3,7 +3,7 @@
 // palette of the current world, blended toward a living one as terraforming goes on
 const GREEN={rgb:[[96,134,72],[140,172,92],[78,108,60],[178,198,120],[222,208,150],[84,190,190],[24,108,140]],sky:['#d8ecf0','#8cc4e4','#2c72b4'],hemi:['#f4fbff','#6f8a54'],leaf:['#4d8a48','#8cc05c'],rock:'#8d8a78'};
 let palC=null,palK='';
-const terraT=()=>clamp((cur&&cur.terra||0)/100,0,1);
+const terraT=()=>pid?clamp((cur&&cur.terra||0)/100,0,1):0;
 function PC(){const t=Math.round(terraT()*20)/20,k=pid+':'+t;if(k==palK)return palC;palK=k;const Y=PL[pid];if(!t)return palC=Y;const mh=(a,b)=>{const c=[a,b].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));return'#'+c[0].map((v,i)=>Math.round(v+(c[1][i]-v)*t).toString(16).padStart(2,'0')).join('')};
  return palC={...Y,rgb:Y.rgb.map((c,i)=>i>4&&Y.liquid.hurt&&t<1?c:c.map((v,j)=>v+(GREEN.rgb[i][j]-v)*t)),sky:Y.sky.map((c,i)=>mh(c,GREEN.sky[i])),hemi:Y.hemi.map((c,i)=>mh(c,GREEN.hemi[i])),leaf:Y.leaf.map((c,i)=>mh(c,GREEN.leaf[i])),rock:mh(Y.rock,GREEN.rock)}}
 const NOISE3=`float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}

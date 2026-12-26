@@ -17,7 +17,7 @@ const shelf=(h,L,a=.12,b=.55)=>{const k=h/L,f=k-Math.floor(k);return(Math.floor(
 // c: four rock colours. p: layer height, layer strength, and how flat rock must be before soil or snow lies on it (none, all). q: snow from this height, over this many metres, veins of light, shine
 // top: colour of what lies on top (none: the ground itself). hot: colour of the light. st: the style the shader draws
 const MTN=[
- {c:['#7a3522','#c46a3c','#e8b078','#5a2a20'],p:[3.4,.85,.62,.86],q:[1e4,1,0,0],st:0},
+ {c:['#54524e','#7d7a74','#a39f97','#403e3c'],p:[6.5,.22,.46,.7],q:[46,44,0,0],st:0,out:'#5f8a40'},
  {c:['#5a6a80','#8296ac','#a9bccb','#46546a'],p:[7,.3,.5,.72],q:[16,40,0,.1],top:'#f2f7fc',st:1},
  {c:['#2a2226','#453637','#5e4640','#1b1618'],p:[6,.3,.7,.95],q:[1e4,1,1,0],hot:'#ff5a14',st:2},
  {c:['#5d6152','#8a8a72','#a9a68c','#454a40'],p:[5,.4,.42,.66],q:[1e4,1,0,0],st:3,out:'#5f8a44'},
@@ -26,7 +26,8 @@ const MTN=[
  {c:['#3a3c2a','#5a5a40','#77755a','#2a2c20'],p:[4,.4,.4,.68],q:[1e4,1,0,.1],st:6},
  {c:['#a49a94','#d6d0c6','#f0ece2','#86807c'],p:[5,.5,.5,.74],q:[1e4,1,0,0],st:7,out:'#9ac07c'},
  {c:['#4a4850','#6a666e','#8a6a50','#33323a'],p:[3,.25,.94,1.02],q:[1e4,1,1,.5],hot:'#ffc06a',st:8},
- {c:['#7a68c0','#a890e4','#e0b8f4','#5a4c9c'],p:[9,.2,.93,1.02],q:[1e4,1,1,.8],hot:'#c08aff',st:9}];
+ {c:['#7a68c0','#a890e4','#e0b8f4','#5a4c9c'],p:[9,.2,.93,1.02],q:[1e4,1,1,.8],hot:'#c08aff',st:9},
+ {c:['#7a3522','#c46a3c','#e8b078','#5a2a20'],p:[3.4,.85,.62,.86],q:[1e4,1,0,0],st:0}];
 
 // ── inside the map: the cliffs that were always there, given a proper shape ──
 // heights are kept per corner of every tile, so what you see is exactly what you stand on
@@ -40,7 +41,8 @@ function raiseMtn(){landSeed();const c=cur.cl,S=NV*NV,D=new Float32Array(S),M=cu
  for(let z=1;z<N;z++)for(let x=1;x<N;x++){const k=z*NV+x,d=D[k];if(!d)continue;let H0=0,n=0;for(let j=-3;j<3;j++)for(let i=-3;i<3;i++){const X=x+i,Z_=z+j;if(X<0||Z_<0||X>=N||Z_>=N||water[Z_*N+X]!=2)continue;H0+=at_(X,Z_);n++}H0/=n||1;M[k]=Math.max(.12,crest(p,x,z,d,H0))}}
 // d: metres in from the foot of the rock. H0: about how tall it should be here
 function crest(p,x,z,d,H0){const e=Math.max(0,d-.3+(vn(x/4.3,z/4.3)-.5)*1.9+(vn(x/1.7+9,z/1.7)-.5)*.7),w=(k,q=1)=>Math.pow(1-Math.exp(-e/k),q);
- if(p==0)return shelf(H0*1.5*w(1.7)*(.8+.4*vn(x/13,z/13)),4.1+1.6*vn(x/60,z/60),.06,.42)+vn(x/3,z/3)*.7*w(3);
+ if(p==0)return H0*1.62*w(3.7,1.12)*(.4+.95*ridge(x/20+3,z/20,4))+vn(x/2.6,z/2.6)*.6*w(2.6);
+ if(p==10)return shelf(H0*1.5*w(1.7)*(.8+.4*vn(x/13,z/13)),4.1+1.6*vn(x/60,z/60),.06,.42)+vn(x/3,z/3)*.7*w(3);
  if(p==1)return H0*1.55*w(4.2,1.15)*(.45+.95*ridge(x/21,z/21,4));
  if(p==2){const q=towers(x,z,3.4,1,5,(r,k)=>(.55+.75*k)*sst(2.5,1.7,r));return H0*1.35*w(2.2)*(.35+.65*q)*(.7+.5*vn(x/11,z/11))+.3}
  if(p==3)return H0*1.45*w(2.6)*(.62+.6*vn(x/9,z/9))+vn(x/2.4,z/2.4)*.8*w(2);
@@ -59,7 +61,8 @@ const outD=(x,z)=>Math.max(-x,x-N,-z,z-N);
 const vents=()=>[0,1,2,3].map(i=>{const a=i*1.571+hs2(i,3,31)*1.1+.3,R=N/2+190+hs2(i,4,31)*330;return[H+Math.cos(a)*R,H+Math.sin(a)*R,150+hs2(i,5,31)*90,150+hs2(i,6,31)*70]});
 let RO=9;
 function rangeH(x,z){const d=outD(x,z);if(d<=0)return 0;const p=pid,near=sst(1,p==4?120:64,d),g_=vn(x/270+3,z/270),A=near*(24+118*sst(50,430,d))*(.42+.75*sst(.25,.75,g_));let h;
- if(p==0){h=A*(.25+1.35*crag(x/150,z/150,Math.min(6,RO)));h=Math.max(h,near*towers(x,z,112,.62,21,(r,k)=>{const R=15+20*k,H_=34+44*k,q=r+(vn(x/9,z/9)-.5)*9+(vn(x/3.5,z/3.5)-.5)*2.4;return H_*sst(R,R*.74,q)+H_*.3*sst(R*2.3,R*.9,q)}));return shelf(h,8.6+3*vn(x/120,z/120),.05,.4)+vn(x/7,z/7)*1.2*near}
+ if(p==0){const c=crag(x/168,z/168,Math.min(7,RO)),r=ridge(x/155+9,z/155,Math.min(5,RO));return A*1.5*(.12+c*.8+r*.85*c*1.55)+vn(x/11,z/11)*2.2*near}
+ if(p==10){h=A*(.25+1.35*crag(x/150,z/150,Math.min(6,RO)));h=Math.max(h,near*towers(x,z,112,.62,21,(r,k)=>{const R=15+20*k,H_=34+44*k,q=r+(vn(x/9,z/9)-.5)*9+(vn(x/3.5,z/3.5)-.5)*2.4;return H_*sst(R,R*.74,q)+H_*.3*sst(R*2.3,R*.9,q)}));return shelf(h,8.6+3*vn(x/120,z/120),.05,.4)+vn(x/7,z/7)*1.2*near}
  if(p==1){const c=crag(x/170,z/170,Math.min(7,RO)),r=ridge(x/150+5,z/150,Math.min(5,RO));return A*1.55*(.1+c*.75+r*.85*c*1.6)}
  if(p==2){h=A*(.1+1.05*crag(x/120,z/120,Math.min(6,RO)));for(const[vx,vz,R,H_]of RNG.v||(RNG.v=vents())){const dx=x-vx,dz=z-vz,r=Math.hypot(dx,dz);if(r>R*1.7)continue;const a=Math.atan2(dz,dx),q=r+(vn(a*5+20,r/40)-.5)*r*.24+(vn(x/16,z/16)-.5)*12,cr=R*.13;let c=H_*Math.pow(clamp(1-q/(R*1.45),0,1),1.75);if(q<cr*1.5)c=Math.min(c,H_*Math.pow(1-cr/(R*1.45),1.75)-14*sst(cr*1.35,cr*.55,q));h=Math.max(h,c*near)}return h}
  if(p==3){h=A*.72*(.2+1.1*crag(x/140,z/140,Math.min(5,RO)));return Math.max(h,near*towers(x,z,58,.55,22,(r,k)=>{const R=9+9*k,q=r+(vn(x/6,z/6)-.5)*6;return(30+52*k)*Math.pow(sst(R*1.25,R*.45,q),.8)}))+vn(x/9,z/9)*2.2*near}
@@ -182,7 +185,7 @@ const bioI=(x,z)=>BM[(clamp(z,0,N-1)/BMS|0)*BMN+(clamp(x,0,N-1)/BMS|0)],bioHere=
 let BPL=null;const bioTex=[0,1].map(()=>({t:null,d:null}));
 {const f=groundPal;groundPal=function(){f();bioInit();const t=terraT();BPL=BIO[pid].map(b=>b.g?b.g.map((c,i)=>{const k=lin(c);return t?k.lerp(lin(`rgb(${GREEN.rgb[i].map(Math.round)})`),t*.8):k}):gA.slice(0,4));
  // how rough, cracked, stony, hot, sparkling and shiny it is, one dot every four metres
- const S=N/4;for(const o of bioTex)if(!o.t){o.d=new Uint8Array(S*S*4);o.t=new THREE.DataTexture(o.d,S,S,THREE.RGBAFormat);o.t.magFilter=o.t.minFilter=THREE.LinearFilter}GU.tB.value=bioTex[0].t;GU.tX.value=bioTex[1].t;GU.gMm.value=pid==0?1:pid==8?2:0;const g=GP[pid],own=[g[0],g[1],g[2],pid==2?.35:pid==5||pid==9?.5:0],ox=[g[3],0,0],q=(v,m)=>clamp(v/m,0,1)*255;
+ const S=N/4;for(const o of bioTex)if(!o.t){o.d=new Uint8Array(S*S*4);o.t=new THREE.DataTexture(o.d,S,S,THREE.RGBAFormat);o.t.magFilter=o.t.minFilter=THREE.LinearFilter}GU.tB.value=bioTex[0].t;GU.tX.value=bioTex[1].t;GU.gMm.value=pid==10?1:pid==8?2:pid==0?3:0;const g=GP[pid],own=[g[0],g[1],g[2],pid==2?.35:pid==5||pid==9?.5:0],ox=[g[3],0,0],q=(v,m)=>clamp(v/m,0,1)*255;
  for(let z=0;z<S;z++)for(let x=0;x<S;x++){const a=BIO[pid][bioAt(x*4+2,z*4+2)],b=BIO[pid][bB],T=bT,k=(z*S+x)*4,pa=a.p||own,pb=b.p||own,xa=a.x||(a.p?[0,0,0]:ox),xb=b.x||(b.p?[0,0,0]:ox);for(let i=0;i<4;i++)bioTex[0].d[k+i]=q(pa[i]+(pb[i]-pa[i])*T,i<2?2:1);for(let i=0;i<3;i++)bioTex[1].d[k+i]=q(xa[i]+(xb[i]-xa[i])*T,i==2?2:1);bioTex[1].d[k+3]=255}for(const o of bioTex)o.t.needsUpdate=true;GU.gMk.value.copy(pid==8?lin('#5fffd8').multiplyScalar(2.2*(1-t)):new THREE.Color(0,0,0))}}
 gCol=function(x,z){const a=fbm((x-OFF)/13,(z-OFF)/13,1),b=fbm((x-OFF)/3.2,(z-OFF)/3.2,4),w=wet(x,z),i=Math.min(z,N-1)*N+Math.min(x,N-1),oi=ore[i],k=gK,dr=spent(i),q=BPL[bioAt(x,z)],u=clamp(a*1.7-.35,0,1),v=clamp((b-.55)*2.4,0,.6),y=clamp((.38-b)*2.6,0,.6);k.copy(q[0]).lerp(q[1],u).lerp(q[2],v).lerp(q[3],y);if(bT>0){const e=BPL[bB],n=gCol.k||(gCol.k=new THREE.Color());n.copy(e[0]).lerp(e[1],u).lerp(e[2],v).lerp(e[3],y);k.lerp(n,clamp(bT+(b-.5)*.9*bT*2,0,.5))}
  if(oi)k.lerp(gOC[oi],oi==10?.8:.38);if(!oi&&!dr){if(w>-.05)k.lerp(gA[4],clamp((w+.05)*18,0,.85));if(w>.01)k.lerp(gA[5],clamp(w*9,0,.8))}return k};
@@ -206,7 +209,7 @@ buildDecor=function(){decD=false;decX=P.x;decZ=P.z;bioInit();siteMask();for(cons
  for(const c of['big','mid']){const L=c=='big'?BIGL:MIDL,q=Math.ceil(Rf/L),ci=Math.floor(px/L),cj=Math.floor(pz/L);if(!BIO[pid].some(b=>b[c]))continue;for(let j=-q;j<=q;j++)for(let i=-q;i<=q;i++){const d=Math.hypot(i,j)*L;if(d>Rf)continue;const o=plantAt(c,ci+i,cj+j);if(!o)continue;const e=Math.hypot(o[1]-px,o[2]-pz),p=PROP[o[0]];prop(o[0],air?(e<60?1:2):e<n0?0:e<n1?1:2,o[1],o[2],o[3],o[4]);if(p.fx&&e<70)FXL.push([p.fx,o[1],o[2],o[3]])}}
  // small things, ore and stones, tile by tile
  for(let y=Math.max(0,Math.floor(pz-R));y<Math.min(N,pz+R);y++)for(let x=Math.max(0,Math.floor(px-R));x<Math.min(N,px+R);x++){const i=y*N+x,o=ore[i],d2=(x-px)**2+(y-pz)**2;if(water[i]||grid[i]||d2>R*R)continue;const h=hash(x,y,60);
-  if(o){const q=dq('ore'+o,()=>geo('rock'),()=>oreMat[o]||(oreMat[o]=weather(std({color:lin(shade2(I[ORE[o]][1],o==3?.08:0)).lerp(new THREE.Color(.2,.2,.21),o==3?0:.2).multiplyScalar(o==3?1:.82),roughness:o==10?.12:[5,7,12,14].includes(o)?.18:.55,metalness:o==10?.2:[1,2,6,9,11,13].includes(o)?.5:.08,emissive:lin([11,14].includes(o)?shade2(I[ORE[o]][1],-.45):'#000000')}),.9)),{cast:true,cap:1024});
+  if(o){const q=dq('ore'+o,()=>geo('rock'),()=>oreMat[o]||(oreMat[o]=weather(std({color:lin(shade2(I[ORE[o]][1],o==3?.08:0)).lerp(new THREE.Color(.2,.2,.21),o==3?0:.2).multiplyScalar(o==3?1:.82),roughness:o==10?.12:[5,7,12,14].includes(o)?.18:.55,metalness:o==10?.2:[1,2,6,9,11,13,16].includes(o)?.5:.08,emissive:lin([11,14].includes(o)?shade2(I[ORE[o]][1],-.45):'#000000')}),.9)),{cast:true,cap:1024});
    if(o==10){q.add(x+.5,-.05,y+.5,h*30,.62+h*.25,.1,.62+h*.25);continue}
    for(let n=0;n<4;n++){const r=(.1+hash(x,y,71+n)**2*.27)*oreF(i);q.add(x+.15+hash(x,y,61+n)*.7,-.02,y+.15+hash(x,y,66+n)*.7,h*20+n,r,r*([5,7,14].includes(o)?2.3:1.1),r)}continue}
   const jx=hs2(x,y,81),jz=hs2(x,y,82),t=bioI(x+(jx-.5)*7,y+(jz-.5)*7),B_=BIO[pid][t],st=B_.p?B_.p[2]:GP[pid][2];

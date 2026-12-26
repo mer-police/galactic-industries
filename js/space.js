@@ -8,11 +8,47 @@ const orbitals=()=>[{n:BELT.n,info:BELT.info,p:BELT.p,r:BELT.r,i:PL.length,c:'#c
 const rockC={};
 function rockDef(i){if(rockC[i])return rockC[i];const a=SR(i,11)*TAU,r=BELT.r*Math.sqrt(SR(i,12)),s=5+SR(i,14)**3*30;return rockC[i]={k:i%3,x:BELT.p[0]+Math.cos(a)*r*1.5,y:BELT.p[1]+(SR(i,13)-.5)*190,z:BELT.p[2]+Math.sin(a)*r,full:s}}
 const SR=(i,k)=>{const x=Math.sin(i*127.1+k*311.7)*43758.5453;return x-Math.floor(x)};
-function planetTex(p,id){const keep=[seed,pid];seed=50+id;pid=id;const t=canvasTex(512,256,c=>{const im=c.createImageData(512,256);for(let y=0;y<256;y++){const v=y/255*Math.PI,sy=Math.sin(v),cy_=Math.cos(v);for(let x=0;x<512;x++){const u=x/512*TAU,X=Math.cos(u)*sy*3+9,Y=cy_*3+9,Q=Math.sin(u)*sy*3;const a=(fbm(X+Q*.7,Y+Q*.7,1)+fbm(X-Q,Y+Q*.4+5,3))/2,b=fbm(X*2.3+Q,Y*2.3-Q,6);
-   let k=mix(p.rgb[2],p.rgb[1],clamp((a-.3)*3,0,1));k=mix(k,p.rgb[3],clamp((b-.52)*3,0,1));if(a<.42)k=mix(k,p.rgb[a<.39?6:5],clamp((.42-a)*30,0,1));{const ic=id==1?clamp((Math.abs(cy_)+(b-.5)*.5-.6)/.16,0,1):id==4||id==7||id==3?clamp((Math.abs(cy_)+(b-.5)*.3-.86)/.07,0,1):id?0:clamp((Math.abs(cy_)+(b-.5)*.3-.88)/.06,0,1);if(ic)k=mix(k,id?[248,252,255]:[250,240,228],.85*ic)}const o=(y*512+x)*4;im.data[o]=k[0];im.data[o+1]=k[1];im.data[o+2]=k[2];im.data[o+3]=255}}c.putImageData(im,0,0)});[seed,pid]=keep;return t}
+// each planet is painted once by the graphics card: seas, plains, peaks and ice, out of layered noise
+let PTW=2048;const PTF=`varying vec2 vUv;uniform vec3 C[7];uniform float sd,px;
+float fb(vec3 p,int n){float s=0.,a=.5;for(int i=0;i<8;i++){if(i>=n)break;s+=a*n31(p);p=p*2.03+vec3(7.1,3.7,5.3);a*=.5;}return s;}
+float rg(vec3 p){float s=0.,a=.5;for(int i=0;i<5;i++){float v=1.-abs(n31(p)*2.-1.);s+=a*v*v;p=p*2.1+3.7;a*=.5;}return s;}
+float S(float a,float b,float x){return smoothstep(a,b,x);}
+void main(){float u=vUv.x*6.28318531,v=(1.-vUv.y)*3.14159265;vec3 d=vec3(cos(u)*sin(v),cos(v),sin(u)*sin(v)),q=d*1.8+sd,w=vec3(fb(q+3.1,3),fb(q*1.1+9.7,3),fb(q+17.3,3))-.47;
+ float lat=abs(d.y),a=fb(q+w*1.7,8),b=fb(d*4.3+sd*1.7,6),r=rg(d*5.5+sd+w),sea=0.,h=0.,H=0.;vec3 k;
+#if ID==0
+ float T=.485,e=clamp((a-T)/.2,0.,1.),m=fb(d*2.6+31.+w,5),mt=S(.5,.78,r)*S(.12,.5,e),z=max(0.,T-a),fw=fwidth(a)*.8+.0004;vec3 o_=mix(mix(vec3(.17,.50,.56),vec3(.055,.28,.47),S(.0,.045,z)),vec3(.028,.12,.29),S(.03,.16,z));
+ sea=1.-S(-fw,fw,a-T);k=mix(vec3(.12,.245,.115),vec3(.30,.41,.19),S(.4,.56,b));k=mix(k,vec3(.55,.52,.29),S(.55,.42,m)*S(.08,.24,lat)*(1.-S(.4,.6,lat))*.8);k=mix(k,vec3(.78,.64,.42),S(.52,.38,m)*S(.14,.27,lat)*(1.-S(.4,.52,lat)));k=mix(k,vec3(.44,.44,.34),S(.6,.8,lat+(b-.5)*.2));
+ k=mix(k,vec3(.42,.38,.33),mt*.85);k=mix(k,vec3(.95,.97,1.),S(.66,.86,r)*S(.35,.75,e+lat*.45));k=mix(vec3(.78,.71,.54),k,S(.0,.012,a-T));k=mix(k,o_,sea);
+ k=mix(k,vec3(.95,.975,1.),S(.80,.86,lat+(b-.5)*.26-sea*.035));h=a*2.+r*.5*e;H=e*.45+r*.6*e;
+#else
+ k=mix(C[2],C[1],clamp((a-.3)*3.,0.,1.));k=mix(k,C[3],clamp((b-.52)*3.,0.,1.));h=a*1.6+r*.4;float T=ID==4?.6:ID==10?.0:ID==2?.375:.4;H=clamp((a-max(T,.3))*1.5,0.,.55)+r*.42*S(.0,.07,a-T);
+#if ID==1
+ float cr=S(.62,.9,rg(d*3.4+sd*2.+w*.6));k=mix(k,C[5],cr*.75);k=mix(k,C[6],S(.78,.95,rg(d*3.4+sd*2.+w*.6))*.55);
+#elif ID==2
+ float lv=S(.7,.92,rg(d*3.8+sd*2.+w*.5))*S(.6,.35,a);k=mix(k,C[5],lv);k=mix(k,vec3(.10,.08,.09),S(.55,.7,b)*(1.-lv)*.6);
+#elif ID==5
+ k=mix(k,C[5],S(.74,.95,rg(d*4.6+sd*2.+w))*.75);
+#elif ID==7
+ k=mix(k,vec3(.63,.60,.57),S(.5,.75,r)*.7);k=mix(k,vec3(.86,.60,.72),S(.55,.7,b)*.5);
+#elif ID==8
+ vec2 c=vec2(vUv.x*72.,vUv.y*36.),ge=abs(fract(c)-.5);float cell=h31(vec3(floor(c),3.));k=mix(k,C[2]*.62,S(.43,.49,max(ge.x,ge.y))*S(.3,.6,b)*.8);k*=.86+.28*cell;k=mix(k,vec3(1.,.62,.28),step(.72,h31(vec3(floor(c*vec2(6.,6.)),7.)))*step(.62,cell)*S(.5,.62,b)*.8);
+#elif ID==9
+ vec3 fc=floor(d*9.+w*3.);float f_=h31(fc);k=mix(k,mix(C[3],C[5],h31(fc+5.)),.55*f_);k=mix(k,vec3(1.),S(.7,.95,r)*.35);
+#elif ID==10
+ float cn=S(.6,.88,rg(d*2.6+sd+w*1.4));k=mix(k,vec3(.42,.17,.12),cn*.72);k=mix(k,vec3(.86,.60,.40),S(.56,.72,b)*.4);k*=.93+.14*n31(vec3(d.x*60.,d.y*170.,d.z*60.));h-=cn*.35;H-=cn*.3;
+#endif
+ {float z=max(0.,T-a),fw=fwidth(a)*.8+.0004;sea=1.-S(-fw,fw,a-T);k=mix(k,mix(mix(C[4],C[5],S(.0,.012,z)),C[6],S(.02,.12,z)),sea);}
+#if ID==1
+ k=mix(k,vec3(.95,.98,1.),S(.58,.76,lat+(b-.5)*.5)*.8);
+#elif ID==3||ID==4||ID==7||ID==10
+ k=mix(k,ID==10?vec3(.93,.90,.88):vec3(.95,.98,1.),S(ID==10?.93:.88,ID==10?.965:.95,lat+(b-.5)*.24)*.9);
+#endif
+#endif
+ float g=(dFdx(h)+dFdy(h))*px;k*=1.+clamp(g*15.,-.22,.2)*(1.-sea);k*=.95+.1*n31(d*150.);gl_FragColor=vec4(k,mix(.3+.7*clamp(H,0.,1.),0.,sea));}`;
+function planetTex(p,id){const W=Math.min(PTW,opts.q=='low'?1024:4096),t=new THREE.WebGLRenderTarget(W,W/2,{minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,wrapS:THREE.RepeatWrapping,generateMipmaps:true,depthBuffer:false}),m=new THREE.ShaderMaterial({defines:{ID:id},extensions:{derivatives:true},depthTest:false,depthWrite:false,uniforms:{C:{value:p.rgb.map(c=>new THREE.Vector3(c[0]/255,c[1]/255,c[2]/255))},sd:{value:4.7+id*3.37},px:{value:W/2048}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:NOISE3+PTF}),q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),m),s=new THREE.Scene(),o=rn.getRenderTarget();q.frustumCulled=false;s.add(q);t.texture.encoding=THREE.sRGBEncoding;t.texture.anisotropy=8;rn.setRenderTarget(t);rn.render(s,new THREE.Camera());rn.setRenderTarget(o);q.geometry.dispose();m.dispose();return t.texture}
 // drifting clouds painted onto each planet
 const cloudT={value:0};
-function cloudy(m,i){const cv=[.6,.5,.62,.48,.42,.56,.44,.46,.66,.55][i]||.55;m.onBeforeCompile=s=>{s.uniforms.cT=cloudT;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLp=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLp;uniform float cT;'+NOISE3).replace('#include <map_fragment>',`#include <map_fragment>
+function cloudy(m,i){const cv=[.52,.5,.62,.48,.42,.56,.44,.46,.66,.55,.66][i]||.55;m.onBeforeCompile=s=>{s.uniforms.cT=cloudT;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vLp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLp=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vLp;uniform float cT;'+NOISE3).replace('#include <map_fragment>',`#include <map_fragment>
  vec3 cp=vLp*vec3(3.2,6.,3.2)+vec3(cT*.01,0.,${i}.);float cn=n31(cp+n31(cp*2.)*1.4)*.5+n31(cp*2.7)*.28+n31(cp*6.1)*.14+n31(cp*13.)*.08;diffuseColor.rgb*=.86+.28*n31(vLp*46.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95),smoothstep(${cv.toFixed(2)},${(cv+.18).toFixed(2)},cn)*.88);`)};m.customProgramCacheKey=()=>'cloud'+i;return m}
 function initSpace(){sp0=new THREE.Scene();sp0.background=new THREE.Color('#05060f').convertSRGBToLinear();S0={cam:new THREE.PerspectiveCamera(68,1,.25,42000)};sp0.add(S0.cam);
  sp0.add(new THREE.AmbientLight(lin('#8d97c8'),.5));const L=new THREE.DirectionalLight(lin('#fff0d8'),1.15);L.position.set(100,900,2200);sp0.add(L);

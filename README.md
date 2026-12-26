@@ -4,9 +4,11 @@ A first-person 3D factory and space game that runs in the browser.
 
 **Play it: https://mer-police.github.io/galactic-industries/**
 
-![A shoreline on Ferrox, with a ringed planet in the sky](media/shore.jpg)
+![A lake on Terra, your home world, with snowy mountains behind it](media/shore.jpg)
 
-Mine ore, lay belts and pipes, automate production, defend your base from alien raids, explore caves guarded by mini bosses, and fly your shuttle to ten planets across four star systems.
+Mine ore, lay belts and pipes, automate production, defend your base from alien raids, explore caves guarded by mini bosses, and fly your shuttle to eleven planets across four star systems.
+
+You start on Terra, a green world with forests, lakes and animals, where you can breathe. Everywhere else is stranger.
 
 Every planet has five regions with their own land and plants, and its own creatures. Nothing on the map gives away the good stuff, so go and look: crashed ships to salvage, supply drops from common to legendary, old ruins, and chests deep in the caves.
 
@@ -14,7 +16,7 @@ Every planet has five regions with their own land and plants, and its own creatu
 | --- | --- |
 | ![A crashed survey ship, its great ring half buried](media/wreck.jpg) | ![A legendary supply pod standing in a field at night](media/pod.jpg) |
 | ![Lavender under chalk cliffs on Aeolis](media/land.jpg) | ![Glowing mushrooms in a cave, and a Stone Warden on guard](media/cave.jpg) |
-| ![Turrets holding a wall against a raid](media/raid.jpg) | ![The shuttle above an ice world](media/space.jpg) |
+| ![Turrets holding a wall against a raid on Terra](media/raid.jpg) | ![The shuttle leaving Terra](media/space.jpg) |
 
 ## Play with friends
 
