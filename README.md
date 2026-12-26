@@ -8,12 +8,12 @@ A first-person 3D factory and space game that runs in the browser.
 
 Mine ore, lay belts and pipes, automate production, defend your base from alien raids, explore caves guarded by mini bosses, and fly your shuttle to ten planets across four star systems.
 
-Every planet has five regions with their own land and plants, and its own creatures. Look for smoke and light beams: crashed ships to salvage, supply drops from common to legendary, old ruins, and chests deep in the caves.
+Every planet has five regions with their own land and plants, and its own creatures. Nothing on the map gives away the good stuff, so go and look: crashed ships to salvage, supply drops from common to legendary, old ruins, and chests deep in the caves.
 
 | | |
 | --- | --- |
-| ![A crashed survey ship, its great ring half buried](media/wreck.jpg) | ![A legendary supply pod at night, with a gold beam above it](media/pod.jpg) |
-| ![Lavender under chalk cliffs on Aeolis](media/land.jpg) | ![A vault chest and a monolith in an ice cave](media/cave.jpg) |
+| ![A crashed survey ship, its great ring half buried](media/wreck.jpg) | ![A legendary supply pod standing in a field at night](media/pod.jpg) |
+| ![Lavender under chalk cliffs on Aeolis](media/land.jpg) | ![Glowing mushrooms in a cave, and a Stone Warden on guard](media/cave.jpg) |
 | ![Turrets holding a wall against a raid](media/raid.jpg) | ![The shuttle above an ice world](media/space.jpg) |
 
 ## Play with friends

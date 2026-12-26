@@ -63,7 +63,7 @@ const wait=()=>new Promise(r=>setTimeout(r,30));
 async function start(d){if($('ldmsg').dataset.bad)return;try{
  ld(70,'Starting the reactor');await wait();try{init3()}catch(e){fp=false;document.body.classList.add('map')}
  ld(78,'Shaping the terrain');await wait();const hot=valid(d)?d:null;if(hot&&SLOTS.includes(d.slot))runSlot=d.slot;let o=hot;if(!o){const c=newest(slotData());if(c){runSlot=c[0];o=c[1]}}resize();
- try{o?load(o):fresh(7)}catch(e){fresh(7)}
+ MG.init();try{o?load(o):fresh(7)}catch(e){fresh(7)}
  ld(82,'Waking the wildlife');await wait();hatch();ld(86,'Warming up machines');await wait();if(ok3)quality();setMenu();if(hot&&d.play&&!NET.want)closeMenu();else drawMenu(false);ui();drawBack(.016);
  if(ok3){let i=0;for(const _ of warm()){ld(Math.min(96,88+i++*1.2),'Polishing the chrome');drawBack(.016);await wait()}if(ms>=SHIP_MS&&myShip()){ld(97,'Fuelling the shuttle');await wait();warmSpace()}}
- ld(100,'Ready');await wait();$('loader').classList.add('done');setTimeout(()=>{$('loader').remove();if(menuOn&&!coarse)drawMenu()},calm?50:750);requestAnimationFrame(frame)}catch(e){ldFail();throw e}}
+ if(ok3)for(const k of arms){ld(98,'Cleaning the guns');gunRig(k);await wait()}ld(100,'Ready');await wait();$('loader').classList.add('done');setTimeout(()=>{$('loader').remove();if(menuOn&&!coarse)drawMenu()},calm?50:900);requestAnimationFrame(frame)}catch(e){ldFail();throw e}}

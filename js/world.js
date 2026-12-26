@@ -105,11 +105,14 @@ function rebuild(){dirty=false;topo++;stat3=true;syncShared(ents);buildFluids();
  for(const e of ents)if(e.g=='under'&&!e.m&&e.pair)e.pair.pair=e;
  const P=ents.filter(e=>e.g=='pole'||e.g=='hub'),par=P.map((_,i)=>i),find=i=>par[i]==i?i:par[i]=find(par[i]),E=[];
  const C=e=>[e.x+e.s/2,e.y+e.s/2];
- for(let i=0;i<P.length;i++)for(let j=0;j<i;j++){const a=C(P[i]),b=C(P[j]),d=Math.hypot(a[0]-b[0],a[1]-b[1]);
-  if(d<=(P[i].g=='hub'||P[j].g=='hub'?Math.max(12,Math.min(P[i].b.reach,P[j].b.reach)):Math.min(P[i].b.reach,P[j].b.reach)))E.push([d,i,j])}
+ const Q=24,sq=new Map(),qk=(x,y)=>(x/Q|0)+(y/Q|0)*64;P.forEach((p,i)=>{const c=C(p),k=qk(c[0],c[1]),L=sq.get(k);L?L.push(i):sq.set(k,[i])});
+ const about=(x,y,r)=>{const o=[];for(let j=Math.max(0,(y-r)/Q|0);j<=((y+r)/Q|0);j++)for(let i=Math.max(0,(x-r)/Q|0);i<=((x+r)/Q|0);i++){const L=sq.get(i+j*64);if(L)for(const q of L)o.push(q)}return o};
+ for(let i=0;i<P.length;i++){const a=C(P[i]),ri=P[i].b.reach;for(const j of about(a[0],a[1],Math.max(12,ri))){if(j>=i)continue;const b=C(P[j]),d=Math.hypot(a[0]-b[0],a[1]-b[1]);
+  if(d<=(P[i].g=='hub'||P[j].g=='hub'?Math.max(12,Math.min(ri,P[j].b.reach)):Math.min(ri,P[j].b.reach)))E.push([d,i,j])}}
+ const covM=Math.max(0,...P.map(p=>p.b.cov+p.s/2));
  E.sort((a,b)=>a[0]-b[0]);wires=[];for(const[,i,j]of E)if(find(i)!=find(j)){par[find(i)]=find(j);wires.push([P[i],P[j]])}
  const map={};nets=[];P.forEach((p,i)=>{const r=find(i);if(!map[r]){map[r]={sup:0,dem:0,base:0,ratio:1,load:0,ld:0,ls:0,bat:0,nb:0,flow:0};nets.push(map[r])}p.net=map[r];if(p.g=='hub')map[r].base+=500});
- for(const e of ents)if(e.b.kw||e.b.out&&e.g!='hub'||e.g=='accu'){const o=e.net;e.net=null;for(const p of P){const c=p.b.cov;if(e.x<p.x+p.s+c&&e.x+e.s>p.x-c&&e.y<p.y+p.s+c&&e.y+e.s>p.y-c){e.net=p.net;break}}
+ for(const e of ents)if(e.b.kw||e.b.out&&e.g!='hub'||e.g=='accu'){const o=e.net;e.net=null;for(const k of about(e.x+e.s/2,e.y+e.s/2,covM+e.s).sort((a,b)=>a-b)){const p=P[k],c=p.b.cov;if(e.x<p.x+p.s+c&&e.x+e.s>p.x-c&&e.y<p.y+p.s+c&&e.y+e.s>p.y-c){e.net=p.net;break}}
   if(e.net&&o&&!e.net.seen){e.net.seen=1;e.net.ratio=o.ratio;e.net.dem=o.ld;e.net.sup=o.ls-e.net.base;e.net.load=o.load}
   if(e.g=='accu'&&e.net){e.net.nb++;e.net.bat+=e.en||0}}
 }
