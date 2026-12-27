@@ -80,7 +80,7 @@ const mA=()=>new THREE.Matrix4(),upV=()=>new THREE.Vector3(0,1,0);
 function drawFight(m,dt,yaw){if(!fightMat)fightMats();const near=(x,z,r)=>{const a=x-P.x,b=z-P.z;return a*a+b*b<r*r};
  const bar=(x,y,z,w,f,g_)=>{const c=Math.cos(yaw),s=Math.sin(yaw);dp('barB',{geo:'box',mat:MAT.barB,order:4}).add(x,y,z,yaw,w+.08,.14,.02);const o=-(1-f)*w/2;dp(g_?'barG':'barR',{geo:'box',mat:g_?MAT.barG:MAT.barR,order:4}).add(x+c*o+s*.02,y,z-s*o+c*.02,yaw,Math.max(.01,w*f),.09,.02)};
  for(const e of ents){const x=e.x+e.s/2,z=e.y+e.s/2;if(!near(x,z,75))continue;
-  if(TUR.has(e.g)){e.hitT=(e.hitT||0)-dt;e.fire=(e.fire||0)-dt;const y=e.ya||0,k=e.fire>0?.1:0;dp(e.t+'H').add(x+Math.sin(y)*k,0,z+Math.cos(y)*k,y);if(e.fire>0&&e.b.k!='arc')dp('flash2',{geo:'puff',mat:MAT.flash,order:4}).add(x-Math.sin(y)*1.35,e.b.my||1.4,z-Math.cos(y)*1.35,0,.22)}
+  if(TUR.has(e.g)){e.hitT=(e.hitT||0)-dt;e.fire=(e.fire||0)-dt;drawTurret(e,x,z,m,dt)}
   else if(e.g=='gate'){const o=Math.max(Math.abs(P.x-x),Math.abs(P.z-z))<2.6;e.op=(e.op||0)+((o?1:0)-(e.op||0))*Math.min(1,dt*9);dp('gateD').add(x,-e.op*1.95,z,at(e.x,e.y-1)&&at(e.x,e.y-1).g=='fence'?Math.PI/2:0)}
   else if(e.g=='shield'&&e.sh>0){const r=e.b.rad;dp(e.hitT>0?'domeH':'dome',{geo:'sph',mat:e.hitT>0?MAT.domeH:MAT.dome,order:3}).add(x,0,z,0,r,r*.8,r)}
   else if(e.g=='lamp'){const n=1-daylight(pid);if(n>.15&&e.net){dp('bulb',{geo:'box',mat:MAT.fire2}).add(x,2.9,z,0,.7,.08,.26);dp('pool',{geo:'flat',mat:MAT.pool,order:2}).add(x,.09,z,0,13*n,1,13*n)}}

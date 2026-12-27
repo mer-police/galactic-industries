@@ -99,17 +99,17 @@ function stepTurret(e,dt){const b=e.b;e.cd=(e.cd||0)-dt;e.hot=(e.hot||0)-dt;e.tm
  const f=e.tg;if(!f)return;const want=Math.atan2(x-f.x,z-f.z);let a=want-(e.ya||0);a=Math.atan2(Math.sin(a),Math.cos(a));e.ya=(e.ya||0)+clamp(a,-dt*6,dt*6);if(Math.abs(a)>.3||e.cd>0)return;
  let pw=1;if(b.kw){e.hot=.5;pw=e.net?e.pw||0:0;if(pw<.05)return}if(b.ammo){if(!(e.rd>0)){if(!(e.inv[b.ammo]>0))return;e.inv[b.ammo]--;cons(b.ammo);e.rd=b.per}e.rd--}
  if(b.fl){if(fHas(e.fin,b.fl)<1)return;cons(b.fl,fTake(e.fin,b.fl,1))}
- e.cd=1/b.rate/pw;e.fire=.08;const y=b.my||1.5,fy=f.y+f.d.h,q=Math.hypot(f.x-x,f.z-z)||1,sx_=(f.x-x)/q,sz=(f.z-z)/q,m=[x+sx_*1.1,y,z+sz*1.1],v=farV(x,z);
+ e.cd=1/b.rate/pw;e.fire=.08;const y=b.my||1.5,fy=f.y+f.d.h,q=Math.hypot(f.x-x,f.z-z)||1,sx_=(f.x-x)/q,sz=(f.z-z)/q,mL=(typeof TMZ=='object'&&TMZ[e.t])||[1.1,0],mS=mL[1]*(e.sd||1),mP=Math.atan2(fy-y,q),m=[x+sx_*mL[0]*Math.cos(mP)-sz*mS,y+Math.sin(mP)*mL[0],z+sz*mL[0]*Math.cos(mP)+sx_*mS],v=farV(x,z);
  switch(b.k){
   case'hit':hitFoe(f,b.dmg);TR.push({a:m,b:[f.x,fy,f.z],l:.05,m:.05,w:.045,c:'y'});noise_(.07,2600,.07*v);break;
   case'scat':{for(const o of foes){const ox=o.x-x,oz=o.z-z,w=Math.hypot(ox,oz);if(!o.d.calm&&w<b.rng+1&&(ox*sx_+oz*sz)/(w||1)>.93)hitFoe(o,b.dmg*(1-.5*w/b.rng))}for(let i=0;i<6;i++){const u=(Math.random()-.5)*.5;TR.push({a:m,b:[x+(sx_-sz*u)*b.rng*.8,.6+Math.random(),z+(sz+sx_*u)*b.rng*.8],l:.06,m:.06,w:.035,c:'y'})}noise_(.16,1500,.14*v);break}
-  case'mort':{const t=clamp(q/17,.7,1.9);PJ.push({k:'gren',x,y:2,z,vx:(f.x-x)/t,vz:(f.z-z)/t,vy:(fy-2)/t+8*t,g:16,l:4,dmg:b.dmg,aoe:b.aoe});noise_(.2,500,.18*v);break}
-  case'miss':PJ.push({k:'rocket',x:m[0],y:2.2,z:m[2],vx:sx_*9,vy:7,vz:sz*9,g:0,l:5,dmg:b.dmg,aoe:b.aoe,tg:f,sp:27});noise_(.3,900,.12*v);break;
+  case'mort':{const t=clamp(q/17,.7,1.9);const X_=x+sx_*.42,Z_=z+sz*.42;PJ.push({k:'gren',x:X_,y:1.8,z:Z_,vx:(f.x-X_)/t,vz:(f.z-Z_)/t,vy:(fy-1.8)/t+8*t,g:16,l:4,dmg:b.dmg,aoe:b.aoe});noise_(.2,500,.18*v);break}
+  case'miss':PJ.push({k:'rocket',x:m[0],y:m[1]+.3,z:m[2],vx:sx_*9,vy:7,vz:sz*9,g:0,l:5,dmg:b.dmg,aoe:b.aoe,tg:f,sp:27});noise_(.3,900,.12*v);break;
   case'flame':flames(m[0],y,m[2],sx_,(fy-y)/q,sz);for(const o of foes){const ox=o.x-x,oz=o.z-z,w=Math.hypot(ox,oz);if(!o.d.calm&&!o.d.fly&&w<b.rng+1&&(ox*sx_+oz*sz)/(w||1)>.88){hitFoe(o,b.dmg);o.burn=3}}if(Math.random()<.4)noise_(.12,600,.05*v);break;
   case'beam':hitFoe(f,b.dmg);TR.push({a:m,b:[f.x,fy,f.z],l:.09,m:.09,w:.07,c:'r'});beep(900,.05,'sawtooth',.012*v);break;
   case'arc':zap([x,2.5,z],f,b.dmg,b.ch);beep(1300,.07,'square',.02*v);break;
   case'rail':{const L=b.rng;for(const o of foes){const ox=o.x-x,oz=o.z-z,t=ox*sx_+oz*sz;if(t>0&&t<L&&Math.abs(ox*sz-oz*sx_)<o.d.r+.3)hitFoe(o,b.dmg)}TR.push({a:m,b:[x+sx_*L,fy,z+sz*L],l:.3,m:.3,w:.1,c:'b'});noise_(.3,3000,.16*v);break}
-  case'void':PJ.push({k:'void',x:m[0],y:1.8,z:m[2],vx:sx_*13,vy:0,vz:sz*13,g:0,l:Math.max(.4,q/13),dmg:b.dmg,aoe:b.aoe});beep(80,.5,'sine',.08*v)}}
+  case'void':PJ.push({k:'void',x:m[0],y:m[1],z:m[2],vx:sx_*13,vy:0,vz:sz*13,g:0,l:Math.max(.4,q/13),dmg:b.dmg,aoe:b.aoe});beep(80,.5,'sine',.08*v)}}
 const flames=(x,y,z,dx,dy,dz)=>{if(calm)return;for(let i=0;i<3;i++){const s=13+Math.random()*4;p3.push({x,y,z,vx:(dx+(Math.random()-.5)*.25)*s,vy:(dy+(Math.random()-.5)*.2)*s,vz:(dz+(Math.random()-.5)*.25)*s,l:.6,m:.6,r:.34,k:'boom'})}};
 function zap(a,f,d,n){let p=a;const done=new Set();while(f&&n--){done.add(f);const t=[f.x,f.y+f.d.h,f.z];let q=p;for(let i=1;i<=4;i++){const u=i/4,w=i<4?.45:0,r=[0,1,2].map(j=>p[j]+(t[j]-p[j])*u+(Math.random()-.5)*w*2);TR.push({a:q,b:r,l:.12,m:.12,w:.05,c:'b'});q=r}hitFoe(f,d);f.slow=.6;p=t;let nx=null,bd=6.5;for(const o of foes)if(!done.has(o)&&!o.gone&&!o.d.calm&&Math.abs(o.y-f.y)<6){const w=Math.hypot(o.x-f.x,o.z-f.z);if(w<bd){bd=w;nx=o}}f=nx;d*=.8}}
 

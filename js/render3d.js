@@ -2,7 +2,7 @@
 // ───────── Drawing the 3D frame ─────────
 let ft=16,slow=0;const mm=[];
 function draw3(dt){if(!fightMat)fightMats();if(terr3)buildTerrain();if(stat3)buildStatic();if(decD||Math.hypot(P.x-decX,P.z-decZ)>(mode=='air'?22:9))buildDecor();
- const b=calm?0:Math.sin(P.bob*2.1)*.035;cam3.position.set(P.x,P.eye+b,P.z);cam3.rotation.set(P.pitch,P.yaw,0);if(mode!='ground')cine(dt);else if(car&&!menuOn)carCam();else feelCam();cam3.updateMatrixWorld();sky.position.copy(cam3.position);
+ const b=calm?0:Math.sin(P.bob*2.1)*.035;cam3.position.set(P.x,P.eye+b,P.z);cam3.rotation.set(P.pitch,P.yaw,0);if(mode!='ground')cine(dt);else if(car&&!menuOn)carCam();else feelCam();cam3.updateMatrixWorld();statics();sky.position.copy(cam3.position);
  const sX=Math.round(P.x),sZ=Math.round(P.z);atmosphere(dt,sX,sZ);
  for(const t in BC)MAT.belt[t].map.offset.y=-(time*B[t].sp)%1;
  for(const k in D3)D3[k].n=0;for(const k in G3)G3[k].n=0;

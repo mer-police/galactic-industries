@@ -99,8 +99,7 @@ function heroWalk(ph,k,air=0){const c=calm?0:1,f=[],h=[],toe=[];for(const s of[1
 // draws one of them in the world. M: where the feet are, facing −z
 const HM_=new THREE.Matrix4();function drawHero(M,fit,pose){const k=FITS[fit]?fit:'space';heroPose(pose,(p,m)=>dp(p=='jet'?'he:jet':'he:'+k+':'+p).mat4(HM_.multiplyMatrices(M,m)))}
 // ── the hands in front of you: gloves, or your own with the sleeves rolled up ──
-let handF=null;const HANDG={};
-function handsOf(k){return HANDG[k]||(HANDG[k]={grip:handG('grip',k),hold:handG('hold',k)})}
+let handF=null;
 let handFit=()=>PL[pid].air&&P.y>-1e9?'none':'space';
-function dressHands(){if(!HANDS)return;const k=handFit();if(k===handF)return;handF=k;const g=handsOf(k);HANDS.r.geometry=g.grip;HANDS.l.geometry=g.hold;const t=gun.children[0]&&gun.children[0].children.find(c=>c.hand);if(t)t.geometry=g.grip}
+function dressHands(){if(!HANDS)return;const k=handFit();if(k===handF)return;handF=k;for(const h of[HANDS.R,HANDS.L,HANDS.T])h.dress(k)}
 {const f=drawGun;drawGun=function(dt){if(HANDS)dressHands();f(dt)}}
