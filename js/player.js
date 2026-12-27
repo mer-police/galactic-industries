@@ -22,7 +22,7 @@ function walk(dt){hurtIn=0;if(car){driveStep(dt);return}const k=(...a)=>a.some(q
 const v3=()=>new THREE.Vector3();let vA,vB;
 function findAim(){vA=vA||v3();if(locked||!mouse.in)vA.set(0,0,.5);else vA.set(mouse.x/innerWidth*2-1,1-mouse.y/innerHeight*2,.5);vA.unproject(cam3).sub(cam3.position).normalize();
  const o=cam3.position;let free=null,last=null;for(let t=.3;t<34;t+=.06){const x=o.x+vA.x*t,y=o.y+vA.y*t,z=o.z+vA.z*t,X=Math.floor(x),Z=Math.floor(z);if(X<0||Z<0||X>=N||Z>=N){if(y<0)return null;continue}
-  if(water[Z*N+X]==2&&y<cliffH(x,z))return{x,y:z,h:y,e:null,t,free:free||[x,z]};const e=grid[Z*N+X];if(e&&y<tall(e)&&(y<.02||!thin(e)||Math.hypot(e.x+e.s/2-x,e.y+e.s/2-z)<(e.s>1?.8:.32)))return{x,y:z,h:y,e,t,free:free||[x,z]};
+  if(water[Z*N+X]==2&&y<cliffH(x,z))return{x,y:z,h:y,e:null,t,free:free||[x,z]};const e=grid[Z*N+X];if(e&&e.g=='ship'?y<2.2&&shipHit(e,x,y,z):e&&y<tall(e)&&(y<.02||!thin(e)||Math.hypot(e.x+e.s/2-x,e.y+e.s/2-z)<(e.s>1?.8:.32)))return{x,y:z,h:y,e,t,free:free||[x,z]};
   if(!e)free=[x,z];if(y<=0)return{x,y:z,h:0,e:null,t,free:[x,z]}}return null}
 const famB=g=>g=='belt'||g=='under'||g=='split';
 function aimXY(){if(!aim)return[-99,-99];const b=B[tool];if(b&&aim.e&&!(aim.e.g==b.g||famB(aim.e.g)&&famB(b.g)))return aim.free;if(b&&aim.e&&aim.e.s==b.s&&aim.e.g==b.g)return[aim.e.x+aim.e.s/2,aim.e.y+aim.e.s/2];return[aim.x,aim.y]}

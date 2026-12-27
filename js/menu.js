@@ -35,13 +35,13 @@ function menuHTML(){const L=slotData(),back='<button data-a="mm:main" class="bac
  return(a?`<button class="go big" data-a="mm:go"><b>${started?'Resume':'Continue'}</b><small>${a.t}. ${a.d.split('. Saved')[0]}</small></button>`:'')+`<button class="big ${a?'':'go'}" data-a="mm:new">New campaign</button><button class="big" data-a="mm:sand">New sandbox</button>${L.some(s=>s[1])?'<button class="big" data-a="mm:load">Load a factory</button>':''}<button class="big" data-a="mm:opts">Options</button><button class="big" data-a="mm:help">How to play</button>`}
 function drawMenu(focus){const el=$('mbox');el.innerHTML=menuHTML();el.dataset.v=view;$('mainmenu').className=view=='opts'?'wide':view=='main'?'':'mid';if(focus!==false){const b=el.querySelector('button.go')||el.querySelector('button');if(b)b.focus({preventScroll:true})}}
 function openMenu(){if(menuOn||landing||WT)return;save();unlock();closeSide();tool=null;pend=corner=hold=null;laser=false;for(const k in keys)keys[k]=false;menuOn=true;view='main';inGame=false;ask=null;setMenu();drawMenu()}
-function closeMenu(){menuOn=false;inGame=false;started=true;opts.slot=runSlot;saveOpts();setMenu();mouse.in=false;save();ui(1);lock()}
+function closeMenu(){menuOn=false;inGame=false;started=true;if(!NET.guest)claim();opts.slot=runSlot;saveOpts();setMenu();mouse.in=false;save();ui(1);lock()}
 function setMenu(){const c=document.body.classList;c.toggle('menu',menuOn);c.toggle('map',menuOn?!ok3:!fp);if(cam3){size3()}if(!menuOn&&mode=='space'&&S0)S0.snap=true}
 const run=(n,f)=>{fade(' ');setTimeout(()=>{try{f();runSlot=n;closeMenu()}catch(e){fresh(7);started=false;view='main';drawMenu();toast('That factory could not be opened')}setTimeout(()=>fade(),80)},480)};
 Object.assign(ACT,{menu:()=>openMenu(),mopts(){openMenu();if(!menuOn)return;view='opts';inGame=true;drawMenu()},mm(a,n,v){
  if(a=='flip'){if(n=='full'){try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>toast('Full screen is not allowed here'))}catch{}return}opts[n]=!opts[n];saveOpts();return syncOpts()}
  if(a=='reset'){if(ask!='reset'){ask='reset';const b=$('mbox').querySelector('[data-a="mm:reset"]');if(b)b.textContent='Yes, reset them all';return}ask=null;Object.assign(opts,OPT0);saveOpts();uiScale();size3();quality();const b=$('mbox').querySelector('[data-a="mm:reset"]');if(b)b.textContent='Reset all options';return syncOpts()}
- if(a=='go'){if(started)return closeMenu();const c=newest(slotData());if(!c)return;return c[0]==runSlot?closeMenu():run(c[0],()=>load(c[1]))}
+ if(a=='go'){if(started)return closeMenu();const c=newest(slotData());if(!c)return;return c[0]==runSlot&&c[1].at===memAt?closeMenu():run(c[0],()=>load(c[1]))}
  if(a=='raid'){opts.raid=n;saveOpts();return syncOpts()}
  if(a=='q'){opts.q=n;saveOpts();syncOpts();setTimeout(quality,30);return}
  if(a=='begin'){if(readSlot(n)&&ask!='b'+n){ask='b'+n;return drawMenu(false)}const s=view=='sand';return run(+n,()=>fresh(1+Math.floor(Math.random()*9999),s,s?{}:newO))}
@@ -62,7 +62,7 @@ function drawBack(dt){if(mode=='air'){draw3(dt);return}if(mode=='space'){drawSpa
 const wait=()=>new Promise(r=>setTimeout(r,30));
 async function start(d){if($('ldmsg').dataset.bad)return;try{
  ld(70,'Starting the reactor');await wait();try{init3()}catch(e){fp=false;document.body.classList.add('map')}
- ld(78,'Shaping the terrain');await wait();const hot=valid(d)?d:null;if(hot&&SLOTS.includes(d.slot))runSlot=d.slot;let o=hot;if(!o){const c=newest(slotData());if(c){runSlot=c[0];o=c[1]}}resize();
+ ld(78,'Shaping the terrain');await wait();const hot=valid(d)?d:null;if(hot&&SLOTS.includes(d.slot))runSlot=d.slot;let o=hot;if(!o){const c=newest(slotData());if(c){runSlot=c[0];o=c[1];memAt=o.at}}else{const c=readSlot(runSlot);memAt=c?c.at:null}resize();
  MG.init();try{o?load(o):fresh(7)}catch(e){fresh(7)}
  ld(82,'Waking the wildlife');await wait();hatch();ld(86,'Warming up machines');await wait();if(ok3)quality();setMenu();if(hot&&d.play&&!NET.want)closeMenu();else drawMenu(false);ui();drawBack(.016);
  if(ok3){let i=0;for(const _ of warm()){ld(Math.min(96,88+i++*1.2),'Polishing the chrome');drawBack(.016);await wait()}if(ms>=SHIP_MS&&myShip()){ld(97,'Fuelling the shuttle');await wait();warmSpace()}}

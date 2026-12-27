@@ -126,7 +126,7 @@ function dropPl(id){const p=NET.pl.get(id);NET.pl.delete(id);const c=NET.links.g
 // ── connecting ──
 const netErr=e=>({'peer-unavailable':'No open world has that code. Check it with your friend.','browser-incompatible':'This browser cannot connect to other players.','network':'Could not reach the meeting server. Check your connection.','server-error':'The meeting server is not answering. Try again in a minute.'})[e&&e.type]||'Could not connect. Try again.';
 const mkCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('');
-function hostNet(){NET.err='';NET.busy='Opening your world';redraw();const code=mkCode(),pr=NET.peer=new Peer(NPRE+code,NETOPT);
+function hostNet(){if(!started){const o=readSlot(runSlot);if(o&&o.at!==memAt){load(o);memAt=o.at}claim()}NET.err='';NET.busy='Opening your world';redraw();const code=mkCode(),pr=NET.peer=new Peer(NPRE+code,NETOPT);
  pr.on('open',()=>{if(NET.on)return;NET.busy='';NET.on=true;NET.guest=false;NET.id=0;NET.code=code;NET.next=1;NET.pl.clear();NET.pl.set(0,{id:0,name:NET.name});started=true;save();for(const f of foes)if(!f.nid)f.nid=nid++;redraw()});
  pr.on('connection',c=>{const id=NET.next++;c.seen=Date.now();c.on('data',d=>hostGot(id,c,d));c.on('close',()=>NET.links.get(id)===c&&dropPl(id));c.on('error',()=>{})});
  pr.on('disconnected',()=>{if(NET.on&&!pr.destroyed)setTimeout(()=>{try{pr.disconnected&&!pr.destroyed&&pr.reconnect()}catch{}},3000)});

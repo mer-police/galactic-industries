@@ -2,8 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Galactic Industries</title>
 <meta name="description" content="Galactic Industries is a first-person 3D factory automation and space exploration game played in the browser. Players mine ore, lay belts, pipes and train track, refine oil, run nuclear and fusion power, defend bases with guns and turrets against alien raids, hunt bosses, drive vehicles, terraform planets, and fly a shuttle through space battles across four star systems. It has painterly low-poly alien landscapes. Similar to Factorio, Satisfactory and other base building survival games.">
-<meta property="og:title" content="Galactic Industries"><meta property="og:description" content="A first-person factory and space game in your browser. Build, fight, explore caves and fly between eleven worlds, alone or with friends."><meta property="og:type" content="website"><meta property="og:url" content="https://mer-police.github.io/galactic-industries/"><meta property="og:image" content="https://mer-police.github.io/galactic-industries/media/cover.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<!--site--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon.svg" type="image/svg+xml"><link rel="icon" href="icons/icon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="icons/icon-touch-180.png"><meta name="theme-color" content="#241a2c"><meta property="og:title" content="Galactic Industries"><meta property="og:description" content="A first-person factory and space game in your browser. Build, fight, explore caves and fly between eleven worlds, alone or with friends."><meta property="og:type" content="website"><meta property="og:url" content="https://mer-police.github.io/galactic-industries/"><meta property="og:image" content="https://mer-police.github.io/galactic-industries/media/cover.jpg"><meta name="twitter:card" content="summary_large_image"><script>addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.giAsk=e;dispatchEvent(new Event('gi-ask'))})</script><!--/site-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>/* Barlow, copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow), SIL Open Font License 1.1, https://openfontlicense.org */@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(fonts/barlow-500.woff2) format("woff2")}@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}@font-face{font-family:"Barlow";font-weight:700;font-display:swap;src:url(fonts/barlow-700.woff2) format("woff2")}@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-600.woff2) format("woff2")}@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-700.woff2) format("woff2")}</style>
 <style>
 :root{color-scheme:light;--ink:#2c2030;--sub:#6d5a66;--card:#fff4e2;--line:#e5cfb6;--plum:#35263c;--coral:#d9472b;--teal:#14747a;--cream:#fff4e2}
 *{box-sizing:border-box;min-width:0}
@@ -62,7 +63,7 @@ body:not(.map) #cv,body:not(.map) #cm,.map #c3,.map #xh,.map #lbl,.map #hint,.ma
 #jet{position:fixed;right:14px;bottom:190px;width:70px;height:70px;border-radius:50%;background:var(--coral);color:#fff;display:none;touch-action:none}@media(pointer:coarse){#jet{display:block}}
 </style>
 <canvas id="c3" aria-label="Factory, first-person view"></canvas>
-<div id="marks"></div><div id="tags"></div><div id="xh"><i></i></div><div id="lbl"></div><div id="hint"></div><div id="stick"><i></i></div><button id="jet">Jump</button><button id="fireb">Fire</button><div id="hurt"></div><div id="entry"></div><div id="haze"></div><div id="retic"></div><div id="raid" role="status"></div><div id="boss"></div><div id="ammo"></div>
+<div id="marks"></div><div id="tags"></div><div id="xh"><i></i></div><div id="lbl"></div><div id="hint"></div><div id="stick"><i></i></div><button id="jet">Jump</button><button id="fireb">Fire</button><div id="hurt"></div><div id="entry"></div><div id="haze"></div><div id="jfl"></div><div id="retic"></div><div id="raid" role="status"></div><div id="boss"></div><div id="ammo"></div>
 <canvas id="cm" aria-hidden="true"></canvas><canvas id="cv" tabindex="0" aria-label="Factory map"></canvas>
 <header id="top"><h1>Galactic Industries</h1><div id="store" aria-label="Hub storage"></div><div id="spd"></div></header>
 <style>
@@ -125,7 +126,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:8px 0}dd{marg
 .nodock #info,.nodock #bar{display:none}.nodock #hint{bottom:100px}.nodock #toast{bottom:150px}
 .wp img{width:56px;height:56px;background:#54405d;border-radius:8px;flex:none}
 #hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#0000 45%,#c81e10cc 110%)}
-#entry{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,#0000 25%,#ff7a2a88 70%,#ffd9a0 115%)}#haze{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .9s;z-index:6}#haze.on{opacity:1;transition:opacity .34s}#retic{position:fixed;left:0;top:0;display:none;width:12px;height:12px;border-radius:50%;background:#ffd257;border:2px solid #35263c;pointer-events:none}.menu #entry,.menu #retic{display:none!important}
+.jump #xh,.jump #retic{display:none!important}#jfl{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,#fff 0,#e6f3ff 34%,#8fc0ff 78%,#5f98ff 130%)}#entry{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,#0000 25%,#ff7a2a88 70%,#ffd9a0 115%)}#haze{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .9s;z-index:6}#haze.on{opacity:1;transition:opacity .34s}#retic{position:fixed;left:0;top:0;display:none;width:12px;height:12px;border-radius:50%;background:#ffd257;border:2px solid #35263c;pointer-events:none}.menu #entry,.menu #retic{display:none!important}
 #raid,#boss{position:fixed;left:50%;transform:translateX(-50%);top:64px;background:#35263ce6;color:var(--cream);border-radius:9px;padding:7px 16px;font-size:16px;text-align:center;pointer-events:none;min-width:210px}#raid.on{background:#a62a16f2}#raid:empty,#boss:empty,#ammo:empty{display:none}#raid .bar,#boss .bar{background:#0005;margin-top:4px}#raid .bar i{background:#ffd257}#boss{top:128px;width:min(420px,60vw)}#boss .bar{height:11px}#boss .bar i{background:#ff5a3c}
 #ammo{position:fixed;right:20px;bottom:218px;color:var(--cream);text-align:right;pointer-events:none;text-shadow:0 2px 5px #000a;font-variant-numeric:tabular-nums}#ammo b{font:700 46px/1 "Barlow Condensed",sans-serif}#ammo span{font-size:20px;font-weight:600;margin-left:6px}#ammo small{display:block;font-size:15px}.nodock #ammo{bottom:84px}
 #xh.gun{border:0;box-shadow:none;background:linear-gradient(var(--xc,#fff4e2),var(--xc,#fff4e2)) 50% 0/2.5px 7px no-repeat,linear-gradient(var(--xc,#fff4e2),var(--xc,#fff4e2)) 50% 100%/2.5px 7px no-repeat,linear-gradient(var(--xc,#fff4e2),var(--xc,#fff4e2)) 0 50%/7px 2.5px no-repeat,linear-gradient(var(--xc,#fff4e2),var(--xc,#fff4e2)) 100% 50%/7px 2.5px no-repeat;filter:drop-shadow(0 0 1.5px #000)}#xh.hit{--xc:#ff4a2a;transform:rotate(45deg) scale(1.15)}#xh.gun.ads:not(.hit){visibility:hidden}#xh.gun.ads.hit{--xc:#ffffffe0;transform:rotate(45deg) scale(.9)}
@@ -238,52 +239,54 @@ body:has(#side.show) #loc,body:has(#side.show) #spd,body:has(#side.show) #feed{d
 <div id="win"><div class="card"><h2>The skyhook holds</h2><p>Your tether is up and cargo is climbing to orbit. You turned a landing site into a working planet.</p><p id="wint"></p><button class="go" data-a="closewin">Keep building</button></div></div>
 
 <script>ld(8,'Loading the 3D engine')</script>
-<script src="js/three.min.js?v=d4aeba9c"></script>
-<script>ld(24,'Loading blueprints')</script><script src="js/data.js?v=d4aeba9c"></script>
-<script>ld(26,'Charting planets')</script><script src="js/planets.js?v=d4aeba9c"></script>
-<script>ld(28,'Charting planets')</script><script src="js/world.js?v=d4aeba9c"></script>
-<script>ld(30,'Charting planets')</script><script src="js/fluids.js?v=d4aeba9c"></script>
-<script>ld(32,'Oiling the belts')</script><script src="js/sim.js?v=d4aeba9c"></script>
-<script>ld(34,'Painting machines')</script><script src="js/sprites.js?v=d4aeba9c"></script>
-<script>ld(37,'Painting machines')</script><script src="js/map2d.js?v=d4aeba9c"></script>
-<script>ld(39,'Painting machines')</script><script src="js/input.js?v=d4aeba9c"></script>
-<script>ld(41,'Building the world')</script><script src="js/gfx.js?v=d4aeba9c"></script>
-<script src="js/view3d.js?v=d4aeba9c"></script>
-<script>ld(43,'Building the world')</script><script src="js/plant3d.js?v=d4aeba9c"></script>
-<script>ld(45,'Building the world')</script><script src="js/player.js?v=d4aeba9c"></script>
-<script>ld(47,'Building the world')</script><script src="js/render3d.js?v=d4aeba9c"></script>
-<script>ld(49,'Building the world')</script><script src="js/atmosphere.js?v=d4aeba9c"></script>
-<script>ld(51,'Fuelling the shuttle')</script><script src="js/ship.js?v=d4aeba9c"></script>
-<script>ld(53,'Scattering asteroids')</script><script src="js/space.js?v=d4aeba9c"></script>
-<script>ld(55,'Hiring pilots')</script><script src="js/logistics.js?v=d4aeba9c"></script>
-<script>ld(58,'Hiring pilots')</script><script src="js/orbit.js?v=d4aeba9c"></script>
-<script>ld(56,'Loading the guns')</script><script src="js/combat.js?v=d4aeba9c"></script>
-<script src="js/combat3d.js?v=d4aeba9c"></script>
-<script src="js/mega.js?v=d4aeba9c"></script>
-<script src="js/mega3d.js?v=d4aeba9c"></script>
-<script src="js/war.js?v=d4aeba9c"></script>
-<script>ld(60,'Printing contracts')</script><script src="js/flight.js?v=d4aeba9c"></script>
-<script src="js/ui.js?v=d4aeba9c"></script>
-<script>ld(62,'Printing contracts')</script><script src="js/save.js?v=d4aeba9c"></script>
-<script>ld(64,'Printing contracts')</script><script src="js/menu.js?v=d4aeba9c"></script>
-<script>ld(66,'Printing contracts')</script><script src="js/explore.js?v=d4aeba9c"></script>
-<script src="js/creatures.js?v=d4aeba9c"></script>
-<script src="js/hardware.js?v=d4aeba9c"></script><script src="js/guns.js?v=d4aeba9c"></script><script src="js/aim.js?v=d4aeba9c"></script>
-<script>ld(67,'Digging caves')</script><script src="js/caves.js?v=d4aeba9c"></script>
-<script src="js/minis.js?v=d4aeba9c"></script>
-<script src="js/gfx2.js?v=d4aeba9c"></script>
-<script src="js/fauna.js?v=d4aeba9c"></script>
-<script src="js/lands.js?v=d4aeba9c"></script><script src="js/mapgl.js?v=d4aeba9c"></script>
-<script src="js/flora.js?v=d4aeba9c"></script><script src="js/loot.js?v=d4aeba9c"></script><script src="js/trees.js?v=d4aeba9c"></script><script src="js/home.js?v=d4aeba9c"></script><script src="js/hero.js?v=d4aeba9c"></script>
-<script src="js/gear.js?v=d4aeba9c"></script>
-<script src="js/inv.js?v=d4aeba9c"></script>
-<script src="js/lab.js?v=d4aeba9c"></script>
-<script src="js/rides.js?v=d4aeba9c"></script>
-<script src="js/xeno.js?v=d4aeba9c"></script>
-<script src="js/alien.js?v=d4aeba9c"></script><script src="js/lords.js?v=d4aeba9c"></script>
-<script src="js/sound.js?v=d4aeba9c"></script>
-<script src="js/polish.js?v=d4aeba9c"></script><script src="js/voices.js?v=d4aeba9c"></script>
-<script src="js/peerjs.min.js?v=d4aeba9c"></script>
-<script src="js/net.js?v=d4aeba9c"></script>
-<script src="js/main.js?v=d4aeba9c"></script>
+<script src="js/three.min.js?v=193278a0"></script>
+<script>ld(24,'Loading blueprints')</script><script src="js/data.js?v=193278a0"></script>
+<script>ld(26,'Charting planets')</script><script src="js/planets.js?v=193278a0"></script>
+<script>ld(28,'Charting planets')</script><script src="js/world.js?v=193278a0"></script>
+<script>ld(30,'Charting planets')</script><script src="js/fluids.js?v=193278a0"></script>
+<script>ld(32,'Oiling the belts')</script><script src="js/sim.js?v=193278a0"></script>
+<script>ld(34,'Painting machines')</script><script src="js/sprites.js?v=193278a0"></script>
+<script>ld(37,'Painting machines')</script><script src="js/map2d.js?v=193278a0"></script>
+<script>ld(39,'Painting machines')</script><script src="js/input.js?v=193278a0"></script>
+<script>ld(41,'Building the world')</script><script src="js/gfx.js?v=193278a0"></script>
+<script src="js/view3d.js?v=193278a0"></script>
+<script>ld(43,'Building the world')</script><script src="js/plant3d.js?v=193278a0"></script>
+<script>ld(45,'Building the world')</script><script src="js/player.js?v=193278a0"></script>
+<script>ld(47,'Building the world')</script><script src="js/render3d.js?v=193278a0"></script>
+<script>ld(49,'Building the world')</script><script src="js/atmosphere.js?v=193278a0"></script>
+<script>ld(51,'Fuelling the shuttle')</script><script src="js/ship.js?v=193278a0"></script>
+<script>ld(53,'Scattering asteroids')</script><script src="js/space.js?v=193278a0"></script>
+<script>ld(55,'Hiring pilots')</script><script src="js/logistics.js?v=193278a0"></script>
+<script>ld(58,'Hiring pilots')</script><script src="js/orbit.js?v=193278a0"></script>
+<script>ld(56,'Loading the guns')</script><script src="js/combat.js?v=193278a0"></script>
+<script src="js/combat3d.js?v=193278a0"></script>
+<script src="js/mega.js?v=193278a0"></script>
+<script src="js/mega3d.js?v=193278a0"></script>
+<script src="js/war.js?v=193278a0"></script>
+<script>ld(60,'Printing contracts')</script><script src="js/flight.js?v=193278a0"></script>
+<script src="js/ui.js?v=193278a0"></script>
+<script>ld(62,'Printing contracts')</script><script src="js/save.js?v=193278a0"></script>
+<script>ld(64,'Printing contracts')</script><script src="js/menu.js?v=193278a0"></script>
+<script>ld(66,'Printing contracts')</script><script src="js/explore.js?v=193278a0"></script>
+<script src="js/creatures.js?v=193278a0"></script>
+<script src="js/hardware.js?v=193278a0"></script><script src="js/guns.js?v=193278a0"></script><script src="js/aim.js?v=193278a0"></script>
+<script>ld(67,'Digging caves')</script><script src="js/caves.js?v=193278a0"></script>
+<script src="js/minis.js?v=193278a0"></script>
+<script src="js/gfx2.js?v=193278a0"></script>
+<script src="js/fauna.js?v=193278a0"></script>
+<script src="js/lands.js?v=193278a0"></script><script src="js/mapgl.js?v=193278a0"></script>
+<script src="js/flora.js?v=193278a0"></script><script src="js/loot.js?v=193278a0"></script><script src="js/trees.js?v=193278a0"></script><script src="js/home.js?v=193278a0"></script><script src="js/hero.js?v=193278a0"></script>
+<script src="js/gear.js?v=193278a0"></script>
+<script src="js/inv.js?v=193278a0"></script>
+<script src="js/lab.js?v=193278a0"></script>
+<script src="js/rides.js?v=193278a0"></script>
+<script src="js/xeno.js?v=193278a0"></script>
+<script src="js/alien.js?v=193278a0"></script><script src="js/lords.js?v=193278a0"></script>
+<script src="js/sound.js?v=193278a0"></script>
+<script src="js/polish.js?v=193278a0"></script><script src="js/voices.js?v=193278a0"></script>
+<script src="js/warp.js?v=193278a0"></script>
+<script src="js/peerjs.min.js?v=193278a0"></script>
+<script src="js/net.js?v=193278a0"></script>
+<script src="js/pcapp.js?v=193278a0"></script>
+<script src="js/main.js?v=193278a0"></script>
 </body></html>

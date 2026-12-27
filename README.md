@@ -4,6 +4,8 @@ A first-person 3D factory and space game that runs in the browser.
 
 **Play it: https://mer-police.github.io/galactic-industries/**
 
+**Download it: https://mer-police.github.io/galactic-industries/?download**
+
 ![A lake on Terra, your home world, with snowy mountains behind it](media/shore.jpg)
 
 Mine ore, lay belts and pipes, automate production, defend your base from alien raids, explore caves guarded by mini bosses, and fly your shuttle to eleven planets across four star systems.
@@ -36,6 +38,13 @@ Each world has its own family of aliens: walking stoves on Cinder, flowers that 
 - **Jetpack.** A mid-game find that burns fuel you make yourself.
 - **Buggy and trains.** The buggy goes over walls, water and rock. Trains run by themselves, or climb into the cab and drive.
 
+## Download it
+
+Open the [download page](https://mer-police.github.io/galactic-industries/?download), or choose **Download for PC** in the main menu. There are two ways:
+
+- **Install.** The game gets its own window and icon, plays without internet, keeps your saves and updates itself. This needs Chrome or Edge.
+- **One file.** Keep it anywhere and double-click it to play without internet. A copy of your saves goes with it. It stays on the version you downloaded.
+
 ## Play with friends
 
 Open the main menu, choose **Play with friends**, then **Open my world to friends**, and send the invite link. Up to eight players share one factory. The host keeps the game open while others play.
@@ -54,6 +63,7 @@ Players connect to each other directly, so only play with people you know.
 | I | Inventory, armor and shuttle modules |
 | V | Driver’s or cockpit view |
 | R | Rotate |
+| X | Delete mode, on or off |
 | Tab | Free the mouse |
 | H | All controls |
 
@@ -67,4 +77,4 @@ Progress saves in your browser. Use **Copy save code** in the game menu to back 
 
 There is nothing to build. Serve this folder with any web server and open `index.html`.
 
-Uses [three.js](https://threejs.org) and [PeerJS](https://peerjs.com), both under the MIT license.
+Uses [three.js](https://threejs.org) and [PeerJS](https://peerjs.com), both under the MIT license, and the [Barlow](https://github.com/jpt/barlow) typeface under the SIL Open Font License.

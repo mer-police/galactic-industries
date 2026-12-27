@@ -30,6 +30,12 @@ function fresh(s,sandbox,o={}){clear();loadLog({sand:sandbox,bare:o.bare});perks
  for(let x=-10;x<=0;x++)b('belt',x,-4,1);for(let y=-4;y<=-1;y++)b('belt',1,y,2);b('pole',-8,-1,0);b('pole',-13,0,0);b('pole',-11,-6,0)}parkShip();
  if(sandbox){ms=SHIP_MS;step=TIPS.findIndex(t=>t[1]=='Take off');for(const k in I)if(!FL.has(k)&&!['fuelrod','waste','uran_ore','resin','lith','lumen_ore','lumen','composite','hicell','biomass','alien_core','fuscell','exo_ore','exotic','relic','rocket','shell','ammo','cell','ice','titan_ore','sulfur','tung_ore','nickel','platinum','titan_plate','tungsten','alloy','coolant','quantum','hull','core','guide','cobalt_ore','cobalt'].includes(k))store[k]=3000;Object.assign(hold3,{iron_plate:400,copper_plate:200,gear:300,circuit:200,steel:200,glass:100,wire:300,coal:200,brick:100,stone:100,motor:40,cell:60,rocket:20});for(const k of['titan_plate','alloy','cobalt'])store[k]=500;store.fuelrod=30;Object.assign(store,{ammo:400,shell:100,cell:100,rocket:30,alien_core:20,biomass:200,fuscell:20})}
  recalcUnlock();rebuild();for(let i=0;i<60*25;i++)sim(1/60);time=t0=0;stats=[newStat()];sb=0;fuel=100;enterCombat()}
-function save(){if(!started)return;if(NET.guest)return saveProfile();try{localStorage.setItem(slotKey(runSlot),JSON.stringify(Object.assign(serial(),{at:Date.now()})))}catch{}}
+// The website and the installed game share their saves, so a factory can be open twice. The window that opened it last keeps it;
+// the other one stops saving, or an old copy left open would write over hours of play
+const ME=Math.random().toString(36).slice(2),ownKey=n=>'galactic-industries-window-'+n;let memAt=null;
+const mine=()=>{try{const w=localStorage.getItem(ownKey(runSlot));return!w||w==ME}catch{return true}},claim=()=>{try{localStorage.setItem(ownKey(runSlot),ME)}catch{}};
+function save(){if(!started)return;if(NET.guest)return saveProfile();if(!mine())return handOver();try{const at=Date.now();localStorage.setItem(slotKey(runSlot),JSON.stringify(Object.assign(serial(),{at})));memAt=at}catch{}}
+function handOver(){if(!started)return;started=false;memAt=null;if(NET.on)stopHost();const go=()=>{if(started)return;if(!menuOn)openMenu();if(!menuOn)return setTimeout(go,600);view='main';ask=null;drawMenu(false);toast('You opened this factory in another window, so it closed here.')};go()}
+addEventListener('storage',e=>{if(started&&!NET.guest&&e.key==ownKey(runSlot)&&e.newValue&&e.newValue!=ME)handOver()});
 setInterval(save,15000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>document.hidden&&save());
 window.claude?.hot?.snapshot?.(()=>Object.assign(serial(),{slot:runSlot,play:!menuOn}));

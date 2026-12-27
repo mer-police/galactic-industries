@@ -8,6 +8,9 @@ function shipG(done){const c=done?CR:'#8a7a70',k=done?CO:'#5f5058',L=[ // nose p
   bx(.12,.8,.12,-.6,.35,-.7,ST),bx(.12,.8,.12,.6,.35,-.7,ST),bx(.12,.8,.12,-.7,.35,1.3,ST),bx(.12,.8,.12,.7,.35,1.3,ST),...[[-.6,-.7],[.6,-.7],[-.7,1.3],[.7,1.3]].map(([x,z])=>cy3(.2,.24,.08,10,x,.04,z,PU))];
  if(done)L.push(ball(.52,0,1.5,-.75,TE,.75),bx(1.3,.08,.3,0,1.96,.6,CO),bx(.7,.7,.06,0,1,1.82,DK));else for(const x of[-1.3,1.3])L.push(bx(.08,2.6,.08,x,1.3,-1.4,YE),bx(.08,2.6,.08,x,1.3,1.6,YE),bx(.08,.08,3,x,2.5,.1,YE));
  return build(L.map(q=>(q.flat=1,q)))}
+// what the shuttle really covers, measured from its middle: hull and engines, wings, and three legs. The rest is open air, with the ground showing
+const LEGS=[[0,-1.75],[.98,.95],[-.98,.95]],shipOver=(x,z)=>{const a=Math.abs(x);return a<.95&&z>-2.9&&z<2.35?1:a<2.7&&z>-.45+(a-.55)*.68&&z<1.95?2:0};
+function shipHit(e,x,y,z){x-=e.x+2.5;z-=e.y+2.5;const o=shipOver(x,z);if(o==1&&y>.6||o==2&&y>.72&&y<1.4)return true;return y<.95&&LEGS.some(l=>Math.hypot(l[0]-x,l[1]-z)<.2)}
 function shipBuilt(){if(built3)return;built3=true;stat3=true}
 function parkShip(){let best=null;for(let r=0;r<40&&!best;r++)for(let y=-r;y<=r&&!best;y++)for(let x=-r;x<=r&&!best;x++){if(Math.max(Math.abs(x),Math.abs(y))!=r)continue;const X=H+7+x,Y=H+7+y;let ok=X>1&&Y>1&&X+7<N&&Y+7<N;for(let j=0;ok&&j<5;j++)for(let i=0;i<5;i++)if(grid[(Y+j)*N+X+i]||water[(Y+j)*N+X+i]){ok=false;break}if(ok)best=[X,Y]}
  best=best||[H+7,H+7];built3=ms>=SHIP_MS;return addEnt(mk('ship',best[0],best[1],0))}
