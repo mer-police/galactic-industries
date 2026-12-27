@@ -44,7 +44,8 @@ function lock(){if(!fp||lockFail||locked||coarse||!ok3)return;try{const r=c3.req
 let lockT=0;const lockErr=()=>{if(!everLocked)lockFail=true;else if(!lockT)lockT=setTimeout(()=>{if(!tab&&!menuOn)lock();setTimeout(()=>lockT=0,300)},1300);ui()};const unlock=()=>{if(document.pointerLockElement)document.exitPointerLock()};
 document.addEventListener('pointerlockerror',lockErr);document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement==c3;if(locked)everLocked=true;look=hold=null;mineP=0;firing=ads=false;ui()});
 c3.addEventListener('contextmenu',e=>e.preventDefault());
-const dropTool=()=>{if(mode!='ground')return;if(pend||corner)pend=corner=null;else if(tool){tool=null;ui(1)}else{aim=findAim();if(aim&&aim.e){openGroup();remove(aim.e);closeGroup()}}};
+// a right click puts things away. It never removes a building: only delete mode does
+const dropTool=()=>{if(mode!='ground')return;if(pend||corner)pend=corner=null;else if(tool){tool=null;ui(1)}};
 c3.addEventListener('pointerdown',e=>{audio();if(document.activeElement&&document.activeElement!=document.body)document.activeElement.blur();if(!locked){mouse={x:e.clientX,y:e.clientY,in:true};try{c3.setPointerCapture(e.pointerId)}catch{}}
  if((gunSel||car)&&mode=='ground'&&e.pointerType=='mouse'){if(!locked)look={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY};return}
  if(e.button==2){dropTool();return}if(e.button)return;

@@ -42,7 +42,7 @@ function ld(p,t){var f=document.getElementById('ldfill');if(!f)return;f.style.wi
  var L=document.querySelectorAll('.ldi');for(var i=0;i<L.length;i++)if(p>=+L[i].dataset.p)L[i].classList.add('on')}
 function ldFail(){var m=document.getElementById('ldmsg');if(!m||m.dataset.bad)return;m.dataset.bad=1;m.textContent='Part of the game did not load. Check your connection, then ';var b=document.createElement('button');b.textContent='Reload';b.onclick=function(){location.reload()};m.append(b)}
 addEventListener('error',function(e){var s=e.target&&e.target.src;if(document.getElementById('loader')&&s&&e.target.tagName=='SCRIPT'&&s.indexOf('three')<0)ldFail()},true);
-(function(){var T=["Belts have two lanes. Put ore on one and coal on the other.", "Demolishing refunds the full cost, so rebuild freely.", "Your factories keep running while you visit other planets.", "Chemical plants push fluids out of the yellow side.", "Battery banks save spare solar power for the night.", "Join belts from opposite sides to fill both lanes.", "Jump over a Stone Warden’s shockwaves.", "Hold the right mouse button to look down the sights.", "Nothing marks a supply drop. Look for its parachute.", "Caves open in the ground, ringed by rock. Bring a gun.", "Press M for the map and scroll to zoom all the way out.", "Ore patches far from the Hub hold much more."],i=Math.random()*T.length|0,e=document.getElementById('ldtip');e.textContent=T[i];var h=setInterval(function(){if(!e.isConnected)return clearInterval(h);e.style.opacity=0;setTimeout(function(){i=(i+1)%T.length;e.textContent=T[i];e.style.opacity=1},300)},6500)})();
+(function(){var T=["Belts have two lanes. Put ore on one and coal on the other.", "Deleting a building gives back everything it cost, so rebuild freely.", "Your factories keep running while you visit other planets.", "Chemical plants push fluids out of the yellow side.", "Battery banks save spare solar power for the night.", "Join belts from opposite sides to fill both lanes.", "Jump over a Stone Warden’s shockwaves.", "Hold the right mouse button to look down the sights.", "Nothing marks a supply drop. Look for its parachute.", "Caves open in the ground, ringed by rock. Bring a gun.", "Press M for the map and scroll to zoom all the way out.", "Ore patches far from the Hub hold much more."],i=Math.random()*T.length|0,e=document.getElementById('ldtip');e.textContent=T[i];var h=setInterval(function(){if(!e.isConnected)return clearInterval(h);e.style.opacity=0;setTimeout(function(){i=(i+1)%T.length;e.textContent=T[i];e.style.opacity=1},300)},6500)})();
 </script>
 <!--/loader--><style>
 #c3,#cv,#cm{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:crosshair}#cm{pointer-events:none}
@@ -56,7 +56,7 @@ body:not(.map) #cv,body:not(.map) #cm,.map #c3,.map #xh,.map #lbl,.map #hint,.ma
 #xh{position:fixed;left:50%;top:50%;width:22px;height:22px;margin:-11px;border:3px solid #fff4e2;border-radius:50%;box-shadow:0 0 0 1.5px #35263c99,inset 0 0 0 1.5px #35263c99;pointer-events:none}
 #xh i{position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(#ffd257 var(--p,0%),#0000 0);-webkit-mask:radial-gradient(#0000 12px,#000 13px);mask:radial-gradient(#0000 12px,#000 13px)}
 #lbl{position:fixed;left:50%;top:calc(50% + 26px);transform:translateX(-50%);background:#35263cd9;color:var(--cream);padding:5px 11px;border-radius:7px;max-width:min(90vw,420px);text-align:center;pointer-events:none}#lbl:empty{display:none}
-#hint{position:fixed;left:50%;bottom:212px;transform:translateX(-50%);background:var(--cream);color:var(--ink);padding:9px 16px;border-radius:9px;font-weight:600;pointer-events:none;text-align:center;max-width:90vw}#hint:empty{display:none}
+#hint{position:fixed;left:50%;bottom:212px;transform:translateX(-50%);background:var(--cream);color:var(--ink);padding:9px 16px;border-radius:9px;font-weight:600;pointer-events:none;text-align:center;max-width:90vw}#hint:empty{display:none}.delm #hint{background:#b92d17;color:#fff}.map.delm #hint:not(:empty){display:block!important;z-index:3;bottom:264px}.delm #xh{border-color:#ff5a3c}.delm #acts [data-a="tool:del"]{background:#b92d17;color:#fff}
 #marks{position:fixed;inset:0;pointer-events:none;overflow:hidden}#marks div{position:absolute;left:0;top:0;display:none;align-items:center;gap:6px;background:#35263cd9;color:var(--cream);padding:4px 10px;border-radius:14px;font-size:14px;white-space:nowrap}#marks i{width:11px;height:11px;border-radius:50%;border:2px solid var(--cream)}
 #stick{position:fixed;display:none;width:100px;height:100px;border-radius:50%;border:3px solid #fff4e2aa;pointer-events:none}#stick i{position:absolute;inset:27px;border-radius:50%;background:#fff4e2cc}
 #jet{position:fixed;right:14px;bottom:190px;width:70px;height:70px;border-radius:50%;background:var(--coral);color:#fff;display:none;touch-action:none}@media(pointer:coarse){#jet{display:block}}
@@ -238,52 +238,52 @@ body:has(#side.show) #loc,body:has(#side.show) #spd,body:has(#side.show) #feed{d
 <div id="win"><div class="card"><h2>The skyhook holds</h2><p>Your tether is up and cargo is climbing to orbit. You turned a landing site into a working planet.</p><p id="wint"></p><button class="go" data-a="closewin">Keep building</button></div></div>
 
 <script>ld(8,'Loading the 3D engine')</script>
-<script src="js/three.min.js?v=4adc8c1d"></script>
-<script>ld(24,'Loading blueprints')</script><script src="js/data.js?v=4adc8c1d"></script>
-<script>ld(26,'Charting planets')</script><script src="js/planets.js?v=4adc8c1d"></script>
-<script>ld(28,'Charting planets')</script><script src="js/world.js?v=4adc8c1d"></script>
-<script>ld(30,'Charting planets')</script><script src="js/fluids.js?v=4adc8c1d"></script>
-<script>ld(32,'Oiling the belts')</script><script src="js/sim.js?v=4adc8c1d"></script>
-<script>ld(34,'Painting machines')</script><script src="js/sprites.js?v=4adc8c1d"></script>
-<script>ld(37,'Painting machines')</script><script src="js/map2d.js?v=4adc8c1d"></script>
-<script>ld(39,'Painting machines')</script><script src="js/input.js?v=4adc8c1d"></script>
-<script>ld(41,'Building the world')</script><script src="js/gfx.js?v=4adc8c1d"></script>
-<script src="js/view3d.js?v=4adc8c1d"></script>
-<script>ld(43,'Building the world')</script><script src="js/plant3d.js?v=4adc8c1d"></script>
-<script>ld(45,'Building the world')</script><script src="js/player.js?v=4adc8c1d"></script>
-<script>ld(47,'Building the world')</script><script src="js/render3d.js?v=4adc8c1d"></script>
-<script>ld(49,'Building the world')</script><script src="js/atmosphere.js?v=4adc8c1d"></script>
-<script>ld(51,'Fuelling the shuttle')</script><script src="js/ship.js?v=4adc8c1d"></script>
-<script>ld(53,'Scattering asteroids')</script><script src="js/space.js?v=4adc8c1d"></script>
-<script>ld(55,'Hiring pilots')</script><script src="js/logistics.js?v=4adc8c1d"></script>
-<script>ld(58,'Hiring pilots')</script><script src="js/orbit.js?v=4adc8c1d"></script>
-<script>ld(56,'Loading the guns')</script><script src="js/combat.js?v=4adc8c1d"></script>
-<script src="js/combat3d.js?v=4adc8c1d"></script>
-<script src="js/mega.js?v=4adc8c1d"></script>
-<script src="js/mega3d.js?v=4adc8c1d"></script>
-<script src="js/war.js?v=4adc8c1d"></script>
-<script>ld(60,'Printing contracts')</script><script src="js/flight.js?v=4adc8c1d"></script>
-<script src="js/ui.js?v=4adc8c1d"></script>
-<script>ld(62,'Printing contracts')</script><script src="js/save.js?v=4adc8c1d"></script>
-<script>ld(64,'Printing contracts')</script><script src="js/menu.js?v=4adc8c1d"></script>
-<script>ld(66,'Printing contracts')</script><script src="js/explore.js?v=4adc8c1d"></script>
-<script src="js/creatures.js?v=4adc8c1d"></script>
-<script src="js/hardware.js?v=4adc8c1d"></script><script src="js/guns.js?v=4adc8c1d"></script><script src="js/aim.js?v=4adc8c1d"></script>
-<script>ld(67,'Digging caves')</script><script src="js/caves.js?v=4adc8c1d"></script>
-<script src="js/minis.js?v=4adc8c1d"></script>
-<script src="js/gfx2.js?v=4adc8c1d"></script>
-<script src="js/fauna.js?v=4adc8c1d"></script>
-<script src="js/lands.js?v=4adc8c1d"></script><script src="js/mapgl.js?v=4adc8c1d"></script>
-<script src="js/flora.js?v=4adc8c1d"></script><script src="js/loot.js?v=4adc8c1d"></script><script src="js/trees.js?v=4adc8c1d"></script><script src="js/home.js?v=4adc8c1d"></script><script src="js/hero.js?v=4adc8c1d"></script>
-<script src="js/gear.js?v=4adc8c1d"></script>
-<script src="js/inv.js?v=4adc8c1d"></script>
-<script src="js/lab.js?v=4adc8c1d"></script>
-<script src="js/rides.js?v=4adc8c1d"></script>
-<script src="js/xeno.js?v=4adc8c1d"></script>
-<script src="js/alien.js?v=4adc8c1d"></script><script src="js/lords.js?v=4adc8c1d"></script>
-<script src="js/sound.js?v=4adc8c1d"></script>
-<script src="js/polish.js?v=4adc8c1d"></script><script src="js/voices.js?v=4adc8c1d"></script>
-<script src="js/peerjs.min.js?v=4adc8c1d"></script>
-<script src="js/net.js?v=4adc8c1d"></script>
-<script src="js/main.js?v=4adc8c1d"></script>
+<script src="js/three.min.js?v=d4aeba9c"></script>
+<script>ld(24,'Loading blueprints')</script><script src="js/data.js?v=d4aeba9c"></script>
+<script>ld(26,'Charting planets')</script><script src="js/planets.js?v=d4aeba9c"></script>
+<script>ld(28,'Charting planets')</script><script src="js/world.js?v=d4aeba9c"></script>
+<script>ld(30,'Charting planets')</script><script src="js/fluids.js?v=d4aeba9c"></script>
+<script>ld(32,'Oiling the belts')</script><script src="js/sim.js?v=d4aeba9c"></script>
+<script>ld(34,'Painting machines')</script><script src="js/sprites.js?v=d4aeba9c"></script>
+<script>ld(37,'Painting machines')</script><script src="js/map2d.js?v=d4aeba9c"></script>
+<script>ld(39,'Painting machines')</script><script src="js/input.js?v=d4aeba9c"></script>
+<script>ld(41,'Building the world')</script><script src="js/gfx.js?v=d4aeba9c"></script>
+<script src="js/view3d.js?v=d4aeba9c"></script>
+<script>ld(43,'Building the world')</script><script src="js/plant3d.js?v=d4aeba9c"></script>
+<script>ld(45,'Building the world')</script><script src="js/player.js?v=d4aeba9c"></script>
+<script>ld(47,'Building the world')</script><script src="js/render3d.js?v=d4aeba9c"></script>
+<script>ld(49,'Building the world')</script><script src="js/atmosphere.js?v=d4aeba9c"></script>
+<script>ld(51,'Fuelling the shuttle')</script><script src="js/ship.js?v=d4aeba9c"></script>
+<script>ld(53,'Scattering asteroids')</script><script src="js/space.js?v=d4aeba9c"></script>
+<script>ld(55,'Hiring pilots')</script><script src="js/logistics.js?v=d4aeba9c"></script>
+<script>ld(58,'Hiring pilots')</script><script src="js/orbit.js?v=d4aeba9c"></script>
+<script>ld(56,'Loading the guns')</script><script src="js/combat.js?v=d4aeba9c"></script>
+<script src="js/combat3d.js?v=d4aeba9c"></script>
+<script src="js/mega.js?v=d4aeba9c"></script>
+<script src="js/mega3d.js?v=d4aeba9c"></script>
+<script src="js/war.js?v=d4aeba9c"></script>
+<script>ld(60,'Printing contracts')</script><script src="js/flight.js?v=d4aeba9c"></script>
+<script src="js/ui.js?v=d4aeba9c"></script>
+<script>ld(62,'Printing contracts')</script><script src="js/save.js?v=d4aeba9c"></script>
+<script>ld(64,'Printing contracts')</script><script src="js/menu.js?v=d4aeba9c"></script>
+<script>ld(66,'Printing contracts')</script><script src="js/explore.js?v=d4aeba9c"></script>
+<script src="js/creatures.js?v=d4aeba9c"></script>
+<script src="js/hardware.js?v=d4aeba9c"></script><script src="js/guns.js?v=d4aeba9c"></script><script src="js/aim.js?v=d4aeba9c"></script>
+<script>ld(67,'Digging caves')</script><script src="js/caves.js?v=d4aeba9c"></script>
+<script src="js/minis.js?v=d4aeba9c"></script>
+<script src="js/gfx2.js?v=d4aeba9c"></script>
+<script src="js/fauna.js?v=d4aeba9c"></script>
+<script src="js/lands.js?v=d4aeba9c"></script><script src="js/mapgl.js?v=d4aeba9c"></script>
+<script src="js/flora.js?v=d4aeba9c"></script><script src="js/loot.js?v=d4aeba9c"></script><script src="js/trees.js?v=d4aeba9c"></script><script src="js/home.js?v=d4aeba9c"></script><script src="js/hero.js?v=d4aeba9c"></script>
+<script src="js/gear.js?v=d4aeba9c"></script>
+<script src="js/inv.js?v=d4aeba9c"></script>
+<script src="js/lab.js?v=d4aeba9c"></script>
+<script src="js/rides.js?v=d4aeba9c"></script>
+<script src="js/xeno.js?v=d4aeba9c"></script>
+<script src="js/alien.js?v=d4aeba9c"></script><script src="js/lords.js?v=d4aeba9c"></script>
+<script src="js/sound.js?v=d4aeba9c"></script>
+<script src="js/polish.js?v=d4aeba9c"></script><script src="js/voices.js?v=d4aeba9c"></script>
+<script src="js/peerjs.min.js?v=d4aeba9c"></script>
+<script src="js/net.js?v=d4aeba9c"></script>
+<script src="js/main.js?v=d4aeba9c"></script>
 </body></html>

@@ -4,7 +4,7 @@ let tool=null,dir=1,sel=null,drag=null,box=null,clip=null,hold=null,mineP=0;cons
 const cell=s=>[Math.floor(MX()-(s-1)/2),Math.floor(MY()-(s-1)/2)];
 const boxR=()=>[Math.min(box[0],box[2]),Math.min(box[1],box[3]),Math.max(box[0],box[2]),Math.max(box[1],box[3])];
 const pasteAt=()=>[Math.floor(MX()-(clip.w-1)/2),Math.floor(MY()-(clip.h-1)/2)];
-function setTool(t){if(mode!='ground'||car)return;gunSel=null;firing=ads=false;pend=corner=null;tool=tool==t?null:t;if(tool&&sel)closeSide();ui(1)}
+function setTool(t){if(mode!='ground'||car)return;gunSel=null;firing=ads=false;pend=corner=null;tool=tool==t?null:t;if(tool&&sel)closeSide();if(t=='del')beep(tool?190:300,.07,'square',.035);ui(1)}
 function rotate(s=1){if(tool=='paste'&&clip){for(let k=0;k<(s+4)%4;k++){clip={w:clip.h,h:clip.w,e:clip.e.map(e=>({...e,x:clip.h-e.y-B[e.t].s,y:e.x,d:(e.d+1)%4}))}}}
  else if(!tool&&sel&&sel.g!='hub'){sel.d=(sel.d+s+4)%4;if(sel.g=='under')sel.m=tunnelMode(sel.x,sel.y,sel.d);dirty=true}else if(fp&&pend)bend=!bend;else dir=(dir+s+4)%4;beep(420,.03,'triangle',.04)}
 function beltTo(x,y){ // extend a dragged belt to a cell
@@ -20,7 +20,7 @@ cv.addEventListener('pointerdown',e=>{cv.focus({preventScroll:true});cv.setPoint
  if(ptr.size==2){closeGroup();drag={k:'pinch'};hold=box=null;return}if(ptr.size>2)return;
  const mx=Math.floor(wx(e.clientX)),my=Math.floor(wy(e.clientY));
  if(e.button==1||(e.button==0&&keys[' '])){drag={k:'pan',m:1};e.preventDefault();return}
- if(e.button==2){if(tool&&tool!='del'){tool=null;ui(1);drag={k:'none'};return}openGroup();drag={k:'erase'};remove(at(mx,my));return}
+ if(e.button==2){if(tool){tool=null;ui(1)}drag={k:'none'};return}
  if(tool=='del'||tool=='copy'){box=[mx,my,mx,my];drag={k:'box'};return}
  if(tool=='paste'){pasteNow();drag={k:'none'};return}
  if(B[tool]){openGroup();const b=B[tool],[x,y]=cell(b.s);drag={k:'build',last:[x,y],mine:new Set()};if(place(tool,x,y,dir))drag.mine.add(y*N+x);return}
@@ -29,7 +29,6 @@ cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);mouse.x=e.cli
  if(drag.k=='pinch'&&ptr.size==2){const a=[...ptr.values()],d0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),m0=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2];p[0]=e.clientX;p[1]=e.clientY;const d1=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),m1=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2];cx-=(m1[0]-m0[0])/Z;cy-=(m1[1]-m0[1])/Z;zoom(d1/d0,m1[0],m1[1]);moved=true;return}
  const dx=e.clientX-p[0],dy=e.clientY-p[1],mx=Math.floor(wx(e.clientX)),my=Math.floor(wy(e.clientY));
  if(drag.k=='pan'){if(!drag.m&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>7){drag.m=1;hold=null}if(drag.m){cx-=dx/Z;cy-=dy/Z;moved=true}}
- if(drag.k=='erase')remove(at(mx,my));
  if(drag.k=='box'){box[2]=mx;box[3]=my}
  if(drag.k=='build'){const b=B[tool];if(!b)return;const[x,y]=cell(b.s);if(b.g=='belt')beltTo(x,y);else if(LINE.has(b.g)){let[lx,ly]=drag.last,n=0;while((lx!=x||ly!=y)&&n++<80){if(Math.abs(x-lx)>=Math.abs(y-ly))lx+=Math.sign(x-lx);else ly+=Math.sign(y-ly);place(tool,lx,ly,0,null,why(tool,lx,ly,0)?1:'cost')}drag.last=[lx,ly]}else if(b.g!='under'&&b.g!='upipe'&&(x!=drag.last[0]||y!=drag.last[1])){const X=Math.abs(x-drag.last[0]),Y=Math.abs(y-drag.last[1]),st=b.g=='pole'?b.reach-(b.s>1?2:1):b.s;if(Math.max(X,Y)>=st&&!why(tool,x,y,dir)&&place(tool,x,y,dir,null,'cost'))drag.last=[x,y]}}
  p[0]=e.clientX;p[1]=e.clientY});

@@ -37,10 +37,10 @@ function draw3(dt){if(!fightMat)fightMats();if(terr3)buildTerrain();if(stat3)bui
 const zoneP=(x,y,b)=>{const c=b.cov,w=b.s+2*c;dp('zone',{geo:'flat',mat:MAT.zone,order:1}).add(x+b.s/2,.06,y+b.s/2,0,w,1,w)};
 function gOne(t,x,y,d,good,m){const b=B[t],X=x+b.s/2,Z=y+b.s/2,k=b.g=='belt'?'rail'+t+'0':b.g=='under'?'under'+(m||0):t;gp(k,good).add(X,.015,Z,b.g=='belt'||DIRS.has(b.g)?RY(d):0,1.004);
  if(b.g=='ins')gp(b.r>1?'arm2':'arm1',good).add(X,.46,Z,-angle(d),b.r*.9,1,1);if(['belt','split','under','chem','reactor','upipe'].includes(b.g)){const o=b.s>1?b.s/2+.6:0;gp('arrow',good).add(X+DX[d]*o,b.g=='belt'?.5:1,Z+DY[d]*o,RY(d),b.s>1?2:1)}}
-function ghost3(){aim=!car&&(locked||mouse.in||coarse)?findAim():null;const b=B[tool];grid3.visible=!!tool&&!!aim;selBox.visible=false;
+let SBC=null;function ghost3(){aim=!car&&(locked||mouse.in||coarse)?findAim():null;const b=B[tool];grid3.visible=!!tool&&!!aim;selBox.visible=false;
  const tile=(x,y,k)=>dp(k,{geo:'flat',mat:MAT[k],order:1}).add(x+.5,.07,y+.5,0,.9,1,.9);
- const box3=e=>{const h=tall(e);selBox.visible=true;selBox.position.set(e.x+e.s/2,h/2,e.y+e.s/2);selBox.scale.set(e.s+.06,h+.06,e.s+.06)};
- if(sel)box3(sel);else if(aim&&aim.e&&(!tool||tool=='del')&&!gunSel&&aim.t<(tool?34:16))box3(aim.e);
+ const box3=e=>{const h=tall(e);selBox.visible=true;selBox.material.color.copy((SBC=SBC||[lin('#fff4e2'),lin('#ff3b22')])[tool=='del'?1:0]);selBox.position.set(e.x+e.s/2,h/2,e.y+e.s/2);selBox.scale.set(e.s+.06,h+.06,e.s+.06)};
+ if(sel)box3(sel);else if(aim&&aim.e&&(!tool||tool=='del'&&aim.e.g!='hub'&&aim.e.g!='ship')&&!gunSel&&aim.t<(tool?34:16))box3(aim.e);
  if(sel&&sel.b.cov)zoneP(sel.x,sel.y,sel.b);if(!aim||!tool)return;grid3.position.set(Math.floor(aim.x),.05,Math.floor(aim.y));
  if(tool=='copy'){const c=[Math.floor(aim.x),Math.floor(aim.y)],a=corner||c,x0=Math.min(a[0],c[0]),x1=Math.max(a[0],c[0])+1,y0=Math.min(a[1],c[1]),y1=Math.max(a[1],c[1])+1;dp('zone',{geo:'flat',mat:MAT.zone,order:1}).add((x0+x1)/2,.4,(y0+y1)/2,0,x1-x0,1,y1-y0);return}
  if(tool=='paste'&&clip){const[ox,oy]=pasteAt();for(const e of clip.e)gOne(e.t,ox+e.x,oy+e.y,e.d,!why(e.t,ox+e.x,oy+e.y,e.d),e.m);return}
@@ -58,5 +58,5 @@ function marks(){const L=[];if(mode!='ground'&&mode!='air')return spaceMarks();c
  for(const s of cur&&cur.sites||[]){const q=Math.hypot(s.x-P.x,s.y-P.z);if(s.k=='hive'&&s.hp>0&&q<48)L.push(['Hive',s.x+.5,s.y+.5,'#c98aff'])}}if(raid.from&&(raid.on||raid.t<60))L.unshift(['Raid',raid.from[0].x,raid.from[0].z,'#ff3c28']);
  placeMarks(L)}
 function hudText(){if(!fp||tab||mode!='ground')return'';if(car)return'';if(nearVeh()&&!tool)return coarse?'Tap to drive':`Press <b>F</b> to drive the ${VH[nearVeh().t].n.toLowerCase()}`;if(nearRuin())return coarse?'Tap to '+siteName(nearRuin()):`Press <b>F</b> to ${siteName(nearRuin())}`;if(nearShip()&&ms>=SHIP_MS&&!tool)return coarse?'Tap the shuttle to board':'Press <b>F</b> to board the shuttle';if(gunSel)return'';if(corner)return'Click the opposite corner';if(pend)return`Click where the ${tool=='pipe'?'pipe':B[tool]&&B[tool].g=='fence'?'wall':B[tool]&&B[tool].g=='track'?'track':'belt'} ends${coarse?'':'. R changes the bend'}`;if(!aim)return'';if(B[tool]){const c=cell(B[tool].s),w=why(tool,c[0],c[1],dir);return w&&w!='same'?w:''}
- if(tool=='del')return aim.e&&aim.e.g!='hub'&&aim.e.g!='ship'?`Demolish ${aim.e.b.n.toLowerCase()}`:'';if(tool)return'';
+ if(tool=='del')return!aim.e?'':aim.e.g=='hub'||aim.e.g=='ship'?`${aim.e.g=='hub'?'The Hub':'The shuttle'} cannot be deleted`:`Delete <b>${aim.e.b.n.toLowerCase()}</b>`;if(tool)return'';
  if(aim.e&&aim.t<16){const s=status(aim.e);return`<b>${aim.e.b.n}</b>${s?' '+s[0]:''}`}const o=ore[Math.floor(aim.y)*N+Math.floor(aim.x)];return o&&aim.t<9?`<b>${o==10?'Oil seep':I[ORE[o]][0]}</b> ${o==10?'Needs an oil well':'Hold to dig'}`:''}
