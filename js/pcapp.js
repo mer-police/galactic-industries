@@ -24,10 +24,11 @@ addEventListener('gi-ask',drawGet);addEventListener('appinstalled',installed);
 // ── the single file: this very page with its scripts, fonts and icon folded in, and your saves on top ──
 const b64=async r=>{const b=await r.blob();return new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=no;f.readAsDataURL(b)})};
 async function packGame(){const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);return r},base=location.href.split(/[?#]/)[0],at_=u=>new URL(u,base).href;
- let h=await(await get(base)).text();h=h.replace(/<!--site-->[\s\S]*?<!--\/site-->/g,'');
+ let h=await(await get(base)).text();h=h.replace(/<!--site-->[\s\S]*?<!--\/site-->/g,'');const finQ=(h.match(/js\/codes\.js(\?[^"]*)?"/)||[])[1]||'';
  const S={};await Promise.all([...h.matchAll(/<script src="([^"]+)"><\/script>/g)].map(async m=>{S[m[1]]=await(await get(at_(m[1]))).text()}));
  const A={};await Promise.all([...new Set([...h.matchAll(/url\((fonts\/[\w.-]+)\)/g)].map(m=>m[1]))].map(async u=>{A[u]=await b64(await get(at_(u)))}));
  h=h.replace(/url\((fonts\/[\w.-]+)\)/g,(m,u)=>`url(data:font/woff2;base64,${A[u]})`).replace(/<script src="([^"]+)"><\/script>/g,(m,u)=>'<script>'+S[u].replace(/<\/script/gi,'<\\/script').replace(/<!--/g,'<\\!--')+'\n</'+'script>');
+ const fin=await(await get(at_('js/finished.js'+finQ))).text();{const i=h.lastIndexOf('</'+'body>');h=h.slice(0,i)+'<script>'+fin+'</'+'script>'+h.slice(i)}
  save();const P={};try{for(const k of[OPT,'galactic-industries-name','galactic-industries-friends',...SLOTS.map(slotKey)]){const v=localStorage.getItem(k);if(v!=null)P[k]=v}}catch{}
  const js=v=>JSON.stringify(v).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,''),id=Date.now().toString(36),icon=await(await get(at_('icons/icon.svg'))).text();
  // the first start puts the saves in place, but never over a factory that is there already

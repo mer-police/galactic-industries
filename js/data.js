@@ -113,7 +113,7 @@ const MS=[
  ['Trophy wall',{relic:4},[],'Every world has a lair, and something old sleeping in it. Bring a tank.'],
  ['Small sun',{fuscell:60,quantum:60},[],'Lithium from Thalassa and ice from Vesper. Light a fusion reactor.'],
  ['Dead stars',{exotic:120,relic:7},[],'Fit the deep warp drive. Exotic ore lies on Relay and Prisma.'],
- ['The company',{relic:10,exotic:400,fuscell:150,lumen:300},[],'Eleven worlds, four stars, and nothing left to prove.']];
+ ['The company',{relic:10,exotic:400,fuscell:150,lumen:300},[],'Eleven worlds, four stars, and nothing left to prove. After this your drills reach the core, and ore never runs out again.']];
 const HOOK=10; // the skyhook contract
 const SHIP_MS=5; // contracts needed before the shuttle can fly
 const BASE0=['ammo','belt','ins','drill','furn','pole','chest','iron_plate','copper_plate','brick','gear','wire','circuit'];

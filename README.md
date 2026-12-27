@@ -71,7 +71,9 @@ Players connect to each other directly, so only play with people you know.
 
 Open **Options**. **Auto** shows every effect and lowers sharpness first when a computer struggles. **Fast** is a plain picture for slow computers. **Speed counter** shows frames a second.
 
-Progress saves in your browser. Use **Copy save code** in the game menu to back it up or move it to another device.
+Progress saves in your browser. Use **Copy save code** or **Save to a file** in the game menu to back it up or move it to another device.
+
+**Want to see how it ends?** [Open the finished company](https://mer-police.github.io/galactic-industries/?save=finished): every contract shipped, a factory on all eleven worlds, a working station and everything unlocked. It opens in an empty slot, so your own factory stays as it is.
 
 ## Run it yourself
 
