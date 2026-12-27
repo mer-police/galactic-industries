@@ -51,10 +51,10 @@ const plantOld2=plantG;plantG=function(Y){if(pid<6)return plantOld2(Y);const L=[
  return build(fl(L))};
 function drawMega(m,dt){const near=(x,z,r)=>(x-P.x)**2+(z-P.z)**2<r*r;
  for(const e of ents){if(e.g=='tstop'&&e.tr&&e.path)drawTrain(e,m,dt);
-  if(e.g=='elev'){const x=e.x+2,z=e.y+2;dp('cable',{geo:'box',mat:MAT.v}).add(x,150,z,0,.12,300,.12);if(e.act)for(let i=0;i<6;i++){dp('epod').add(x,6+((time*16+i*50)%300),z,time*.4);dp('epod').add(x,306-((time*16+i*50+25)%300),z,-time*.4)}}
-  if(e.g=='fusion'&&e.heat>4){const k=e.heat/100*(e.act?1+.1*Math.sin(time*17):.8);dp('plasma',{geo:'torusP',mat:MAT.ion}).add(e.x+2.5,1.6,e.y+2.5,time*2,k)}
+  if(e.g=='elev'){const x=e.x+2,z=e.y+2;dp('cable',{geo:'box',mat:MAT.v}).add(x,150,z,0,.12,300,.12);if(e.act)for(let i=0;i<6;i++){dp('epod~1').add(x,6+((time*16+i*50)%300),z,time*.4);dp('epod~1').add(x,306-((time*16+i*50+25)%300),z,-time*.4)}}
+  if(e.g=='fusion'&&e.heat>4){const g_=e.heat<35?'torP1':e.heat<70?'torP2':'torusP',k=1+.05*Math.sin(time*17)+.03*Math.sin(time*41);dp('plasma'+g_,{geo:g_,mat:MAT.ion}).add(e.x+2.5,1.6*(1-k*(e.act?1:.6))+.0,e.y+2.5,time*2,1,k*(e.act?1:.6),1)}
   if(e.g=='terra'&&e.act&&!calm&&near(e.x,e.y,60)&&Math.random()<dt*22){const a=Math.random()*TAU;p3.push({x:e.x+2+Math.cos(a)*.8,y:4.1,z:e.y+2+Math.sin(a)*.8,vx:Math.cos(a)*.7,vy:3.4,vz:Math.sin(a)*.7,l:2.4,m:2.4,r:.42,k:'mist'})}}
- for(const b of BOTS){const u=b.t<1?b.t:2-b.t,s=u*u*(3-2*u),x=b.a[0]+(b.b[0]-b.a[0])*s,z=b.a[1]+(b.b[1]-b.a[1])*s,y=1.5+Math.sin(Math.PI*u)*2;dp('drone').add(x,y,z,Math.atan2(b.a[0]-b.b[0],b.a[1]-b.b[1]),.8)}
+ for(const b of BOTS){const u=b.t<1?b.t:2-b.t,s=u*u*(3-2*u),x=b.a[0]+(b.b[0]-b.a[0])*s,z=b.a[1]+(b.b[1]-b.a[1])*s,y=1.5+Math.sin(Math.PI*u)*2;dp(lodOf('drone',(x-P.x)**2+(z-P.z)**2)).add(x,y,z,Math.atan2(b.a[0]-b.b[0],b.a[1]-b.b[1]),.8)}
  for(const s of cur&&cur.sites||[])if(s.k=='lair'&&near(s.x,s.y,95))dp('lair').add(s.x+.5,0,s.y+.5,0);
  drawVehs(m,dt)}
 let drawVehs=()=>{},drawTrain=()=>{};

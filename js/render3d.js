@@ -9,9 +9,9 @@ function draw3(dt){if(!fightMat)fightMats();if(terr3)buildTerrain();if(stat3)bui
  const fx=-Math.sin(P.yaw),fz=-Math.cos(P.yaw),blink=(performance.now()/500|0)%2,o=[0,0],m=new THREE.Matrix4(),yaw=P.yaw;
  const fire=dp('fire',{geo:'box',mat:MAT.fire}),fire2=dp('fire2',{geo:'box',mat:MAT.fire2}),ion=dp('ion',{geo:'ring',mat:MAT.ion}),lamp=dp('lamp',{geo:'box',mat:MAT.lamp});
  for(const e of CV.und?[]:ents){const x=e.x+e.s/2,z=e.y+e.s/2,rx=x-P.x,rz=z-P.z,d2=rx*rx+rz*rz;if(d2>70*70||(rx*fx+rz*fz<-7))continue;const near=d2<34*34;
-  if(e.l){if(e.m||d2>52*52)continue;for(let l=0;l<2;l++)for(const it of e.l[l]){if(e.g=='under'&&it.p>.6&&it.p<e.len-.6)continue;lanePos(e,l,it.p,o);dp('it:'+it.i).add(o[0],.285,o[1],RY(e.d),1.15)}continue}
-  if(PLANT.has(e.g))drawPlant(e,x,z,near,m,dt);
-  switch(e.g){
+  if(e.l){if(e.m||d2>52*52)continue;for(let l=0;l<2;l++)for(const it of e.l[l]){if(e.g=='under'&&it.p>.6&&it.p<e.len-.6)continue;lanePos(e,l,it.p,o);dp('it:'+it.i+(d2>110?'~1':'')).add(o[0],.285,o[1],RY(e.d),1.15)}continue}
+  if(PLANT.has(e.g)&&!WDRAW[e.g])drawPlant(e,x,z,near,m,dt);
+  const wd=WDRAW[e.g];if(wd)wd(e,x,z,near,m,dt,d2);else switch(e.g){
    case'drill':dp('bit').add(x,e.act?-.12+Math.sin(time*5+e.ph*9)*.05:.05,z,-(e.spin||0)*3);break;
    case'furn':{const k=e.act?.82+.18*Math.sin(time*11+e.ph*9):0;if(!k)break;if(e.b.kw){ion.add(x,1.5+.1*Math.sin(time*6),z,0,1.02,1+k,1.02);break}
      for(let i=0;i<4;i++){const X=[0,1,0,-1][i],Z=[1,0,-1,0][i];fire.add(x+X*.97,.5,z+Z*.97,i*Math.PI/2,.7,.34*k,.06);fire2.add(x+X*.99,.44,z+Z*.99,i*Math.PI/2,.44,.18*k,.06)}

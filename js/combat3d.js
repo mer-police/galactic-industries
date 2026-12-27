@@ -81,9 +81,9 @@ function drawFight(m,dt,yaw){if(!fightMat)fightMats();const near=(x,z,r)=>{const
  const bar=(x,y,z,w,f,g_)=>{const c=Math.cos(yaw),s=Math.sin(yaw);dp('barB',{geo:'box',mat:MAT.barB,order:4}).add(x,y,z,yaw,w+.08,.14,.02);const o=-(1-f)*w/2;dp(g_?'barG':'barR',{geo:'box',mat:g_?MAT.barG:MAT.barR,order:4}).add(x+c*o+s*.02,y,z-s*o+c*.02,yaw,Math.max(.01,w*f),.09,.02)};
  for(const e of ents){const x=e.x+e.s/2,z=e.y+e.s/2;if(!near(x,z,75))continue;
   if(TUR.has(e.g)){e.hitT=(e.hitT||0)-dt;e.fire=(e.fire||0)-dt;drawTurret(e,x,z,m,dt)}
-  else if(e.g=='gate'){const o=Math.max(Math.abs(P.x-x),Math.abs(P.z-z))<2.6;e.op=(e.op||0)+((o?1:0)-(e.op||0))*Math.min(1,dt*9);dp('gateD').add(x,-e.op*1.95,z,at(e.x,e.y-1)&&at(e.x,e.y-1).g=='fence'?Math.PI/2:0)}
+  else if(e.g=='gate'){const o=Math.max(Math.abs(P.x-x),Math.abs(P.z-z))<2.6;e.op=(e.op||0)+((o?1:0)-(e.op||0))*Math.min(1,dt*9);dp(lodOf('gateD',(x-P.x)**2+(z-P.z)**2)).add(x,-e.op*1.95,z,at(e.x,e.y-1)&&at(e.x,e.y-1).g=='fence'?Math.PI/2:0)}
   else if(e.g=='shield'&&e.sh>0){const r=e.b.rad;dp(e.hitT>0?'domeH':'dome',{geo:'sph',mat:e.hitT>0?MAT.domeH:MAT.dome,order:3}).add(x,0,z,0,r,r*.8,r)}
-  else if(e.g=='lamp'){const n=1-daylight(pid);if(n>.15&&e.net){dp('bulb',{geo:'box',mat:MAT.fire2}).add(x,2.9,z,0,.7,.08,.26);dp('pool',{geo:'flat',mat:MAT.pool,order:2}).add(x,.09,z,0,13*n,1,13*n)}}
+  else if(e.g=='lamp'){const n=1-daylight(pid);if(n>.15&&e.net){for(const q of[-.27,.27])dp('bulb',{geo:'box',mat:MAT.fire2}).add(x+q,2.895,z,0,.35,.02,.29);dp('pool',{geo:'flat',mat:MAT.pool,order:2}).add(x,.09,z,0,13*n,1,13*n)}}
   else if(e.g=='tower'){}
   if(e.hp!=null&&e.hp<hpOf(e)*.98&&near(x,z,30))bar(x,Math.min(3.4,(TALLT[e.t]||tall(e)||.4))+.45,z,Math.min(1.8,e.s*.8),e.hp/hpOf(e),1)}
  drawBeasts(dt,near);for(const f of foes){if(!near(f.x,f.z,45)||CV.hides(f))continue;if(f.hp<f.max&&!f.d.calm&&f.k!='titan'&&f.k!='boss'&&!f.mini&&near(f.x,f.z,45))bar(f.x,f.y+f.d.h+f.d.r+.55,f.z,Math.max(.8,f.d.r*1.3),clamp(f.hp/f.max,0,1),0)}
