@@ -6,7 +6,7 @@ A first-person 3D factory and space game that runs in the browser.
 
 **Download it: https://mer-police.github.io/galactic-industries/?download**
 
-![A lake on Terra, your home world, with snowy mountains behind it](media/shore.jpg)
+![The finished factory on Terra, seen from the air](media/factory.jpg)
 
 Mine ore, lay belts and pipes, automate production, defend your base from alien raids, explore caves guarded by mini bosses, and fly your shuttle to eleven planets across four star systems.
 
@@ -16,10 +16,18 @@ Every planet has five regions with their own land and plants. Nothing on the map
 
 | | |
 | --- | --- |
+| ![Inserters passing goods between belts and assemblers](media/line.jpg) | ![The factory at night, windows and belts lit up](media/night.jpg) |
+| ![A lake on Terra, your home world, with snowy mountains behind it](media/shore.jpg) | ![The space station with its ring and solar wings](media/station.jpg) |
 | ![A crashed survey ship, its great ring half buried](media/wreck.jpg) | ![A legendary supply pod standing in a field at night](media/pod.jpg) |
 | ![Lavender under chalk cliffs on Aeolis](media/land.jpg) | ![Glowing mushrooms in a cave, and a Stone Warden on guard](media/cave.jpg) |
-| ![Turrets holding a wall against a raid on Terra](media/raid.jpg) | ![The shuttle leaving Terra](media/space.jpg) |
+| ![Seven kinds of turrets behind a steel wall, firing at a raid on Terra](media/raid.jpg) | ![The shuttle leaving Terra](media/space.jpg) |
 | ![The buggy crossing a lake, driver at the wheel](media/buggy.jpg) | ![A freight train with someone in the cab](media/train.jpg) |
+
+## What you can build
+
+Inserters are little robot arms, drills turn their screws, furnaces burn, pumpjacks nod, and turrets aim, kick and look around. Click any machine to open it.
+
+![All 56 buildings, from belts and furnaces to a fusion reactor and a space elevator](media/buildings.jpg)
 
 ## Who lives out there
 

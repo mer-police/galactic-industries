@@ -127,3 +127,4 @@ const WDRAW={
 const vE_=new THREE.Euler();
 for(const t in BTC)wfar(1.7,[0,1,2].map(i=>'rail'+t+i).join(' '));wfar(1.35,'ins lins under0 under1 split chest arm1 arm2 insT1 insT2 insU1 insU2 insF1 insF2 insO1 insO2 insC1 insC2');wfar(1.25,'asmT asmA asmP');wfar(1.12,'drill drlB furn arc asm asm2');
 {const f=gOne;gOne=function(t,x,y,d,good,m){const b=B[t];if(b.g!='ins')return f(t,x,y,d,good,m);const X=x+.5,Z=y+.5;gp(t,good).add(X,.015,Z,0,1.004);gp('arm'+(b.r>1?2:1),good).add(X,0,Z,-angle(d))}}
+{const f=gOne,m_=new THREE.Matrix4(),q_=new THREE.Matrix4();gOne=function(t,x,y,d,good,m){f(t,x,y,d,good,m);const b=B[t],X=x+b.s/2,Z=y+b.s/2;if(b.g=='drill')gp('drlB',good).add(X,0,Z);else if(b.g=='turret'||b.g=='fturret'){if(t=='t_tesla')return void gp('t_teslaH',good).add(X,0,Z);gp(t+'H',good).add(X,0,Z);m_.makeRotationX(t=='t_mortar'?-.62:t=='t_missile'?.16:0).setPosition(X,GUNY[t]||1.3,Z);gp(t+'G',good).mat4(m_);if(t=='t_void')gp('t_voidO',good).add(X,1.36,Z-.56)}}}

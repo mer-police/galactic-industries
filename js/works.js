@@ -169,6 +169,11 @@ works({
  t_voidO:()=>weld([wball(.17,0,0,0,'#12071c',{rough:.08,metal:.5,n:26}),wball(.182,0,0,0,'#b060ff',{glow:.7,s:[1.03,.16,1.03],n:26}),wring(.235,.013,0,0,0,'#c88aff',{glow:3,n:40,rx:.35}),wring(.275,.007,0,0,0,'#ff9ae0',{glow:2.2,n:40,rx:-.5,rz:.4}),...near0(()=>[0,1,2,3,4,5].map(i=>{const a=i*TAU/6;return wball(.02,Math.cos(a)*.31,0,Math.sin(a)*.31,'#e8c8ff',{glow:2.6,n:8})}))],{float:1})});
 Object.assign(TALLT,{t_gun:1.85,t_scatter:1.9,t_mortar:2.1,t_flame:1.95,t_missile:2.25,t_laser:1.85,t_tesla:2.85,t_rail:1.85,t_void:1.95});
 // ── a turret in the world: it turns, lifts its barrel to the target, kicks, looks around when bored and hangs its head without shells or power ──
+// how high the barrels sit
+const GUNY={t_mortar:1.16,t_missile:1.46,t_laser:1.34,t_rail:1.35,t_void:1.36};
+const tmE=new THREE.Euler(),tmS=new THREE.Vector3();
+// a burst of fire at a muzzle: one long tongue and a ring of short ones. it points to -z
+{const f=init3;init3=function(){f();const c=(r,l,a,t)=>wp(new THREE.ConeGeometry(r,l,6,1,true).translate(0,l/2,0),new THREE.Matrix4().makeRotationZ(a).multiply(new THREE.Matrix4().makeRotationX(-Math.PI/2+t)),'#ffffff',{wear:0});geoC.mzl=weld([c(.13,1,0,0),c(.2,.5,0,0),...[0,1,2,3,4].map(i=>c(.075,.5+.1*(i%2),i*TAU/5,.95)),wball(.13,0,0,-.05,'#ffffff',{n:10,m:7})],{noAO:1,float:1})}}
 const tmA=new THREE.Matrix4(),tmB=new THREE.Matrix4(),tmV=new THREE.Vector3();
 function drawTurret(e,x,z,m,dt){const b=e.b,k=e.t,Z=TMZ[k],my=b.my||1.5,dx=x-cam3.position.x,dz=z-cam3.position.z,d2=dx*dx+dz*dz,f=e.tg&&!e.tg.gone?e.tg:null,dead=b.kw&&!(e.net&&e.net.ratio>.05)||b.ammo&&!(e.inv[b.ammo]>0)&&!(e.rd>0)||b.fl&&fHas(e.fin||[],b.fl)<1;e.ph=e.ph||0;
  if(e.fire>0&&!(e.fr0>0)){e.rk=1;e.sd=-(e.sd||1)}e.fr0=e.fire;e.rk=Math.max(0,(e.rk||0)-dt*Z[3]);
@@ -177,9 +182,9 @@ function drawTurret(e,x,z,m,dt){const b=e.b,k=e.t,Z=TMZ[k],my=b.my||1.5,dx=x-cam
  if(!f&&!dead&&!calm){if(e.y0==null)e.y0=e.ya||0;const w=e.y0+Math.sin(time*.35+e.ph*9)*.55;let a=w-(e.ya||0);a=Math.atan2(Math.sin(a),Math.cos(a));e.ya=(e.ya||0)+clamp(a,-dt*.5,dt*.5)}else if(f)e.y0=e.ya;
  const mort=k=='t_mortar';let wp_=mort?-.62:dead?-.34:0;if(f&&!mort)wp_=clamp(Math.atan2(f.y+f.d.h-my,Math.max(1.5,Math.hypot(f.x-x,f.z-z))),-.35,1.1);if(k=='t_missile'&&!dead)wp_=f?.42:.16;e.pi=(e.pi??wp_)+(wp_-(e.pi??wp_))*Math.min(1,dt*7);
  const ya=e.ya||0,rk=easeS(e.rk||0)*Z[2];tmA.makeRotationY(ya).setPosition(x,0,z);dp(lodOf(k+'H',d2)).mat4(tmA);
- const oy=mort?1.16:k=='t_missile'?1.46:k=='t_laser'?1.34:k=='t_rail'?1.35:k=='t_void'?1.36:1.3;tmB.makeRotationX(e.pi).setPosition(0,oy,0);m.multiplyMatrices(tmA,tmB);tmB.makeTranslation(0,mort?-rk:0,mort?0:rk);m.multiply(tmB);dp(lodOf(k+'G',d2)).mat4(m);
+ const oy=GUNY[k]||1.3;tmB.makeRotationX(e.pi).setPosition(0,oy,0);m.multiplyMatrices(tmA,tmB);tmB.makeTranslation(0,mort?-rk:0,mort?0:rk);m.multiply(tmB);dp(lodOf(k+'G',d2)).mat4(m);
  if(k=='t_void'){tmA.copy(m).multiply(tmB.makeRotationFromEuler(new THREE.Euler(time*.9,time*(f?6:1.4),0)).setPosition(0,0,-.56));dp(lodOf('t_voidO',d2)).mat4(tmA)}
  if(k=='t_missile'){tmA.makeRotationY(dead?0:time*1.6+e.ph*5).setPosition(x+Math.sin(ya)*.0,1.82,z);dp(lodOf('radar',d2)).mat4(tmA)}
- if(e.fire>0&&(b.k=='hit'||b.k=='scat'||b.k=='rail'||b.k=='mort')){tmV.set(b.k=='hit'?e.sd*Z[1]:0,mort?.72:0,mort?0:-Z[0]-.04).applyMatrix4(m);const s=b.k=='hit'?.15:.3;dp('flash2',{geo:'puff',mat:MAT.flash,order:4}).add(tmV.x,tmV.y,tmV.z,Math.random()*6,s*(.8+Math.random()*.5));if(near0T(d2)&&b.k!='hit')for(let i=0;i<2;i++)p3.push({x:tmV.x,y:tmV.y,z:tmV.z,vx:-Math.sin(ya)*1.5+(Math.random()-.5),vy:.5+Math.random(),vz:-Math.cos(ya)*1.5+(Math.random()-.5),l:.8,m:.8,r:.16,k:'smoke'})}
+ if(e.fire>0&&(b.k=='hit'||b.k=='scat'||b.k=='rail'||b.k=='mort')){tmV.set(b.k=='hit'?e.sd*Z[1]:0,mort?.72:0,mort?0:-Z[0]-.04).applyMatrix4(m);const s={hit:.42,scat:.62,rail:.8,mort:.95}[b.k]*(.75+Math.random()*.5);tmA.makeRotationFromEuler(tmE.set(mort?Math.PI/2:0,0,Math.random()*6,'XYZ')).scale(tmS.set(s,s,s)).setPosition(b.k=='hit'?e.sd*Z[1]:0,mort?.7:0,mort?0:-Z[0]);tmA.premultiply(m);dp('mzl',{geo:'mzl',mat:b.k=='rail'?MAT.b:MAT.y,order:4}).mat4(tmA);if(near0T(d2)&&b.k!='hit')for(let i=0;i<2;i++)p3.push({x:tmV.x,y:tmV.y,z:tmV.z,vx:-Math.sin(ya)*1.5+(Math.random()-.5),vy:.5+Math.random(),vz:-Math.cos(ya)*1.5+(Math.random()-.5),l:.8,m:.8,r:.16,k:'smoke'})}
  if(k=='t_laser'&&!dead&&f&&d2<1600){tmV.set(0,0,-1.36).applyMatrix4(m);dp('flash2',{geo:'puff',mat:MAT.flash,order:4}).add(tmV.x,tmV.y,tmV.z,0,.05+.03*Math.random())}}
 const near0T=d2=>d2<1200&&!calm;

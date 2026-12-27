@@ -82,8 +82,10 @@ class Pool{constructor(geo,mat,o={}){this.geo=geo;this.mat=mat;this.o=o;this.cap
 let MAT,S3={},D3={},G3={},geoC={};
 const geo=k=>geoC[k]||(geoC[k]=k.startsWith('it:')?itemG(k.slice(3)):MODEL[k]||k.includes('~')?wkGet(k):rails(+k[k.length-1],BC[k.slice(4,-1)]));
 let matFor=()=>MAT.v;
-const sp=k=>SREC?SREC(k):S3[k]||(S3[k]=k.startsWith('top')?new Pool(topG[+k[k.length-1]],MAT.belt[k.slice(3,-1)]):new Pool(geo(k),matFor(k),{cast:true}));
-const dp=(k,o)=>D3[k]||(D3[k]=k.startsWith('ic:')?new Pool(geoC.quad,iconMat(k.slice(3)),{recv:false,order:4}):new Pool(geo(o&&o.geo||k),o&&o.mat||matFor(k),{cast:!k.startsWith('it:')&&!(o&&o.mat),recv:!(o&&o.mat),order:o&&o.order}));
+// the shadow map reaches 34 m: copies for further off need not be drawn into it
+const shades=k=>!(k.endsWith('~3')||k.endsWith('~2')&&(WKD[k.slice(0,-2)]||1)<1.8);
+const sp=k=>SREC?SREC(k):S3[k]||(S3[k]=k.startsWith('top')?new Pool(topG[+k[k.length-1]],MAT.belt[k.slice(3,-1)]):new Pool(geo(k),matFor(k),{cast:shades(k)}));
+const dp=(k,o)=>D3[k]||(D3[k]=k.startsWith('ic:')?new Pool(geoC.quad,iconMat(k.slice(3)),{recv:false,order:4}):new Pool(geo(o&&o.geo||k),o&&o.mat||matFor(k),{cast:!k.startsWith('it:')&&!(o&&o.mat)&&shades(k),recv:!(o&&o.mat),order:o&&o.order}));
 const gp=(k,good)=>G3[k+good]||(G3[k+good]=new Pool(geo(k),good?MAT.good:MAT.bad,{recv:false,order:3}));
 let topG;
 function canvasTex(w,h,fn,rep){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}

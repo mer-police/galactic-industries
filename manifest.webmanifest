@@ -52,18 +52,18 @@
  ],
  "screenshots": [
   {
+   "src": "media/factory.jpg",
+   "sizes": "1280x720",
+   "type": "image/jpeg",
+   "form_factor": "wide",
+   "label": "The finished factory on Terra"
+  },
+  {
    "src": "media/raid.jpg",
-   "sizes": "1200x675",
+   "sizes": "1280x720",
    "type": "image/jpeg",
    "form_factor": "wide",
    "label": "Turrets holding a wall against a raid"
-  },
-  {
-   "src": "media/shore.jpg",
-   "sizes": "1200x675",
-   "type": "image/jpeg",
-   "form_factor": "wide",
-   "label": "A lake on Terra, your home world"
   },
   {
    "src": "media/space.jpg",
